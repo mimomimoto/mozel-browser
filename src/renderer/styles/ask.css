@@ -1,0 +1,135 @@
+@import './tokens.css';
+@import './material.css';
+
+/* The ask page is transparent; only a question paints. It is a floating surface of the chrome and wears the
+   chrome's colours in both palettes. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; font: var(--fs) / 1.4 var(--font); color: var(--fg); user-select: none; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; margin: 0; cursor: default; }
+
+#ask { position: fixed; inset: 0; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 180ms ease; }
+#ask[data-open] .scrim { opacity: 1; }
+/* Where the view covers only the card (the page around it stays usable), the card's shadow fades out towards the
+   view's edges; the page's script sets how far in. */
+#ask[data-fade] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent), linear-gradient(to bottom, transparent, #000 var(--ft, 0px), #000 calc(100% - var(--fb, 0px)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+/* Beside its cause the card dims the rest only lightly, so what it is about stays readable. */
+#ask[data-light] .scrim { background: color-mix(in srgb, var(--scrim) 55%, transparent); }
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 340px;
+  padding: 14px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--g4);
+  opacity: 0;
+  transform: scale(0.94);
+  transform-origin: var(--ox, 24px) var(--oy, 0);
+  transition: transform 200ms var(--ease-out), opacity 140ms ease;
+}
+.card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); pointer-events: none; }
+#ask[data-open] .card { opacity: 1; transform: scale(1); }
+
+/* A question with no anchor: the middle of the window, a size larger. */
+.card.mid { left: 50%; top: 44%; width: 420px; padding: 22px 22px 18px; border-radius: 16px; box-shadow: var(--shadow); transform: translate(-50%, -50%) scale(0.96); transform-origin: 50% 50%; transition: transform 240ms var(--ease-out), opacity 170ms ease; }
+#ask[data-open] .card.mid { transform: translate(-50%, -50%) scale(1); }
+
+/* The notch points at what the question is about. */
+.notch { position: absolute; width: 13px; height: 13px; background: var(--bg-elevated); border-radius: 3px 0 0 0; box-shadow: -1px -1px 0 0 var(--g4); }
+.notch.left { left: -6.5px; top: calc(var(--notch) - 6.5px); transform: rotate(-45deg); }
+.notch.up { top: -6.5px; left: calc(var(--notch) - 6.5px); transform: rotate(45deg); }
+.notch.down { bottom: -6.5px; left: calc(var(--notch) - 6.5px); transform: rotate(225deg); }
+
+.head { display: flex; gap: 11px; align-items: flex-start; }
+.head.one { align-items: center; }
+.ico { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--g3); color: var(--fg); display: grid; place-items: center; }
+/* Only what cannot be undone is warm: its sign and its button. */
+.ico.warm { background: var(--destroy-bg); color: var(--destroy-ink); }
+.text { min-width: 0; flex: 1; }
+.title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--fg-strong); line-height: 1.35; letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: anywhere; }
+.detail { margin: 4px 0 0; font-size: 12.5px; color: var(--fg-muted); line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+/* A note may name several things, one per line (e.g. the files and lines that look like a key). */
+.note { margin: 3px 0 0; font-size: 12px; color: var(--fg-faint); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.site { color: var(--fg-strong); font-weight: 600; }
+.actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 14px; }
+
+/* Rows to choose between (e.g. the accounts on a security key), in the text's column; each is an answer. Built like
+   the buttons below them: same ground, press and ring. */
+.choices { display: flex; flex-direction: column; gap: 4px; margin: 12px 0 0 39px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; }
+.choice {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--g3);
+  text-align: left;
+  transition: background var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.choice:hover { background: var(--g4); }
+.choice:active { transform: scale(0.985); }
+/* The list scrolls and would clip a ring drawn outside the row, so it is drawn inside. */
+.choice:focus { outline-offset: -2px; }
+.choice-name, .choice-also { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choice-name { font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+.choice-also { font-size: 12px; color: var(--fg-muted); }
+
+.btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--g3);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background var(--t-fast), transform var(--t-fast) var(--ease-out);
+}
+.btn:hover { background: var(--g4); }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--invert-bg); color: var(--invert-fg); }
+.btn.primary:hover { background: var(--g9); }
+.btn.destroy { background: var(--destroy-bg); color: var(--destroy-ink); }
+.btn.destroy:hover { background: var(--destroy-hover); }
+button:focus { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+.check { display: inline-flex; align-items: center; gap: 7px; margin-right: auto; font-size: 12px; color: var(--fg-muted); }
+.check input { appearance: none; margin: 0; width: 15px; height: 15px; border-radius: 4.5px; border: 1px solid var(--border-strong); background: transparent; display: grid; place-items: center; transition: background var(--t-fast), border-color var(--t-fast); }
+.check input::after { content: ''; width: 8px; height: 4.5px; border-left: 1.75px solid var(--invert-fg); border-bottom: 1.75px solid var(--invert-fg); transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform var(--t-fast) var(--ease-out); }
+.check input:checked { background: var(--invert-bg); border-color: var(--invert-bg); }
+.check input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+.check input:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.actions.roomy { flex-wrap: wrap; row-gap: 12px; }
+.actions.roomy .check { flex: 1 0 100%; margin-right: 0; }
+
+.card.mid .head { gap: 14px; }
+.card.mid .ico { width: 34px; height: 34px; border-radius: 10px; }
+.card.mid .title { font-size: 14px; }
+.card.mid .actions { margin-top: 20px; }
+.card.mid .choices { margin-left: 48px; }
+.card.mid .btn { height: 30px; padding: 0 14px; }
+
+/* Keyboard-driven changes do not animate, and a card that was already up reappears without motion. */
+#ask[data-still] * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition-property: opacity !important; transform: none !important; }
+  .card.mid { transform: translate(-50%, -50%) !important; }
+}

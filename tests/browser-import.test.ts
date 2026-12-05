@@ -1,0 +1,219 @@
+// Bookmarks, their icons and extensions brought from another browser, from profiles of the test's own
+// (tests/helpers/browser-profiles.ts): Chrome's "Bookmarks" with its "Favicons", Arc's sidebar with its spaces and
+// favorites, and the extensions each profile lists.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { importFolder, readArcSidebar } from '../src/main/bookmarks.ts';
+import { readFavicons } from '../src/main/browser-favicons.ts';
+import { importBrowserBookmarks, importChromeBookmarks, type ImportPlace } from '../src/main/browser-import.ts';
+import { listBrowserExtensions } from '../src/main/browser-extensions.ts';
+import { AppState } from '../src/main/state.ts';
+import { discPng, EXT_IDS, writeArcProfile, writeChromeProfile, writeFavicons } from './helpers/browser-profiles.ts';
+
+const png = (bytes: Buffer): string => `data:image/png;base64,${bytes.toString('base64')}`;
+const home = (): string => mkdtempSync(path.join(os.tmpdir(), 'mozel-import-unit-'));
+
+/** The importer's place, made of a real AppState (as main/app.ts makes it), and what was asked of it. */
+function place(state = AppState.createDefault(), known: Record<string, string> = {}): ImportPlace & { state: AppState } {
+  return {
+    state,
+    activeSpaceId: () => state.getActiveSpace().id,
+    spaces: () => state.listSpaces().map((space) => ({ id: space.id, name: space.name, private: space.private })),
+    addSpace: (name) => state.addSpace(name).id,
+    bookmarks: (spaceId) => state.listBookmarks(spaceId),
+    addBookmark: (url, title, favicon, folder, spaceId) => void state.addBookmark(url, title, favicon, folder, undefined, spaceId),
+    favorites: () => state.allFavorites(),
+    addFavorite: (url, title, favicon, spaceId) => void state.addFavorite(url, title, favicon, spaceId),
+    knownIcon: (url) => known[new URL(url).hostname],
+  };
+}
+
+test('a Favicons file gives each page its own icon (32 px first), else the icon its site’s shortest page has; nothing for the rest', async () => {
+  const dir = home();
+  const file = path.join(dir, 'Favicons');
+  const red16 = discPng([255, 0, 0], 16);
+  const red32 = discPng([255, 0, 0], 32);
+  const blue = discPng([0, 0, 255], 16);
+  writeFavicons(file, [
+    { page: 'https://a.example/page', png: { 16: red16, 32: red32 } },
+    { page: 'https://b.example/', png: { 16: blue } },
+    { page: 'https://b.example/deep/page', png: { 16: discPng([0, 255, 0], 16) } },
+    // Not a PNG, and one too large: neither is taken.
+    { page: 'https://c.example/', png: { 32: Buffer.from('GIF89a not a png') } },
+    { page: 'https://d.example/', png: { 32: Buffer.concat([red32, Buffer.alloc(20 * 1024)]) } },
+  ]);
+  const icons = await readFavicons([file], ['https://a.example/page', 'https://b.example/other', 'https://c.example/', 'https://d.example/', 'https://e.example/']);
+  assert.deepEqual([...icons.keys()].sort(), ['https://a.example/page', 'https://b.example/other']);
+  assert.equal(icons.get('https://a.example/page'), png(red32), 'the 32 px picture, crisp on a Retina screen');
+  assert.equal(icons.get('https://b.example/other'), png(blue), 'the site’s home page’s icon, the shortest page it has one for');
+  // A second file fills what the first has not; a file that is not there gives nothing and throws nothing.
+  const second = path.join(dir, 'Favicons-2');
+  writeFavicons(second, [{ page: 'https://e.example/', png: { 32: red32 } }]);
+  const both = await readFavicons([path.join(dir, 'none'), file, second], ['https://a.example/page', 'https://e.example/']);
+  assert.equal(both.size, 2);
+});
+
+test('a Chrome profile comes with its folders as Chrome has them and each page’s icon from Chrome’s own file', async () => {
+  const dir = writeChromeProfile(home());
+  const at = place(undefined, { 'plain.example': 'data:image/png;base64,AAAA' });
+  const done = await importChromeBookmarks(path.join(dir, 'Bookmarks'), 'Google Chrome', at);
+  assert.deepEqual(done, { imported: 4, folders: 2, favorites: 0, spaces: [], into: null, icons: 4 });
+  const rows = at.state.listBookmarks().map((one) => [one.title, one.folder, one.favicon?.slice(0, 22) ?? null]);
+  assert.deepEqual(rows, [
+    ['News', null, 'data:image/png;base64,'],
+    ['Docs', 'Work', 'data:image/png;base64,'],
+    ['Mail', 'Work', 'data:image/png;base64,'],
+    // "Other bookmarks" once, not "Other bookmarks/Other bookmarks" (the root's own name is no folder); its icon is the
+    // one Mozel saw for the site already.
+    ['Plain', 'Other bookmarks', 'data:image/png;base64,'],
+  ]);
+  assert.equal(at.state.listBookmarks()[2]!.favicon, png(discPng([30, 150, 90], 16)), 'Mail wears its site’s icon');
+  // A second time brings nothing new and makes no folder.
+  assert.deepEqual(await importChromeBookmarks(path.join(dir, 'Bookmarks'), 'Google Chrome', at), { imported: 0, folders: 0, favorites: 0, spaces: [], into: null, icons: 0 });
+});
+
+test('an import goes into one folder named after the browser only when a folder of the user’s own has the name of one of its folders', async () => {
+  const dir = writeChromeProfile(home());
+  const at = place();
+  at.state.addBookmark('https://mine.example/', 'Mine', null, 'Work');
+  const done = await importChromeBookmarks(path.join(dir, 'Bookmarks'), 'Google Chrome', at);
+  assert.equal(done.into, 'Chrome');
+  assert.deepEqual(
+    at.state.listBookmarks().map((one) => [one.title, one.folder]),
+    [
+      ['Mine', 'Work'],
+      ['News', 'Chrome'],
+      ['Docs', 'Chrome/Work'],
+      ['Mail', 'Chrome/Work'],
+      ['Plain', 'Chrome/Other bookmarks'],
+    ],
+  );
+  // A folder that holds only what an earlier import brought takes the new pages in: no browser's folder.
+  assert.equal(importFolder([{ url: 'https://x.example/', title: 'X', folder: 'Work' }], [{ url: 'https://x.example/', folder: 'Work' }], 'Google Chrome'), null);
+  assert.equal(importFolder([{ url: 'https://x.example/', title: 'X', folder: 'Work/Docs' }], [{ url: 'https://y.example/', folder: 'work' }], 'Microsoft Edge'), 'Edge');
+  assert.equal(importFolder([{ url: 'https://x.example/', title: 'X', folder: null }], [{ url: 'https://y.example/', folder: 'Work' }], 'Brave'), null, 'loose pages never clash');
+});
+
+test('Arc’s sidebar is read: spaces with their pinned pages and folders, split views as their pages, favorites by profile; today’s tabs and notes stay', () => {
+  const { sidebar } = writeArcProfile(home());
+  const arc = readArcSidebar(JSON.parse(readFileSync(sidebar, 'utf8')));
+  assert.ok(arc);
+  assert.deepEqual(
+    arc.spaces.map((space) => [space.name, space.profile, space.bookmarks.map((one) => [one.title, one.folder])]),
+    [
+      [
+        'Personal',
+        null,
+        [
+          ['News', null],
+          ['Docs', 'Reading'],
+          ['Plain', 'Reading/Later'],
+          ['Code', null],
+          ['Shop', null],
+        ],
+      ],
+      ['Work', 'Profile 1', [['Mail', 'Projects']]],
+    ],
+  );
+  assert.deepEqual(
+    arc.favorites.map((one) => [one.title, one.profile]),
+    [
+      ['Mail', null],
+      ['Cart', null],
+    ],
+  );
+  assert.equal(readArcSidebar({ roots: {} }), null, 'a Chrome "Bookmarks" file is not Arc’s sidebar');
+  assert.equal(readArcSidebar(null), null);
+});
+
+test('Arc comes as Arc had it: its spaces as spaces of the same name, its favorites in every space, icons from each profile; not Arc’s "Imported from Chrome"', async () => {
+  const root = home();
+  const { dir, sidebar } = writeArcProfile(root);
+  const at = place();
+  const homeSpace = at.state.getActiveSpace().id;
+  const done = await importBrowserBookmarks({ browser: 'Arc', dir, sidebar }, at);
+  assert.deepEqual(done, { imported: 6, folders: 3, favorites: 2, spaces: ['Personal', 'Work'], into: null, icons: 7 });
+  assert.equal(at.state.getActiveSpace().id, homeSpace, 'the space in use stays in front');
+  const spaceOf = (name: string) => at.state.listSpaces().find((space) => space.name === name)!.id;
+  assert.deepEqual(
+    at.state.listBookmarks(spaceOf('Personal')).map((one) => [one.title, one.folder, one.favicon !== null]),
+    [
+      ['News', null, true],
+      ['Docs', 'Reading', true],
+      ['Plain', 'Reading/Later', false],
+      ['Code', null, true],
+      ['Shop', null, true],
+    ],
+  );
+  assert.deepEqual(at.state.listBookmarks(spaceOf('Work')).map((one) => [one.title, one.folder, one.favicon !== null]), [['Mail', 'Projects', true]], 'the Work profile’s own Favicons');
+  assert.deepEqual(at.state.listBookmarks(homeSpace), []);
+  const all = JSON.stringify(at.state.serialize());
+  assert.ok(!all.includes('Imported from') && !all.includes('old.example'), 'Arc’s leftover Chromium bookmarks are not what it shows');
+  assert.deepEqual(
+    at.state.allFavorites().map((one) => [one.title, one.spaceId, one.favicon !== null]),
+    [
+      // Mail's site has an icon only in the Work profile's file: every profile's file is looked in.
+      ['Mail', null, true],
+      ['Cart', null, true],
+    ],
+  );
+  // Again: the spaces are found by their names; nothing new comes.
+  assert.deepEqual(await importBrowserBookmarks({ browser: 'Arc', dir, sidebar }, at), { imported: 0, folders: 0, favorites: 0, spaces: [], into: null, icons: 0 });
+  assert.equal(at.state.listSpaces().length, 3);
+});
+
+test('Arc with one space of pages brings them into the space in use, and Arc without a sidebar is read from its "Bookmarks", unwrapped', async () => {
+  const root = home();
+  const { dir, sidebar } = writeArcProfile(root);
+  const one = JSON.parse(readFileSync(sidebar, 'utf8')) as { sidebar: { containers: Array<{ spaces?: unknown[] }> } };
+  one.sidebar.containers[1]!.spaces = one.sidebar.containers[1]!.spaces!.slice(0, 2);
+  writeFileSync(sidebar, JSON.stringify(one));
+  const at = place();
+  const done = await importBrowserBookmarks({ browser: 'Arc', dir, sidebar }, at);
+  assert.deepEqual([done.imported, done.spaces], [5, []]);
+  assert.equal(at.state.listSpaces().length, 1);
+  assert.equal(at.state.listBookmarks().length, 5);
+  const plain = place();
+  const fromFile = await importBrowserBookmarks({ browser: 'Arc', dir, sidebar: path.join(root, 'none.json') }, plain);
+  assert.equal(fromFile.imported, 2);
+  assert.deepEqual(
+    plain.state.listBookmarks().map((b) => [b.title, b.folder]),
+    [
+      ['Old', null],
+      ['Older', 'Other bookmarks'],
+    ],
+  );
+});
+
+test('a browser’s extensions are listed by name with their store ids; the browser’s own parts and what it put there are not', async () => {
+  const dir = writeChromeProfile(home());
+  const listed = await listBrowserExtensions(dir);
+  assert.deepEqual(
+    listed.map((one) => [one.name, one.id, one.store, one.enabled, one.why]),
+    [
+      ['Edge Helper', EXT_IDS.edge, false, true, 'From Microsoft Edge Add-ons, not the Chrome Web Store'],
+      ['Quick Notes', EXT_IDS.notes, true, true, null],
+      ['Reader Mode', EXT_IDS.reader, true, true, null],
+      ['Sleeping Tabs', EXT_IDS.sleeping, true, false, null],
+    ],
+  );
+  assert.ok(listed.every((one) => one.icon?.startsWith('data:image/png;base64,')));
+  assert.deepEqual(await listBrowserExtensions(path.join(dir, 'nowhere')), []);
+});
+
+test('a page that shows its icon gives it to its bookmarks, and to the site’s bookmarks and favorites that have none', () => {
+  const state = AppState.createDefault();
+  const exact = state.addBookmark('https://a.example/page', 'Page', 'data:image/png;base64,OLD', null);
+  const sibling = state.addBookmark('https://www.a.example/other', 'Other', null, null);
+  const kept = state.addBookmark('https://a.example/kept', 'Kept', 'data:image/png;base64,KEPT', null);
+  const elsewhere = state.addBookmark('https://b.example/', 'B', null, null);
+  const favorite = state.addFavorite('https://a.example/', 'A', null);
+  assert.equal(state.iconSeen('https://a.example/page', 'data:image/png;base64,NEW'), true);
+  const icon = (id: string) => state.getBookmark(id)!.favicon;
+  assert.deepEqual([icon(exact.id), icon(sibling.id), icon(kept.id), icon(elsewhere.id), state.getFavorite(favorite.id)!.favicon], ['data:image/png;base64,NEW', 'data:image/png;base64,NEW', 'data:image/png;base64,KEPT', null, 'data:image/png;base64,NEW']);
+  assert.equal(state.iconSeen('https://a.example/page', 'data:image/png;base64,NEW'), false, 'nothing new, no change');
+  assert.equal(state.iconSeen('https://a.example/page', 'https://a.example/favicon.ico'), false, 'only a data address');
+});

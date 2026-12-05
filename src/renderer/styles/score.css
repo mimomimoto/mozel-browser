@@ -1,0 +1,190 @@
+/* The score (components/score.ts): a project's conversations as lines through time, in a band above the stage. It
+   stands on the glass with nothing of its own under it: the names keep their column and the hours their row, the
+   lines scroll both ways under them and fade in at the names' edge. Folded, it is one row: who is here and how each
+   fares.
+
+   Everything stays inside the band, a spot's card too: under the band a page may lie, and a page is a native view
+   that paints over anything this document draws there. */
+
+.score { flex: none; position: relative; display: flex; flex-direction: column; min-width: 0; margin: 0 0 6px; color: var(--fg); font-size: 13px; container-type: inline-size; }
+.score[hidden] { display: none; }
+
+/* The row that is always there: the fold, the project, who is here (folded), what waits, and the scale's tools (open). */
+.score-bar { flex: none; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 4px 0 6px; min-width: 0; }
+.score-bar > .iconbtn { flex: none; }
+/* The way into the timeline: a quiet pill at the row's right end, named in words; pressed while open. */
+.score-toggle { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px 0 9px; border: 0; border-radius: 7px; background: none; color: var(--fg-muted); font: 500 12px var(--font); white-space: nowrap; cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
+.score-toggle:hover { background: var(--g3); color: var(--fg); }
+.score:not(.folded) .score-toggle { background: var(--g2); color: var(--fg-strong); }
+.score-toggle > svg { flex: none; }
+.score-toggle-chev { transition: transform var(--t-fast) var(--ease-out); }
+.score:not(.folded) .score-toggle-chev { transform: rotate(90deg); }
+.score.still .score-toggle-chev { transition: none; }
+/* The project's mark, close before its name. */
+.score-mark { flex: none; display: flex; margin-right: -3px; color: var(--fg-muted); }
+.score-project { flex: 0 1 auto; min-width: 48px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: var(--fg-strong); }
+.score-crew { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+/* Every member keeps its tile and its mark; the names share what room there is. */
+.score-mem { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 6px; min-width: 46px; max-width: 190px; height: 26px; padding: 0 9px 0 7px; border-radius: 8px; color: var(--fg-muted); }
+.score-mem > .kind, .score-mem > .bead { flex: none; }
+.score-mem:hover { background: var(--bg-hover); color: var(--fg); }
+.score-mem:active { transform: scale(0.97); }
+.score-mem.on { background: var(--bg-hover); color: var(--fg-strong); }
+.score-mem .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; }
+.score-mem:focus-visible, .score-next:focus-visible, .score-nrow:focus-visible, .score-spot:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.score-grow { flex: 1 1 0; min-width: 0; }
+.score-next { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px 0 8px; border-radius: 8px; background: var(--bg-hover); color: var(--fg-strong); font-size: 12.5px; font-weight: 600; }
+.score-next[hidden] { display: none; }
+.score-next:active { transform: scale(0.97); }
+.score-next .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-next .w { flex: none; color: var(--fg-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.score-tools { flex: none; display: flex; align-items: center; gap: 2px; }
+.score-find { width: 148px; height: 24px; padding: 0 9px; border: 0; border-radius: 7px; outline: 0; background: var(--bg-hover); color: var(--fg); font: 12px var(--font); }
+.score-find::placeholder { color: var(--fg-muted); }
+.score-find:focus-visible { box-shadow: inset 0 0 0 1px var(--accent-ring), 0 0 0 3px var(--accent-soft); }
+.score-found { margin-right: 4px; color: var(--fg-muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.score-nowbtn { height: 24px; padding: 0 9px; border-radius: 7px; color: var(--fg-muted); font-size: 12px; font-weight: 600; }
+.score-nowbtn:hover { background: var(--bg-hover); color: var(--fg); }
+.score-nowbtn:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.score.folded .score-view, .score.folded .score-tools { display: none; }
+.score:not(.folded) .score-crew { display: none; }
+
+/* Open: the hours, then the names beside the lines. */
+.score-view { flex: none; display: flex; flex-direction: column; min-height: 0; }
+.score.glide .score-view { animation: score-in var(--t-fast) ease; }
+@keyframes score-in { from { opacity: 0; } }
+.score-rulerw { flex: none; height: 24px; margin-left: var(--score-names, 220px); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px); mask-image: linear-gradient(90deg, transparent, #000 20px); }
+.score-ticks { position: relative; height: 24px; font-size: 11px; color: var(--fg-faint); font-variant-numeric: tabular-nums; will-change: transform; }
+.score-ticks span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; }
+.score-ticks .now { color: var(--fg-strong); font-weight: 600; }
+.score-ticks .quiet { color: var(--fg-muted); }
+/* The chip marking where the user left begins at its line (the other marks of the hours are centred on theirs). */
+.score-ticks .left { transform: none; top: 4px; height: 16px; padding: 0 6px; border-radius: 5px; background: var(--attention); color: var(--attention-ink); font-size: 10.5px; font-weight: 650; line-height: 16px; }
+.score-ticks .left.before { transform: translateX(-100%); }
+.score-main { flex: none; display: flex; min-height: 0; }
+.score-names { flex: none; width: var(--score-names, 220px); overflow: hidden; }
+.score-names-in { will-change: transform; }
+.score-nrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; padding: 0 12px 0 8px; min-width: 0; border-radius: 9px 0 0 9px; color: var(--fg-muted); text-align: left; }
+.score-nrow:hover { color: var(--fg); }
+.score-nrow.on { background: var(--bg-hover); color: var(--fg-strong); }
+.score-nrow .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; }
+.score-lanes { flex: 1 1 auto; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px); mask-image: linear-gradient(90deg, transparent, #000 20px); }
+.score-canvas { position: relative; min-width: 100%; }
+.score-lrow { position: absolute; left: 0; right: 0; height: 38px; }
+.score-lrow.on { background: var(--bg-hover); }
+
+/* What stands on a line. A turn is a bar from the user's words to the agent's last; above it its heading, below it
+   what it ran (a square: it went well; a ring: it did not). */
+.score-spot { position: absolute; top: 50%; height: 6px; margin-top: -3px; padding: 0; border-radius: 3px; background: var(--accent); }
+/* The bar is 6 px high: its target is the row's middle band. */
+.score-spot::after { content: ''; position: absolute; left: -2px; right: -2px; top: -12px; bottom: -12px; }
+.score-spot:focus-visible { outline-offset: 3px; }
+.score-spot.failed, .score-spot.interrupted { background: var(--fg-faint); }
+.score-spot.running { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, transparent)); }
+.score-spot.wait { background: var(--attention); z-index: 1; }
+/* A turn as a bar of the ball's cells, two rows of 3 px. Coloured only where its lead holds a mark and the turn is
+   running or ended in the last twenty minutes: the running one fully, a recent one paler. The running bar carries its
+   row's sweep, on the same clock. Every other bar is in the ink. */
+.score-spot:is(.running, .completed, .failed, .interrupted) { height: 7px; margin-top: -3.5px; border-radius: 0; -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px), repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4px); -webkit-mask-composite: source-in; mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px), repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4px); mask-composite: intersect; }
+.score-spot.completed, .score-spot.running { background: color-mix(in srgb, var(--fg-muted) 62%, transparent); }
+.score-lrow.toned .score-spot.running { background: var(--sc-c); overflow: hidden; }
+.score-lrow.toned .score-spot.recent:not(.failed, .interrupted) { background: color-mix(in srgb, var(--sc-c) 62%, transparent); }
+.score-lrow.toned.kid .score-spot.running { background: color-mix(in srgb, var(--sc-c) 62%, transparent); }
+.score-sweep { position: absolute; inset: 0; display: block; pointer-events: none; background: linear-gradient(90deg, transparent calc(100% - 46px), var(--pb-glint) calc(100% - 26px), var(--pb-glint) calc(100% - 18px), transparent); transform: translateX(-100%); animation: pb-sweep 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-delay: var(--pb-ph, 0s); }
+.window-away .score-sweep { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .score-sweep { animation: none; transform: none; background: linear-gradient(90deg, transparent 60%, var(--pb-glint)); opacity: 0.6; }
+}
+.score-spot.aside { background: none; box-shadow: inset 0 0 0 1.5px var(--fg-faint); }
+.score-spot.at { box-shadow: 0 0 0 2px var(--mat-solid, var(--g1)), 0 0 0 3.5px var(--fg-strong); }
+.score-spot.aside.at { box-shadow: inset 0 0 0 1.5px var(--fg-strong); }
+.score-queued { position: absolute; top: 50%; width: 22px; height: 6px; margin-top: -3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--fg-faint); pointer-events: none; }
+.score-lab { position: absolute; top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; line-height: 12px; color: var(--fg-muted); pointer-events: none; }
+.score-idle { position: absolute; top: 50%; height: 1px; background: var(--border-strong); pointer-events: none; }
+.score-run { position: absolute; top: 50%; width: 6px; height: 6px; margin: 7px 0 0 -3px; pointer-events: none; }
+.score-run.ok { border-radius: 1.5px; background: var(--fg-muted); }
+.score-run.bad { border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--attention); }
+/* The lens: what has nothing to do with what is looked for steps back. */
+.score-spot.dim { opacity: 0.22; }
+.score-lab.dim, .score-run.dim { opacity: 0.28; }
+.score-lab.limit { color: var(--fg); font-weight: 600; }
+/* A tie (two conversations changed one file) is dotted in the attention colour; a branch's origin is a plain line. */
+.score-tie { position: absolute; width: 0; border-left: 1.5px dotted var(--attention); pointer-events: none; }
+.score-link { position: absolute; width: 0; border-left: 1px solid var(--fg-faint); pointer-events: none; }
+/* Upright marks are drawn a row at a time, in the row's lower part (components/score.ts gives each its top and height). */
+.score-nowline { position: absolute; width: 1px; background: var(--fg-muted); opacity: 0.55; pointer-events: none; }
+.score-ahead { position: absolute; top: 0; bottom: 0; pointer-events: none; opacity: 0.7; background: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 8px); }
+.score-fold { position: absolute; top: 0; bottom: 0; pointer-events: none; background: repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 5px); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
+.score-leftline { position: absolute; width: 0; border-left: 1.5px dashed var(--attention); pointer-events: none; }
+.score-unseen { position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--attention); pointer-events: none; }
+
+/* The card of a spot: beside it, inside the band. What it was for, what was done, what was counted, what to do. */
+.score-card { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 6px; width: 316px; max-width: calc(100% - 16px); padding: 10px 12px 10px; border-radius: 12px; background: var(--mat-solid, var(--g1)); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-strong); font-size: 12.5px; line-height: 1.45; overflow: hidden; }
+.score-card[hidden] { display: none; }
+.score-card-head { flex: none; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.score-card-head b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; color: var(--fg-strong); }
+.score-card-head .w { flex: none; color: var(--fg-muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.score-card p { flex: 0 1 auto; min-height: 0; margin: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; color: var(--fg); }
+.score-card p.you { color: var(--fg-muted); }
+.score-card .by { flex: none; color: var(--fg-muted); font-size: 11px; }
+.score-facts { flex: none; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; max-height: 36px; overflow: hidden; color: var(--fg-muted); font-size: 11.5px; }
+.score-facts > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.score-facts .c { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: 11px; color: var(--fg); }
+.score-facts .add { color: var(--fg); }
+.score-facts .del { color: var(--fg-muted); }
+.score-facts .sq { flex: none; width: 6px; height: 6px; border-radius: 1.5px; background: var(--fg-muted); }
+.score-facts .ring { flex: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--attention); }
+.score-card-acts { flex: none; display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; }
+.score-card-acts .q { flex: 1 1 auto; min-width: 0; color: var(--fg-muted); font-size: 11.5px; line-height: 1.3; }
+.score-card .cmd { flex: none; padding: 5px 9px; border-radius: 7px; background: var(--bg-hover); font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+
+/* It comes with the pointer in a short fade; for the keyboard it is simply there (components/score.ts leaves the
+   class off). */
+.score-card.glide { animation: score-card-in var(--t-fast) var(--ease-out); }
+@keyframes score-card-in { from { opacity: 0; transform: translateY(2px) scale(0.985); } }
+@media (prefers-reduced-motion: reduce) {
+  .score-card.glide, .score.glide .score-view { animation: none; }
+  .score-toggle-chev, .score-toggle { transition: none; }
+}
+
+/* In a narrow window the names give room to the lines. Last in the file: a later rule of the same weight would take
+   the width back. */
+@container (max-width: 640px) {
+  .score-rulerw { margin-left: 148px; }
+  .score-names { width: 148px; }
+}
+
+/* The commits beside the lanes: a column at the band's right, newest first; a commit and the turn that made it light
+   up together, the other turns step back. */
+.score-commits { display: none; }
+.score.has-commits .score-commits { flex: none; display: flex; flex-direction: column; gap: 1px; width: var(--score-commits, 220px); max-height: 100%; overflow-y: auto; padding: 0 0 0 6px; border-left: 1px solid var(--border); scrollbar-width: thin; }
+.score.has-commits .score-rulerw { margin-right: var(--score-commits, 220px); }
+.score-crow { flex: none; display: flex; align-items: center; gap: 7px; min-width: 0; height: 26px; padding: 0 8px 0 6px; border-radius: 7px; color: var(--fg-muted); text-align: left; }
+.score-crow .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fg); }
+.score-crow .w { flex: none; font-size: 11px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.score-crow:hover, .score-crow.lit { background: var(--bg-hover); }
+.score-crow.lit .t { color: var(--fg-strong); }
+.score-crow:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.score-commit-you { flex: none; width: 9px; height: 9px; margin: 0 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-muted); }
+.score-commit { position: absolute; top: 50%; width: 7px; height: 7px; margin: -12px 0 0 -3.5px; transform: rotate(45deg); background: var(--fg-muted); pointer-events: none; }
+.score-commit.lit { background: var(--fg-strong); box-shadow: 0 0 0 2px var(--accent-ring); }
+.score-canvas.linking .score-spot:not(.lit) { opacity: 0.35; }
+.score-spot.lit { box-shadow: 0 0 0 2px var(--accent-ring); }
+
+/* Who told whom what (shown on a press): a line between two lanes at the time it was said, a dot on the lane told. The
+   kind by the line's build, not its colour alone: solid for a lead's words, dashed for a report, dotted between
+   teammates; a ring for the user's own. */
+.score-route { position: absolute; width: 0; pointer-events: none; }
+.score-route.k-ask, .score-route.k-tell { border-left: 1.5px solid var(--accent); }
+.score-route.k-report { border-left: 1.5px dashed var(--fg-muted); }
+.score-route.k-peer { border-left: 1.5px dotted var(--attention); }
+.score-route-end { position: absolute; z-index: 1; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--g1); }
+.score-route-end.k-report { background: var(--fg-muted); }
+.score-route-end.k-peer { background: var(--attention); }
+.score-route-end.k-user { background: var(--g1); box-shadow: inset 0 0 0 1.5px var(--fg-strong), 0 0 0 1.5px var(--g1); }
+.score-routes[aria-pressed='true'] { color: var(--fg-strong); background: var(--bg-active); }
+@container (max-width: 760px) {
+  .score.has-commits .score-commits { width: 160px; }
+  .score.has-commits .score-rulerw { margin-right: 160px; }
+  .score-crow .w { display: none; }
+}

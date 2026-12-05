@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+node_modules
+dist/
+out/
+release/
+build/
+*.log
+coverage/
+.vite/
+.claude/settings.local.json
+CLAUDE.local.md
+# signing material never goes into git
+*.p12
+*.p8
+*.cer
+*.provisionprofile
+test-results/
+playwright-report/
+screenshots/

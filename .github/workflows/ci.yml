@@ -1,0 +1,80 @@
+# Checks every push and pull request on macOS (Apple Silicon), Mozel's supported platform:
+# install, typecheck, lint, unit tests and a build. No secrets are used and the token can only read.
+# The end-to-end suite drives the real app in windows and takes long, so it runs only when started
+# by hand (Actions › CI › Run workflow, with "e2e" ticked). Release builds are in release.yml.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: Also run the end-to-end suite (Playwright + Electron)
+        type: boolean
+        default: false
+      spec:
+        description: Only these specs (for example e2e/palette.spec.ts); empty runs them all
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Third-party notices are up to date
+        run: node scripts/third-party-notices.mjs --check
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Runners have been seen without Electron's binary after npm ci: fetch it with Electron's own installer.
+      - name: Make sure Electron's binary is there
+        run: test -d node_modules/electron/dist || node node_modules/electron/install.js
+      - run: npm run build
+      - name: End-to-end tests
+        env:
+          SPEC: ${{ inputs.spec }}
+        # The input may name several specs separated by spaces: split it into words, never into a command.
+        run: |
+          read -ra specs <<< "$SPEC"
+          npx playwright test --max-failures=1 "${specs[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

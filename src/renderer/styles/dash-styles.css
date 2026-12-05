@@ -1,0 +1,358 @@
+/* The dashboard's five styles. The dashboard carries the style chosen in Settings › Appearance as a data attribute. A
+   style chooses fonts, frames, rules, marks, density and where the accent is used; its colours are the space's tokens,
+   the same in every style. Each block uses the board's class names; what a style draws beyond CSS is in
+   components/dash-look.ts. No glow, no gradient, no blur, no motion of a style's own; a style changes at once. Floors
+   (4.5:1 for words, 3:1 for marks, in both looks and four colours, on the panel's glass as it is) are held by
+   e2e/dashboard-styles.spec.ts.
+   A style sets the board's unit height and its gutters (dashboard.css): its own row and gap, so a board keeps its
+   rhythm in every style (a unit is a row's pitch over eight). */
+
+.dash {
+  --ds-avenir: "Avenir Next", "Hiragino Sans", "Helvetica Neue", sans-serif;
+  --ds-iowan: "Iowan Old Style", Palatino, Georgia, "Hiragino Mincho ProN", serif;
+  --ds-charter: Charter, "Iowan Old Style", "Hiragino Mincho ProN", Georgia, serif;
+  --ds-mincho: "Hiragino Mincho ProN", "Iowan Old Style", serif;
+  --ds-gothic: "Hiragino Sans", system-ui, sans-serif;
+  --ds-mono: Menlo, "SF Mono", ui-monospace, monospace;
+}
+
+/* ---------- the ground: the chrome's own glass, at the Glass setting ---------- */
+/* The dashboard is not a floating panel with its own density (the denser glass of what floats): it is the sheet
+   itself, as the gutter and a conversation's pane are (material.css). The page layer draws nothing while it holds the
+   board, and the panes under it are hidden, so what shows is the stage's own glass, with its shade and its grain, as
+   transparent as the setting in Settings › Appearance makes it. No filter of the page's own (a backdrop filter in a
+   clear window stops Chromium from clearing it). */
+:root[data-material='glass'] .panel-layer:has(> .dash-layer:not([hidden])) { background: transparent; box-shadow: none; }
+/* The panel's own faint ink, kept before the board takes the glass's (which whitens in the dark look as the glass
+   opens): what a background line is made of, so a light mark on it keeps its contrast at full transparency. */
+:root[data-material='glass'] .panel-layer { --ds-faint: var(--fg-faint); }
+:root[data-material='glass'] .stage:has(> .panel-layer > .dash-layer:not([hidden])) > :not(.panel-layer) { visibility: hidden; }
+/* What is raised on it is light laid on the glass, as in a conversation's pane: a card is the sidebar's well, a tile a
+   step lighter, the Launcher's field a shade of the glass itself; the quiet words take the glass's quiet inks, which
+   come closer to the first as more shows through (and in the dark look the first whitens past the default share). */
+:root[data-material='glass'] .dash-layer {
+  --g0: color-mix(in srgb, var(--mat-solid) 46%, transparent);
+  --g1: var(--mat-well);
+  --g2: var(--mat-well-hover);
+  --g3: color-mix(in srgb, var(--mat-well-hover) 70%, var(--mat-front));
+  --bg: var(--g0);
+  --bg-elevated: var(--mat-well);
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+}
+/* No shade of its own: the dashboard is the bare glass, its cards wells of it. */
+:root[data-material='glass'] .dash { background: transparent; }
+/* In the light look the ink needs a veil of the glass under it, gathering as the glass opens, as the chrome's white
+   veil does: without it quiet words fall below 4.5:1 over a grey desktop. */
+:root[data-material='glass'][data-mat-ink] .dash { background: color-mix(in srgb, var(--mat-solid) calc(15% + var(--halo, 0) * 40%), transparent); }
+/* Three styles draw no cards (Star Chart, Morning Paper, Sumi Night: marks and words straight on the page): they keep
+   a shade under them, or their quiet words and marks fall below the floor over a grey desktop. */
+:root[data-material='glass'] .dash:is([data-ds='star-chart'], [data-ds='morning-paper'], [data-ds='sumi-night']) { background: color-mix(in srgb, var(--mat-solid) calc(15% + var(--halo, 0) * 15%), transparent); }
+:root[data-material='glass'][data-mat-ink] .dash:is([data-ds='star-chart'], [data-ds='morning-paper'], [data-ds='sumi-night']) { background: color-mix(in srgb, var(--mat-solid) calc(15% + var(--halo, 0) * 40%), transparent); }
+/* In the dark look a card is a deeper glass, not a lighter one, as your words in a conversation are (material.css):
+   light words on a light well fall below the floor. It deepens as the glass opens. In the light look it stays the
+   well. */
+:root[data-material='glass']:not([data-mat-ink]) .dash-layer { --bg-elevated: color-mix(in srgb, var(--mat-solid) calc(55% + var(--halo, 0) * 20%), transparent); }
+/* In the dark look a row's time and a card's take almost the first ink, as the sidebar's quiet tiers do: the faintest
+   ink falls below 4.5:1 over a white desktop. */
+:root[data-material='glass']:not([data-mat-ink]) .dash :is(.li .wg-when, .wa:not(.stale)) { color: color-mix(in srgb, var(--fg-faint) 12%, var(--fg)); }
+/* The marks' own colours are mixed toward the glass's solid colour (a card's well is light, not a colour to mix with). */
+:root[data-material='glass'] .dash .wg { --wg-ground: var(--mat-solid); }
+/* What floats over the board (its menu, the catalogue, the Launcher's lists, the Activity, a part's room while it is
+   arranged) is the glass at its densest, as a list over a pane is: over a clear card it would let the widget under it
+   through. */
+:root[data-material='glass'] :is(.dash-menu, .dash-save, .dash-maker, .dash-gallery, .launcher-pop, .dash-activity, .dash-toast) { background: var(--mat-pop); }
+/* Over a board of widgets even the densest glass lets their figures and titles through: what the head opens is solid. */
+:root[data-material='glass'] .dash-head > :is(.dash-menu, .dash-save, .dash-maker) { background: var(--mat-solid); }
+
+/* ---------- every style ---------- */
+
+/* A widget's ground, and the colours its marks are made of from the space's tokens: the days before today and a
+   meter's well (the faint ink stepped toward the ground), a value near its limit (the attention colour three tenths of
+   the way to the strongest ink), the quieter step of the accent. Declared on the widget, where its ground and inks are
+   known (a bare style gives it the glass's). The accent's quieter step is 80 % of it and the days before today 82 % of
+   the faint ink: any less and a thin mark on the glass falls below 3:1. */
+.dash .wg {
+  --wg-ground: var(--bg-elevated);
+  --context: color-mix(in srgb, var(--fg-faint) 82%, var(--wg-ground));
+  --track: color-mix(in srgb, var(--fg-faint) 15%, var(--wg-ground));
+  --warn: color-mix(in srgb, var(--attention) 70%, var(--fg-strong));
+  --quiet: color-mix(in oklab, var(--accent) 80%, var(--wg-ground));
+}
+/* Measured numbers stand upright; what a model wrote slopes (in every style). */
+.dash .dg p, .dash .wby { font-style: italic; }
+.dash .wg-mark.failing, .dash .wg-mark.critical, .dash .wg-mark.needs-you, .dash .wg-mark.warning { color: var(--warn); }
+.dash .mrow.warn .track > i { background: var(--warn); }
+/* The sign before a title: Star Chart's magnitude dot, Mission's lamp (dash-look.ts): its size or its fill says how much
+   the widget calls for the user, its colour says it again. */
+.dash .wm > svg { display: block; }
+.ds-mag.none, .ds-lamp.none { color: var(--fg-muted); }
+.ds-mag.look, .ds-mag.old, .ds-lamp.look, .ds-lamp.old { color: var(--fg-strong); }
+.ds-mag.needs-you, .ds-mag.failed, .ds-lamp.needs-you, .ds-lamp.failed { color: var(--warn); }
+/* Morning Paper's dateline in the board's head (on the page's glass, with its quiet inks: dashboard.css). */
+.dash-date { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 13px var(--ds-charter); color: var(--fg-muted); }
+/* What the styles add to a face: the sentence (Morning Paper), the Source line (Morning Paper), the As-of foot (Mission). */
+.ds-lead { margin: 0 0 8px; flex: none; text-wrap: pretty; }
+.wsrc, .wasof { flex: none; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg-faint); }
+
+/* ---------- Quiet Desk (default): the board as built, made calm: no line round a card, corners set by size, a sign on
+   a tile of its own, big figures thin. ---------- */
+.dash[data-ds='quiet-desk'] { font-family: var(--ds-avenir); }
+.dash[data-ds='quiet-desk'] { --dash-gx: 14px; --dash-gy: 14px; --dash-uh: 22.25px; }
+.dash[data-ds='quiet-desk'] .wg { border-radius: 8px; }
+.dash[data-ds='quiet-desk'] .wg { box-shadow: none; }
+.dash[data-ds='quiet-desk'] .wg-face { padding: 16px 18px 16px; }
+.dash[data-ds='quiet-desk'] .wm { width: 24px; height: 24px; border-radius: 4px; background: var(--g3); justify-content: center; align-items: center; color: var(--fg-muted); }
+.dash[data-ds='quiet-desk'] .wh { gap: 10px; margin-bottom: 10px; }
+.dash[data-ds='quiet-desk'] .wt { font-family: var(--ds-avenir); font-weight: 500; font-size: 13px; color: var(--fg); }
+.dash[data-ds='quiet-desk'] .big { font-weight: 400; font-size: 32px; letter-spacing: -0.02em; }
+.dash[data-ds='quiet-desk'] .li + .li { box-shadow: none; }
+.dash[data-ds='quiet-desk'] .li { min-height: 24px; }
+.dash[data-ds='quiet-desk'] .wg-bar { height: 8px; }
+.dash[data-ds='quiet-desk'] .track { height: 8px; border-radius: 4px; background: var(--track); }
+.dash[data-ds='quiet-desk'] .track > i { border-radius: 4px; }
+.dash[data-ds='quiet-desk'] .cols { gap: 4px; border-bottom: 0; }
+.dash[data-ds='quiet-desk'] .cols > i { background: var(--context); border-radius: 4px; max-width: 14px; }
+.dash[data-ds='quiet-desk'] .cols > i.now { background: var(--accent); }
+.dash[data-ds='quiet-desk'] .sev { box-shadow: none; background: var(--g3); border-radius: 4px; padding: 2px 6px; }
+.dash[data-ds='quiet-desk'] .sev.critical { box-shadow: inset 0 0 0 1.5px var(--attention); }
+/* The Launcher's field keeps the accent ring (its contrast floor); this style gives it a tone and a round end. */
+.dash[data-ds='quiet-desk'] .launcher-field { border-radius: 22px; background: var(--g3); }
+.dash[data-ds='quiet-desk'] .launcher-send { border-radius: 50%; }
+.dash[data-ds='quiet-desk'] :is(.launcher-chip, .launcher-more) { border-radius: 13px; box-shadow: none; background: var(--g3); }
+.dash[data-ds='quiet-desk'] .launcher-chip.agent { background: var(--accent-soft); box-shadow: none; }
+/* Their words in the first ink: a chip is a step of light, and the quiet ink on it falls below the floor in the dark
+   look. */
+.dash[data-ds='quiet-desk'] :is(.launcher-chip:not(.empty), .launcher-more) { color: var(--fg); }
+.dash[data-ds='quiet-desk'] .ghostline { background: var(--g3); }
+/* A narrow widget (about 200 pt): the room round its words and its tile give way, so a two-word title stays whole
+   beside its time. */
+@container wg (width < 230px) {
+  .dash[data-ds='quiet-desk'] .wg-face { padding: 14px; }
+  .dash[data-ds='quiet-desk'] .wm { width: 20px; height: 20px; }
+  .dash[data-ds='quiet-desk'] .wh { gap: 8px; }
+}
+
+/* ---------- Star Chart: the board is one chart: hairlines between the widgets (a graticule, drawn from the laid-out
+   grid by dash-look.ts), a double frame, ticks outside it and no figure among them; titles in an italic serif; the
+   more a widget calls for you, the bigger the dot before its title. ---------- */
+.dash[data-ds='star-chart'] { padding: 12px 34px 36px; font-family: var(--ds-iowan); }
+.dash[data-ds='star-chart'] .dash-head { margin-bottom: 22px; }
+.dash[data-ds='star-chart'] { --dash-gx: 1px; --dash-gy: 1px; --dash-uh: 18.625px; }
+.dash[data-ds='star-chart'] .wg { --wg-ground: var(--mat-solid, var(--bg-elevated)); background: none; border-radius: 0; }
+.dash[data-ds='star-chart'] .wg { box-shadow: none; }
+:root[data-material] .dash[data-ds='star-chart'] .wg { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+.dash-orn { position: absolute; z-index: 0; overflow: visible; pointer-events: none; }
+.dash-orn .orn-lines { stroke: var(--border-strong); stroke-width: 1; }
+.dash-orn .orn-frame { stroke: var(--fg-strong); stroke-width: 1.5; }
+.dash-orn .orn-long { stroke: var(--fg-faint); stroke-width: 1; }
+.dash-orn .orn-short { stroke: var(--border-strong); stroke-width: 1; }
+:root[data-material] .dash-orn .orn-long { stroke: var(--mat-ink-3); }
+.dash[data-ds='star-chart'] .wg-face { padding: 12px 14px 13px; }
+.dash[data-ds='star-chart'] .wt { font: italic 400 14px/1.25 var(--ds-iowan); color: var(--fg-strong); }
+.dash[data-ds='star-chart'] :is(.wa, .wg-when, .val, .pct, .axis, .delta) { font-family: var(--ds-iowan); font-variant-numeric: lining-nums tabular-nums; }
+.dash[data-ds='star-chart'] .big { font: 400 28px/1.08 var(--ds-iowan); letter-spacing: 0; font-variant-numeric: lining-nums; }
+.dash[data-ds='star-chart'] .big .u { font: 500 13px/1 var(--ds-iowan); }
+.dash[data-ds='star-chart'] .trend-top .big { font-size: 20px; }
+/* Ranking: a stem to a dot at the value (a lollipop). */
+.dash[data-ds='star-chart'] .bar-track { position: relative; height: 12px; }
+.dash[data-ds='star-chart'] .wg-bar { position: absolute; left: 0; top: 50%; height: 1.5px; margin-top: -0.75px; border-radius: 0; background: var(--accent); }
+.dash[data-ds='star-chart'] .wg-bar::after { content: ''; position: absolute; right: -4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: inherit; }
+/* Trend: the days as stems with a dot on each, today in the accent. */
+/* The days before today are a step of the accent nearer it than on a card, so a thin stem on the open glass keeps
+   3:1. */
+.dash[data-ds='star-chart'] .cols { --quiet: color-mix(in oklab, var(--accent) 90%, var(--wg-ground)); padding-top: 6px; }
+.dash[data-ds='star-chart'] .cols > i { position: relative; max-width: none; background: none; border-radius: 0; color: var(--quiet); }
+.dash[data-ds='star-chart'] .cols > i::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: currentColor; }
+.dash[data-ds='star-chart'] .cols > i::after { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: currentColor; }
+.dash[data-ds='star-chart'] .cols > i.now { color: var(--accent); }
+/* Meter: a hairline, the share a 3 pt line to an upright mark at its end. */
+/* The hairline is a step of the panel's own faint ink toward the ground (the border's light line, or the glass's
+   faint ink that whitens as it opens, would leave the accent's fill below 3:1). */
+.dash[data-ds='star-chart'] .track { position: relative; height: 1px; border-radius: 0; background: color-mix(in srgb, var(--ds-faint, var(--fg-faint)) 35%, var(--wg-ground)); overflow: visible; }
+/* In the light look the ink is dark and the fill with it: the line is a lighter step, so the fill keeps 3:1 on it. */
+:root[data-mat-ink] .dash[data-ds='star-chart'] .track { background: color-mix(in srgb, var(--ds-faint, var(--fg-faint)) 18%, var(--wg-ground)); }
+.dash[data-ds='star-chart'] .track > i { position: relative; height: 3px; margin-top: -1px; border-radius: 0; }
+.dash[data-ds='star-chart'] .track > i::after { content: ''; position: absolute; right: -0.75px; top: -2px; bottom: -2px; width: 1.5px; background: inherit; }
+.dash[data-ds='star-chart'] .launcher-field, .dash[data-ds='star-chart'] .launcher-send, .dash[data-ds='star-chart'] :is(.launcher-chip, .launcher-more) { border-radius: 0; }
+.dash[data-ds='star-chart'] .launcher-input { font-family: var(--ds-iowan); }
+
+/* ---------- Mission: packed panels, a nameplate in small capitals over a line, figures in a monospaced face, a square
+   lamp; the accent only for today. Each list row begins with its time; each widget's foot says "As of 9:05 · Every 15
+   min" (the time at the top right only when it is old; a model's text keeps its byline at the foot and its time at the
+   top). ---------- */
+.dash[data-ds='mission'] { --dash-gx: 3px; --dash-gy: 3px; --dash-uh: 17.875px; }
+.dash[data-ds='mission'] .wg { border-radius: 2px; }
+.dash[data-ds='mission'] .wg { box-shadow: none; }
+.dash[data-ds='mission'] .wg-face { padding: 9px 11px 10px; }
+.dash[data-ds='mission'] .wh { margin: 0 -11px 9px; padding: 0 11px 7px; box-shadow: inset 0 -1px 0 var(--border-strong); }
+.dash[data-ds='mission'] .wt { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-strong); }
+.dash[data-ds='mission'] :is(.wa, .wg-when, .val, .pct, .axis, .big, .wasof) { font-family: var(--ds-mono); font-variant-numeric: tabular-nums; }
+.dash[data-ds='mission'] .big { font-size: 22px; font-weight: 400; letter-spacing: 0; }
+.dash[data-ds='mission'] .big .u { font-family: var(--font); }
+.dash[data-ds='mission'] .trend-top .big { font-size: 16px; }
+.dash[data-ds='mission'] .li { min-height: 20px; }
+.dash[data-ds='mission'] .wg-mark.ok { color: var(--fg-muted); }
+/* Ranking: thin bars in the muted ink. */
+.dash[data-ds='mission'] .wg-bar { height: 3px; border-radius: 0 1.5px 1.5px 0; background: var(--fg-muted); }
+/* Trend: thin columns, the days before today the accent's quieter step; a tick under each day. */
+.dash[data-ds='mission'] .cols { border-bottom-color: var(--fg-faint); padding-top: 6px; }
+.dash[data-ds='mission'] .cols > i { position: relative; max-width: none; background: none; border-radius: 0; color: var(--quiet); }
+.dash[data-ds='mission'] .cols > i::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; border-radius: 2px 2px 0 0; background: currentColor; }
+.dash[data-ds='mission'] .cols > i::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 1px; height: 4px; background: var(--border-strong); }
+.dash[data-ds='mission'] .cols > i.now { color: var(--accent); }
+.dash[data-ds='mission'] .axis { margin-top: 6px; }
+/* Meter: ten cells, the share filled to the next whole cell, in the muted ink on a well of the ink. */
+.dash[data-ds='mission'] .track { height: 8px; border-radius: 0; background: color-mix(in srgb, var(--fg) 10%, var(--wg-ground)); -webkit-mask: repeating-linear-gradient(to right, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%); mask: repeating-linear-gradient(to right, #000 0 calc(10% - 2px), transparent calc(10% - 2px) 10%); }
+/* The fill stops in the gap after its last cell: ending on the next cell's first pixel would read 41 % as five cells
+   and a sliver of the sixth. */
+.dash[data-ds='mission'] .track > i { border-radius: 0; background: var(--fg-muted); width: max(0px, round(up, calc(var(--p, 0) * 100%), 10%) - 2px) !important; }
+.dash[data-ds='mission'] .mrow.warn .track { background: color-mix(in srgb, var(--attention) 18%, var(--wg-ground)); }
+/* At S the As-of foot stands where a meter's note stood; the note (when it resets) stays in its row's tooltip. */
+.dash[data-ds='mission'] .meter > .wfoot { display: none; }
+/* Severity as words in small capitals; the critical one underlined in the attention colour. */
+.dash[data-ds='mission'] .sev { box-shadow: none; padding: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; min-width: 6.4em; }
+.dash[data-ds='mission'] .sev.critical { box-shadow: none; color: var(--fg-strong); font-weight: 700; text-decoration: underline; text-decoration-color: var(--attention); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+/* The time leads each row. */
+.dash[data-ds='mission'] .li { grid-template-columns: 40px 16px minmax(0, 1fr); }
+.dash[data-ds='mission'] .li:has(> .sev) { grid-template-columns: 40px auto minmax(0, 1fr); }
+.dash[data-ds='mission'] .li .wg-when { order: -1; font-weight: 600; color: var(--fg-strong); }
+/* The foot says when and how often; the time at the top right stands only when the value is old. */
+.dash[data-ds='mission'] .wasof { margin-top: auto; padding-top: 5px; font-size: 10.5px; line-height: 1.2; }
+.dash[data-ds='mission'] .wg:has(.wasof) .wh > .wa:not(.stale) { display: none; }
+.dash[data-ds='mission'] .launcher-field, .dash[data-ds='mission'] .launcher-send, .dash[data-ds='mission'] :is(.launcher-chip, .launcher-more) { border-radius: 2px; }
+
+/* ---------- Morning Paper: a broadsheet with one sentence as each widget's headline. A rule above each widget; its
+   name a small capital kicker, the state in one sentence under it (Charter, bold), the plot and the "Source:" line
+   below. What the sentence says is not said again in large. ---------- */
+.dash[data-ds='morning-paper'] { --dash-gx: 26px; --dash-gy: 18px; --dash-uh: 25.25px; }
+.dash[data-ds='morning-paper'] .wg { --wg-ground: var(--mat-solid, var(--bg-elevated)); background: none; border-radius: 0; }
+.dash[data-ds='morning-paper'] .wg { border-top: 1px solid var(--fg-strong); }
+.dash[data-ds='morning-paper'] .wg { box-shadow: none; }
+:root[data-material] .dash[data-ds='morning-paper'] .wg { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+.dash[data-ds='morning-paper'] .wg-face { padding: 9px 0 0; }
+.dash[data-ds='morning-paper'] .wh { margin-bottom: 4px; }
+.dash[data-ds='morning-paper'] .wt { font: 600 10.5px/1.2 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); }
+.dash[data-ds='morning-paper'] .form-text .wt { font: 700 17px/1.22 var(--ds-charter); letter-spacing: -0.005em; text-transform: none; color: var(--fg-strong); }
+.dash[data-ds='morning-paper'] .form-text .wh { margin-bottom: 8px; }
+.dash[data-ds='morning-paper'] .ds-lead { font: 700 17px/1.22 var(--ds-charter); letter-spacing: -0.005em; color: var(--fg-strong); }
+@container wg (width < 300px) { .dash[data-ds='morning-paper'] .ds-lead { font-size: 15.5px; } }
+.dash[data-ds='morning-paper'] .wsrc { padding-top: 6px; font-size: 11px; }
+.dash[data-ds='morning-paper'] .big { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.dash[data-ds='morning-paper'] .form-number .big { font-size: 22px; }
+.dash[data-ds='morning-paper'] :is(.trend-top, .form-number .delta) { display: none; }
+/* Trend: a heavy zero line, two hairlines at a third and two thirds, square columns; today in the accent. */
+.dash[data-ds='morning-paper'] .cols { position: relative; isolation: isolate; border-bottom: 1px solid var(--fg-strong); }
+.dash[data-ds='morning-paper'] .cols::before, .dash[data-ds='morning-paper'] .cols::after { content: ''; position: absolute; left: 0; right: 0; z-index: -1; border-top: 1px solid var(--border); }
+.dash[data-ds='morning-paper'] .cols::before { top: 33%; }
+.dash[data-ds='morning-paper'] .cols::after { top: 66%; }
+.dash[data-ds='morning-paper'] .cols > i { background: var(--context); max-width: 18px; border-radius: 0; }
+.dash[data-ds='morning-paper'] .cols > i.now { background: var(--accent); }
+.dash[data-ds='morning-paper'] .wg-bar { height: 8px; border-radius: 0; }
+.dash[data-ds='morning-paper'] .track { background: var(--track); border-radius: 0; }
+.dash[data-ds='morning-paper'] .track > i { border-radius: 0; }
+.dash[data-ds='morning-paper'] .wby { font: italic 600 11px var(--ds-charter); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg); }
+.dash[data-ds='morning-paper'] .dg p { font-family: var(--ds-charter); font-size: 13px; }
+.dash[data-ds='morning-paper'] .wg.launch { padding-left: 0; padding-right: 0; }
+.dash[data-ds='morning-paper'] .launcher-field { border-radius: 3px; background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--fg-strong); }
+.dash[data-ds='morning-paper'] .launcher-field:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.dash[data-ds='morning-paper'] .launcher-send, .dash[data-ds='morning-paper'] :is(.launcher-chip, .launcher-more) { border-radius: 2px; }
+
+/* ---------- Sumi Night: no frame, no line; room first; gothic for names, mincho for running text; a crest for each
+   family of source (dash-look.ts). ---------- */
+.dash[data-ds='sumi-night'] { font-family: var(--ds-mincho); }
+.dash[data-ds='sumi-night'] .dash-head { margin-bottom: 14px; }
+/* Its gutter across (44 pt) reaches 22 pt past each side of the board: the page's own room at the sides is as wide,
+   or the board overflows and the page scrolls sideways. */
+.dash[data-ds='sumi-night'] { --dash-gx: 44px; --dash-gy: 30px; --dash-uh: 25.75px; padding-left: 22px; padding-right: 22px; }
+.dash[data-ds='sumi-night'] .wg { --wg-ground: var(--mat-solid, var(--bg-elevated)); background: none; border-radius: 0; }
+.dash[data-ds='sumi-night'] .wg { box-shadow: none; }
+:root[data-material] .dash[data-ds='sumi-night'] .wg { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+.dash[data-ds='sumi-night'] .wg-face { padding: 0; }
+.dash[data-ds='sumi-night'] .wm { color: var(--fg-strong); }
+.dash[data-ds='sumi-night'] .wh { margin-bottom: 12px; gap: 9px; }
+.dash[data-ds='sumi-night'] .wt { font-family: var(--ds-gothic); font-weight: 300; font-size: 12.5px; letter-spacing: 0.08em; color: var(--fg); }
+.dash[data-ds='sumi-night'] .wa { letter-spacing: 0.04em; }
+.dash[data-ds='sumi-night'] .big { font: 200 36px/1.1 var(--ds-gothic); letter-spacing: 0; }
+.dash[data-ds='sumi-night'] .big .u { font-size: 13px; }
+.dash[data-ds='sumi-night'] .trend-top .big { font-size: 20px; font-weight: 300; }
+.dash[data-ds='sumi-night'] .li + .li { box-shadow: none; }
+.dash[data-ds='sumi-night'] .li { min-height: 23px; }
+.dash[data-ds='sumi-night'] .cols { gap: 0; border-bottom-color: var(--border); }
+.dash[data-ds='sumi-night'] .cols > i { max-width: none; background: none; border-radius: 0; display: flex; justify-content: center; }
+.dash[data-ds='sumi-night'] .cols > i::before { content: ''; width: 2px; height: 100%; background: var(--context); }
+.dash[data-ds='sumi-night'] .cols > i.now::before { background: var(--accent); }
+.dash[data-ds='sumi-night'] .wg-bar { height: 2px; border-radius: 0; background: var(--fg-muted); }
+.dash[data-ds='sumi-night'] .track { height: 2px; border-radius: 0; background: var(--border); overflow: visible; }
+.dash[data-ds='sumi-night'] .track > i { border-radius: 0; background: var(--fg-muted); }
+.dash[data-ds='sumi-night'] .mrow.warn .track { background: var(--border); }
+.dash[data-ds='sumi-night'] .spark { color: var(--context); }
+.dash[data-ds='sumi-night'] .wg-mark.ok { color: var(--fg-muted); }
+.dash[data-ds='sumi-night'] .sev { box-shadow: none; padding: 0; font-weight: 400; color: var(--fg-muted); letter-spacing: 0.04em; }
+.dash[data-ds='sumi-night'] .sev.critical { color: var(--fg-strong); box-shadow: inset 0 -1.5px 0 var(--attention); border-radius: 0; }
+.dash[data-ds='sumi-night'] .src { display: inline; box-shadow: none; color: var(--fg-muted); min-width: 0; height: auto; padding: 0; font-weight: 400; }
+.dash[data-ds='sumi-night'] .src::before { content: '〔'; }
+.dash[data-ds='sumi-night'] .src::after { content: '〕'; }
+.dash[data-ds='sumi-night'] .wg.launch { padding-left: 0; padding-right: 0; }
+/* The field is a line to write on: its underline in the quiet ink (3:1 to the glass), the accent while in use. */
+.dash[data-ds='sumi-night'] .launcher-field { background: none; border-radius: 0; box-shadow: inset 0 -1px 0 var(--fg-muted); padding-left: 0; }
+.dash[data-ds='sumi-night'] .launcher-field:focus-within { box-shadow: inset 0 -2px 0 var(--accent); }
+.dash[data-ds='sumi-night'] :is(.launcher-chip, .launcher-more) { box-shadow: none; padding-left: 0; }
+.dash[data-ds='sumi-night'] .launcher-chip.agent { background: none; box-shadow: none; color: var(--fg-strong); }
+
+/* ---------- every style, in a small box ---------- */
+/* A face is drawn for its real box: in a low one (under 130 pt: six units of Quiet Desk, a figure or a list at its
+   least) the room round its words, its title row and its big figure give way, so that the title, a figure and two rows
+   still read. After each style's own rules (a rule in a container query wins only by coming later). Frameless styles
+   keep their own room (none to give). */
+@container wg (height < 130px) {
+  .dash[data-ds='quiet-desk'] .wg-face { padding: 10px 16px; }
+  .dash[data-ds='quiet-desk'] .wh { margin-bottom: 6px; }
+  .dash[data-ds='quiet-desk'] .wm { width: 20px; height: 20px; }
+  .dash[data-ds='quiet-desk'] .big { font-size: 26px; }
+  .dash[data-ds='star-chart'] .wg-face { padding-top: 8px; padding-bottom: 8px; }
+  .dash[data-ds='star-chart'] .big { font-size: 23px; }
+  .dash[data-ds='mission'] .wg-face { padding-top: 6px; padding-bottom: 6px; }
+  .dash[data-ds='mission'] .wh { margin-bottom: 5px; padding-bottom: 5px; }
+  .dash[data-ds='mission'] .big { font-size: 19px; }
+  .dash[data-ds='morning-paper'] .ds-lead { font-size: 15px; margin-bottom: 4px; }
+  .dash[data-ds='morning-paper'] .big { font-size: 24px; }
+  .dash[data-ds='sumi-night'] .wh { margin-bottom: 6px; }
+  .dash[data-ds='sumi-night'] .big { font-size: 28px; }
+}
+@container wg (width < 200px) {
+  .dash[data-ds='quiet-desk'] .wg-face { padding-left: 12px; padding-right: 12px; }
+  .dash[data-ds='quiet-desk'] .wh, .dash[data-ds='star-chart'] .wh { gap: 6px; }
+  /* The title before the time: a time that is not old steps aside (it stays in the back and the Activity). */
+  .dash[data-ds] .wh > .wa:not(.stale) { display: none; }
+}
+
+/* ---------- the style, chosen in the dashboard's head ---------- */
+/* A style's specimen: "Aa" in the face its widgets' titles have, on the frame its cards have. In the head, the one in
+   front (the button that opens the five); in the menu, each beside its name. Words of the chrome, never of a widget, so
+   the style's own colours are not asked for: the ink of the menu or of the head. */
+.ds-spec { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 30px; height: 22px; border-radius: 5px; color: var(--fg); font: 500 13px/1 var(--font); }
+.ds-spec > b { font: inherit; }
+.ds-spec[data-ds='quiet-desk'] { background: var(--g3); font: 500 13px/1 var(--ds-avenir); }
+/* In the dark look on the glass its well is a shade of the glass, not light: light words on a light well fall below
+   the floor. */
+:root[data-material='glass']:not([data-mat-ink]) .ds-spec[data-ds='quiet-desk'] { background: color-mix(in srgb, var(--mat-solid) 60%, transparent); }
+.ds-spec[data-ds='star-chart'] { font: italic 400 14px/1 var(--ds-iowan); }
+.ds-spec[data-ds='star-chart'] > i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.ds-spec[data-ds='mission'] { border-radius: 2px; box-shadow: inset 0 0 0 1px var(--border-strong); font: 600 10px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; }
+.ds-spec[data-ds='morning-paper'] { border-radius: 0; box-shadow: inset 0 -1px 0 currentColor; font: 400 14px/1 var(--ds-charter); }
+.ds-spec[data-ds='sumi-night'] { font: 300 14px/1 var(--ds-mincho); }
+/* In the head: the button as wide as its specimen, which is a little smaller than in the menu. The specimen is words
+   on a tile: in the first ink, as the menu's names are (the quiet ink on Quiet Desk's tile falls below the floor;
+   e2e/dashboard-styles.spec.ts). */
+.dash-head > .dash-style { width: auto; padding: 0 2px; color: var(--fg); }
+.dash-head > .dash-style > .ds-spec { width: 26px; height: 18px; color: inherit; font-size: 12px; }
+.dash-head > .dash-style > .ds-spec[data-ds='mission'] { font-size: 9px; }
+/* The menu: a row a style, its specimen, its name over what it is for, the check of the one in front at its end. */
+.ds-menu { width: 292px; transform-origin: top right; }
+.dash-menu-row.ds-choice { height: auto; min-height: 44px; padding: 6px 9px; gap: 10px; white-space: normal; }
+.ds-choice-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ds-choice-name { color: var(--fg); font-size: 12.5px; }
+.ds-choice-for { color: var(--fg-faint); font-size: 11.5px; line-height: 1.3; text-wrap: pretty; }
+.dash-menu-row.ds-choice > svg { flex: none; color: var(--fg); }
+.ds-choice-room { flex: none; width: 14px; }

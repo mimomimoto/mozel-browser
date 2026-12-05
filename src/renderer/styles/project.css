@@ -1,0 +1,295 @@
+/* A project's pages (components/project.ts). One readable column, as a conversation's: no cards, no boxes around
+   content; sections are told apart by their headings and space, rows by a tint under the pointer. */
+
+.pj { position: absolute; inset: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; color: var(--fg); font-size: 14px; }
+.pj-body { max-width: 760px; margin: 0 auto; padding: 44px 28px 64px; display: flex; flex-direction: column; gap: 26px; }
+
+.pj-head { display: flex; flex-direction: column; gap: 4px; }
+.pj-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 6px -6px; padding: 3px 8px 3px 6px; border-radius: 7px; color: var(--fg-muted); font-size: 12.5px; }
+.pj-back:hover { background: var(--bg-hover); color: var(--fg); }
+.pj-title { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; color: var(--fg-strong); text-wrap: balance; }
+.pj-title > svg { flex: none; color: var(--fg-muted); }
+/* The project's own icon before its name: a 32 px button whose sign stands where the cube stood (its padding reaches
+   into the page's margin); in a private space it is only drawn. */
+.pj-titled { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.pj-icon { flex: none; width: 32px; height: 32px; margin-left: -7px; display: grid; place-items: center; border-radius: 9px; color: var(--fg-muted); transition: background var(--t-fast) ease, color var(--t-fast) ease; }
+button.pj-icon:hover { background: var(--bg-hover); color: var(--fg); }
+.pj-titled > .pj-title { min-width: 0; }
+.pj-where { margin: 0; font-size: 12.5px; color: var(--fg-muted); overflow-wrap: anywhere; }
+
+/* The field that starts an agent here: the one surface of the page, as the conversation's field is. */
+.pj-compose { display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 10px 14px; border-radius: 14px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.pj-compose:focus-within { box-shadow: inset 0 0 0 1px var(--g6), 0 0 0 3px var(--accent-soft); }
+.pj-field { width: 100%; min-height: 44px; resize: none; border: 0; outline: 0; background: transparent; color: var(--fg-strong); font: 15px / 1.45 var(--font); }
+.pj-field::placeholder { color: var(--fg-faint); }
+.pj-compose-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* What its agents need: a heading with its count, then rows (Waiting for you, At work, Latest). */
+.pj-shelves { display: flex; flex-direction: column; gap: 20px; }
+.pj-shelf-head { display: flex; align-items: baseline; gap: 7px; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--fg-muted); }
+.pj-shelf-head .n { font-weight: 500; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+/* On the overview the count and the time are read on the glass, where the faint ink falls below the floor: they take
+   the muted ink. */
+.pj-home .pj-shelf-head .n, .pj-home .pj-row-time { color: var(--fg-muted); }
+.pj-needs .pj-shelf-head { color: var(--fg-strong); }
+.pj-rows { display: flex; flex-direction: column; gap: 1px; margin: 0 -10px; padding: 0; list-style: none; }
+.pj-row { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 10px; border-radius: 9px; color: var(--fg); text-align: left; }
+.pj-row:hover { background: var(--bg-hover); }
+.pj-row:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.pj-row > .bead { flex: none; }
+.pj-row > svg { flex: none; color: var(--fg-faint); }
+.pj-row-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pj-row-title { font-size: 13.5px; font-weight: 500; color: var(--fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A title and, for a lead, how many sub-agents it has: the count stays whole beside a long title. */
+.pj-row-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.pj-row-head > .pj-row-title { flex: 0 1 auto; min-width: 0; }
+.pj-row-kids { flex: none; font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pj-show-all { align-self: flex-start; margin: 4px 0 0 -2px; color: var(--fg-muted); }
+.pj-show-all:hover { color: var(--fg); }
+.pj-row-line { font-size: 12px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pj-row-time { flex: none; font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.pj-empty, .pj-gone { margin: 0; font-size: 13px; color: var(--fg-muted); }
+.pj-gone { padding-top: 40px; text-align: center; }
+
+/* What an agent suggests doing next. */
+.pj-next-head { display: flex; align-items: center; gap: 12px; }
+.pj-next-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg-muted); }
+.pj-suggest[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+.pj-next-says { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--fg-muted); }
+.pj-next-says[hidden] { display: none; }
+.pj-sugs { margin-top: 8px; }
+.pj-sug { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 9px; }
+.pj-sug:hover { background: var(--bg-hover); }
+.pj-sug > .btn { flex: none; margin-top: 1px; }
+.pj-sug-words { flex: 1 1 auto; min-width: 0; }
+.pj-sug-words > summary { display: block; cursor: pointer; border-radius: 6px; }
+.pj-sug-words > summary::-webkit-details-marker { display: none; }
+.pj-sug-words > summary:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.pj-sug-title { display: block; font-size: 13.5px; font-weight: 500; color: var(--fg-strong); overflow-wrap: anywhere; }
+.pj-sug-why { display: block; font-size: 12px; line-height: 1.45; color: var(--fg-muted); overflow-wrap: anywhere; }
+.pj-sug-prompt { margin: 6px 0 2px; padding: 8px 10px; border-radius: 8px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); font-size: 12.5px; line-height: 1.5; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A door to each feature of the project: plain words with their shapes, in one row that wraps. */
+.pj-doors { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 -8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pj-door { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px 0 9px; border-radius: 9px; color: var(--fg); font-size: 13px; }
+.pj-door > svg { flex: none; color: var(--fg-muted); }
+.pj-door:hover { background: var(--bg-hover); }
+.pj-door:hover > svg { color: var(--fg); }
+.pj-door:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.pj-door[aria-disabled='true'] { color: var(--fg-faint); cursor: default; }
+.pj-door[aria-disabled='true']:hover { background: none; }
+.pj-door .n { font-size: 11.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+/* A project's evals: the agents and the button, then the cases by agent. */
+.pjev { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.pjev-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pjev-agents { display: flex; gap: 6px; flex-wrap: wrap; flex: 1 1 auto; }
+.pjev-agent { height: 26px; padding: 0 11px; border: 0; border-radius: 13px; background: var(--g2); color: var(--fg); font: 12.5px var(--font); }
+.pjev-agent[aria-pressed='true'] { background: var(--invert-bg); color: var(--invert-fg); }
+.pjev-access { height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--g2); color: var(--fg); font: 12.5px var(--font); padding: 0 6px; }
+.pjev-note, .pjev-error { margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.pjev-error { color: var(--fg-strong); }
+.pjev-example { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); font: 12px/1.5 var(--mono); color: var(--fg); white-space: pre-wrap; }
+.pjev-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pjev-table th, .pjev-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.pjev-table thead th { font-weight: 600; color: var(--fg-strong); }
+.pjev-agent-name { display: block; }
+.pjev-score { display: block; font-weight: 400; font-size: 12px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.pjev-title { display: block; font-weight: 500; color: var(--fg-strong); }
+.pjev-check { display: block; margin-top: 3px; font: 11.5px var(--mono); color: var(--fg-muted); overflow-wrap: anywhere; }
+.pjev-open { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; margin: -2px -6px; border: 0; border-radius: 6px; background: none; color: var(--fg); font: 13px var(--font); }
+.pjev-open:hover { background: var(--bg-hover); }
+.pjev-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-faint); }
+.pjev-cell.passed .pjev-mark { background: var(--fg-strong); }
+.pjev-cell.failed .pjev-mark, .pjev-cell.error .pjev-mark { background: var(--attention); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg-strong) 35%, transparent); }
+.pjev-cell.working .pjev-mark, .pjev-cell.checking .pjev-mark { background: transparent; box-shadow: inset 0 0 0 1.5px var(--fg-muted); }
+
+/* A project's open pull requests: those asking for the user's review first, with a dot. */
+/* The project's open issues (components/project.ts, fillIssues) look as its open pull requests do. */
+.pjin, .pjis { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; min-width: 0; }
+.pjin-top, .pjis-top { display: flex; align-items: center; gap: 8px; }
+.pjin-head, .pjis-head { margin: 0; font: 600 13px var(--font); color: var(--fg-strong); }
+.pjin-note, .pjin-error, .pjis-note, .pjis-error { margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.pjin-error, .pjis-error { color: var(--fg-strong); }
+.pjin-list, .pjis-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.pjin-row, .pjis-row { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 2px 4px 2px 14px; border-radius: 8px; }
+.pjin-row:hover, .pjis-row:hover { background: var(--bg-hover); }
+.pjin-asked { position: absolute; left: 4px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--attention); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg-strong) 35%, transparent); }
+.pjin-open, .pjis-open { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; padding: 6px 4px; border: 0; background: none; color: var(--fg); font: 13px var(--font); text-align: left; }
+.pjin-number, .pjis-number { flex: none; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.pjin-words, .pjis-words { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pjin-title, .pjis-title { color: var(--fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pjin-line, .pjis-line { font-size: 12px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pjin-review, .pjis-start { flex: none; }
+.pjin-open:focus-visible, .pjis-open:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; border-radius: 6px; }
+
+/* A project's wiki: its status and its button, its sections in a row, then each section. */
+.pjw { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pjw-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* A question to the wiki, and its answer under it. */
+.pjw-ask-box { display: flex; flex-direction: column; gap: 10px; }
+.pjw-ask { display: flex; gap: 8px; min-width: 0; }
+.pjw-ask-field { flex: 1; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-hover); color: var(--fg); font: 13px var(--font); }
+.pjw-ask-field::placeholder { color: var(--fg-faint); }
+.pjw-ask-field:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.pjw-answer { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--bg-hover); }
+.pjw-answer[hidden] { display: none; }
+.pjw-answer-by { margin: 0; color: var(--fg-faint); font-size: 12px; }
+.pjw-says { flex: 1 1 16em; min-width: 0; margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.pjw-write { flex: none; }
+.pjw-error { margin: 0; font-size: 12.5px; color: var(--fg-strong); }
+.pjw-toc { display: flex; flex-wrap: wrap; gap: 6px; }
+/* The index of files, at the wiki's foot: a file, then the sections that explain it. */
+.pjw-index { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pjw-index-rows { display: flex; flex-direction: column; gap: 6px; }
+.pjw-index-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.pjw-to, .pjw-index-to { height: 26px; padding: 0 10px; border: 0; border-radius: 13px; background: var(--g2); color: var(--fg); font: 12.5px var(--font); cursor: default; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pjw-to:hover, .pjw-index-to:hover { background: var(--g3); }
+.pjw-to:focus-visible, .pjw-index-to:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.pjw-section { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); scroll-margin-top: 12px; }
+.pjw-head, .pjw-index-head { margin: 6px 0 0; font: 600 15px/1.3 var(--font); color: var(--fg-strong); }
+.pjw-body.md-preview { overflow: visible; border-left: 0; padding: 0; min-width: 0; font-size: 13.5px; line-height: 1.6; color: var(--fg); user-select: text; overflow-wrap: anywhere; }
+.pjw-body.md-preview > :first-child { margin-top: 0; }
+.pjw-body.md-preview > :last-child { margin-bottom: 0; }
+.pjw-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.pjw-file { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font: 12px var(--mono); cursor: default; }
+.pjw-file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pjw-file:hover { background: var(--g2); }
+.pjw-file:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+
+/* Publish to the host: a form under the doors. */
+.pj-publish { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.pj-publish-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--fg); }
+.pj-publish-name { flex: 1 1 12em; min-width: 0; height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--g2); color: var(--fg-strong); font: 13px var(--font); }
+.pj-publish-private { display: inline-flex; align-items: center; gap: 6px; }
+.pj-publish-note, .pj-publish-says { margin: 0; font-size: 12.5px; color: var(--fg-muted); overflow-wrap: anywhere; }
+.pj-publish-cmd { display: block; padding: 6px 8px; border-radius: 7px; background: var(--g2); font-size: 12px; overflow-wrap: anywhere; color: var(--fg); }
+
+
+/* The folder's own door to its overview: in sight, quiet until pointed at. */
+.tab-group-head .proj-home { color: var(--fg-faint); }
+.tab-group-head .proj-home:hover { color: var(--fg); }
+
+/* Agent setup: which conversation it is read as (one row of choices), then the harness's layers in the page. */
+.pj-note { margin: 0; color: var(--fg-muted); font-size: 13px; max-width: 64ch; }
+.pj-reads { display: flex; flex-wrap: wrap; gap: 6px; }
+.pj-read { display: inline-flex; align-items: baseline; gap: 6px; max-width: 280px; padding: 5px 10px; border-radius: 8px; border: 0; background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--border); font: inherit; font-size: 12.5px; cursor: pointer; }
+.pj-read:hover { background: var(--bg-hover); }
+.pj-read.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-ring); color: var(--fg-strong); }
+.pj-read:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.pj-read-agent { flex: none; font-weight: 600; }
+.pj-read-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-muted); }
+.pj-read.on .pj-read-title { color: var(--fg); }
+.pj-hx { border-radius: 12px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--border); }
+.hx.hx-fixed { display: flex; flex-direction: column; gap: 10px; }
+.hx.hx-fixed > .head h1 { display: none; }
+.pj-setup-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.pj-setup-empty p { margin: 0; color: var(--fg-muted); }
+
+
+/* A project's board (components/project.ts, drawBoard): four columns of cards, side by side while the window is wide
+   enough, two by two below that. A card placed in its column by hand carries an accent line on its left and Auto
+   under it; a column a card is dragged over is lit. */
+.pjb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+@media (max-width: 980px) { .pjb { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pjb-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--g1); box-shadow: 0 0 0 1px var(--border); }
+.pjb-col.over { box-shadow: 0 0 0 2px var(--accent); }
+.pjb-head { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 600 12.5px var(--font); color: var(--fg-strong); }
+.pjb-count { font-weight: 500; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.pjb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pjb-list > li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pjb-card { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 8px 10px; border: 0; border-radius: 9px; background: var(--g0); box-shadow: 0 0 0 1px var(--border); color: var(--fg); font: 12.5px var(--font); text-align: left; cursor: grab; }
+.pjb-card:hover { background: var(--bg-hover); }
+.pjb-card:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.pjb-card.placed { box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--border); }
+.pjb-draft { cursor: pointer; border: 1px dashed var(--border); box-shadow: none; background: none; }
+.pjb-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.pjb-top > :first-child { flex: none; margin-top: 1px; }
+/* A title takes two lines at most, broken anywhere a long word must be. */
+.pjb-title { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; color: var(--fg-strong); font-weight: 500; }
+.pjb-line { min-width: 0; overflow-wrap: anywhere; font-size: 11.5px; color: var(--fg-muted); }
+.pjb-auto { align-self: flex-start; padding: 1px 8px; border: 0; border-radius: 999px; background: none; color: var(--fg-muted); font: 11px var(--font); }
+.pjb-auto:hover { background: var(--bg-hover); color: var(--fg-strong); }
+.pjb-empty { padding: 6px 2px; font-size: 12px; color: var(--fg-muted); }
+
+/* Agent setup's skills and MCP servers (components/skills-mcp.ts): rows like the page's other rows, one card for the
+   change about to be written, its lines drawn as the task diff draws them. */
+
+.skm { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.skm-section { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.skm-row { align-items: center; }
+/* A row of the project's is not pressed (its Take out is): no tint under the pointer. */
+li.skm-row:hover { background: none; }
+.skm-row > svg { flex: none; color: var(--fg-faint); }
+button.skm-row:disabled { opacity: 1; color: var(--fg-muted); }
+button.skm-row:disabled .pj-row-title { color: var(--fg-muted); }
+.skm-sub { font-size: 12px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skm-quiet { margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.skm-link { flex: none; padding: 3px 8px; border-radius: 7px; font-size: 12.5px; color: var(--fg-muted); }
+.skm-link:hover { background: var(--bg-hover); color: var(--fg); }
+.skm-link:focus-visible, .skm-add:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.skm-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 0 -8px; padding: 5px 9px; border-radius: 8px; font-size: 13px; color: var(--fg-muted); }
+.skm-add:hover:not(:disabled) { background: var(--bg-hover); color: var(--fg); }
+.skm-add:disabled { color: var(--fg-faint); cursor: default; }
+/* Your skills or servers to choose from: on the card's surface, so that they read as a choice and not as the project's. */
+.skm-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; padding: 6px; border-radius: 12px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.skm-pick > .pj-rows { align-self: stretch; margin: 0; }
+.skm-pick > .skm-link { margin: 2px 0 0 2px; }
+.skm-card { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 12px 14px; border-radius: 12px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); min-width: 0; }
+.skm-card-title { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--fg-strong); }
+.skm-tos { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.skm-to { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg); }
+.skm-to.off { color: var(--fg-faint); }
+.skm-to input { margin: 0; accent-color: var(--accent); }
+.skm-note, .skm-folder, .skm-skip { display: flex; align-items: flex-start; gap: 7px; margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.skm-note > svg, .skm-folder > svg, .skm-skip > svg { flex: none; margin-top: 2px; }
+.skm-skip { color: var(--fg); }
+.skm-file { margin: 0; min-width: 0; }
+.skm-file figcaption { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; font: 12px / 1.4 var(--mono); color: var(--fg); }
+.skm-new { font: 11.5px / 1.4 var(--font); color: var(--fg-muted); }
+.skm-diff { margin: 0; max-height: 260px; overflow: auto; padding: 6px 0; border-radius: 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); font: 12px / 1.5 var(--mono); }
+.skm-l { display: block; padding: 0 10px; white-space: pre; color: var(--fg-muted); }
+.skm-l.add { color: var(--fg-strong); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.skm-l.del { color: var(--fg-muted); background: color-mix(in srgb, var(--attention) 10%, transparent); }
+.skm-l.fold { color: var(--fg-faint); }
+.skm-card-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.skm-done { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; color: var(--fg); }
+.skm-done:focus { outline: none; }
+.skm-done > svg { flex: none; color: var(--fg-muted); }
+/* On the bare glass the count of a head takes the muted ink: the faint one falls below the floor there. */
+.skm .pj-shelf-head .n { color: var(--fg-muted); }
+
+/* ----- a project's Settings (components/project.ts drawSettings): Settings' own rows ----- */
+.pjs { display: flex; flex-direction: column; gap: 30px; }
+.pjs-section { display: flex; flex-direction: column; min-width: 0; }
+.pjs-section-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.pjs-section-head > h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--fg-strong); text-wrap: balance; }
+.pjs-sub { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+/* As Settings' own rows (app.css): 130 for the label, 16 between, a hairline between rows. */
+.pjs-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; min-height: 36px; padding: 6px 0; border-top: 1px solid var(--border); }
+.pjs-section-head + .pjs-row { border-top: 0; }
+.pjs-label { color: var(--fg); font-size: 13px; line-height: 20px; padding: 4px 0; }
+.pjs-control { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding-top: 2px; }
+.pjs-control:has(> .pjs-hint:only-child) { padding-top: 6px; }
+.pjs-hint { font-size: 11.5px; line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+.pjs-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pjs-icon { display: inline-flex; align-items: center; gap: 7px; }
+.pjs-path { font: 12.5px / 20px var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+/* A host's word on this folder: in ink when the folder is its project, muted when not. */
+.pjs-state { font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+.pjs-state.on { color: var(--fg-strong); font-weight: 600; }
+/* The panels' own heads (Skills, MCP servers, Scripts, Variables) stand under the section's head as its parts. */
+.pjs .pj-shelf-head { color: var(--fg); }
+/* Their counts in the muted ink, as the skills' (the faint one falls below the floor on the light glass). */
+.pjs .pj-shelf-head .n { color: var(--fg-muted); }
+@media (max-width: 560px) {
+  .pjs-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}
+/* (Each page's root carries a class made of pj- and the page's name: never give a part such a name.) */
+/* The project's own scripts and variables (components/project-own.ts): the rows and fields of Settings, under headings
+   like the skills', each with what it is in one quiet paragraph. */
+.pjo { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.pjo-says { margin: 0 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--fg-muted); text-wrap: pretty; }
+.pjo .door-words .hint, .pjo .project-env-said { font-size: 12px; color: var(--fg-muted); }
+.pjo .field { min-width: 0; }
+.pjo .door-rows { margin-top: 4px; }

@@ -1,0 +1,70 @@
+name: Bug report
+description: Something in Mozel does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        **Security problems:** do not report them here. Follow SECURITY.md (private vulnerability reporting) instead.
+        Please remove personal data (addresses you visited, account names, file paths with your name, tokens) from logs and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: Mozel version
+      description: Settings › About, or the commit you built from.
+      placeholder: 0.1.1-alpha.91 or a commit hash
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 26.1, Apple M3
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Browsing (tabs, sidebar, address field, palette)
+        - Extensions
+        - Passwords and autofill
+        - Terminal
+        - Boards
+        - Agents and projects (T3 Code, Orca)
+        - Dashboard
+        - Settings
+        - Updates and installation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the problem, starting from a fresh profile if you can.
+      placeholder: |
+        1. Open …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Optional. Output of `npm run dev` from a source build, or screenshots. Check them for personal data first.
+  - type: input
+    id: host
+    attributes:
+      label: Agent host and version (if relevant)
+      placeholder: T3 Code 0.x / Orca 1.x

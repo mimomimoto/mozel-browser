@@ -1,0 +1,26 @@
+/* Extensions from another browser (components/bring-extensions.ts): a panel in place, under the browser's row in
+   Settings. A well on the surface it stands on, rows of a sidebar's rhythm (28 px),
+   each row's state in words at its end; the one action at the foot. */
+.bx { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: 12px; background: var(--mat-well, var(--bg-elevated)); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font-size: 13px; min-width: 0; }
+.bx-head { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.bx-title { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--fg-strong); }
+.bx-title > svg { flex: none; color: var(--fg-muted); }
+.bx-close { width: 24px; height: 24px; }
+.bx-note { margin: 0; max-width: 68ch; font-size: 12.5px; color: var(--fg-muted); text-wrap: pretty; }
+.bx-list { margin: 2px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.bx-row { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 3px 4px; border-radius: 7px; min-width: 0; }
+.bx-row + .bx-row { box-shadow: 0 -1px 0 0 var(--border); border-top-left-radius: 0; border-top-right-radius: 0; }
+.bx-glyph { flex: none; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--fg-muted); background: var(--mat-chip, var(--g3)); overflow: hidden; }
+.bx-glyph > img { width: 18px; height: 18px; object-fit: contain; }
+.bx-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bx-said { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--fg-muted); }
+.bx-done .bx-said { color: var(--fg); }
+.bx-mark { flex: none; display: inline-flex; color: var(--accent); }
+.bx-one { flex: none; }
+.bx-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 2px; min-width: 0; }
+.bx-summary { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12.5px; color: var(--fg-muted); text-wrap: pretty; }
+.bx-foot .btn { flex: none; }
+/* The button whose list is open shows an accent ring (the button has no border to colour). */
+.btn.imp-ext.on { box-shadow: inset 0 0 0 1px var(--accent-ring); }
+/* In Settings it stands under the browser's row, with the row's own inset. */
+.imp-browsers .bx { margin: 2px 0 6px; }

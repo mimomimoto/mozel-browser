@@ -1,0 +1,266 @@
+[
+ {
+  "kind": "snapshot",
+  "snapshotSequence": 3284,
+  "projection": {
+   "thread": {
+    "createdBy": "user",
+    "creationSource": "web",
+    "id": "4abfc964-6f22-4afd-854c-74b6220e7fc6",
+    "projectId": "74f8f699-b4ff-49b9-9c1b-c4f792399d5b",
+    "title": "Mozel test main A (branch)",
+    "providerInstanceId": "claudeAgent",
+    "modelSelection": {
+     "instanceId": "claudeAgent",
+     "model": "claude-haiku-5-5"
+    },
+    "runtimeMode": "full-access",
+    "interactionMode": "default",
+    "branch": "main",
+    "worktreePath": null,
+    "pullRequests": [],
+    "activeProviderThreadId": null,
+    "lineage": {
+     "parentThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "relationshipToParent": "fork",
+     "rootThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e"
+    },
+    "forkedFrom": {
+     "type": "run",
+     "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1"
+    },
+    "createdAt": "2026-11-23T10:38:43.216Z",
+    "updatedAt": "2026-11-23T10:38:43.216Z",
+    "archivedAt": null,
+    "settledOverride": null,
+    "settledAt": null,
+    "snoozedUntil": null,
+    "snoozedAt": null,
+    "lastSnoozeWakeAt": null,
+    "limitRecovery": null,
+    "guestShare": null,
+    "pinnedAt": null,
+    "autoSettleDisabledAt": null,
+    "pinOrderKey": null,
+    "activeOrderKey": null,
+    "lastVisitedAt": "2026-11-23T10:38:43.216Z",
+    "opens": {
+     "openedAt": 1795430363266,
+     "score": 1,
+     "picks": []
+    },
+    "titleRegeneration": null,
+    "titleRenamed": false,
+    "deletedAt": null
+   },
+   "runs": [],
+   "attempts": [],
+   "nodes": [],
+   "subagents": [],
+   "providerSessions": [],
+   "providerThreads": [],
+   "providerTurns": [],
+   "runtimeRequests": [],
+   "messages": [],
+   "plans": [],
+   "turnItems": [],
+   "checkpointScopes": [],
+   "checkpoints": [],
+   "contextHandoffs": [],
+   "contextTransfers": [
+    {
+     "id": "context-transfer:type:fork:source-thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:target-thread:4abfc964-6f22-4afd-854c-74b6220e7fc6:990f82c5-3546-48b4-a634-2d5fec7d472d",
+     "type": "fork",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "targetThreadId": "4abfc964-6f22-4afd-854c-74b6220e7fc6",
+     "sourcePoint": {
+      "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1",
+      "checkpointId": "checkpoint:scope:checkpoint-scope%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aname%3Aroot:name:1",
+      "providerThreadRef": {
+       "driver": "claudeAgent",
+       "nativeId": "a9aa3106-af3d-4927-a403-f8caebcf6202",
+       "strength": "strong"
+      },
+      "providerTurnRef": {
+       "driver": "claudeAgent",
+       "nativeId": "1b1f5c64-9341-484b-a8e5-f90fb79ec6c5",
+       "strength": "weak"
+      }
+     },
+     "basePoint": null,
+     "sourceProviderInstanceId": "claudeAgent",
+     "sourceTokenUsage": {
+      "usedTokens": 42017,
+      "maxTokens": 1000000,
+      "inputTokens": 42013,
+      "cachedInputTokens": 25991,
+      "outputTokens": 4,
+      "reasoningOutputTokens": 0,
+      "promptCacheTtlMs": 3600000,
+      "promptCacheExpiresAt": "2026-11-23T10:38:45.860Z",
+      "updatedAt": "2026-11-23T09:38:45.865Z"
+     },
+     "targetProviderInstanceId": null,
+     "targetRunId": null,
+     "status": "pending",
+     "resolution": null,
+     "createdBy": "user",
+     "error": null,
+     "createdAt": "2026-11-23T10:38:43.216Z",
+     "updatedAt": "2026-11-23T10:38:43.216Z",
+     "consumedAt": null
+    }
+   ],
+   "visibleTurnItems": [
+    {
+     "position": 0,
+     "visibility": "inherited",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "sourceItemId": "turn-item:message:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e",
+     "item": {
+      "id": "turn-item:message:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e",
+      "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1",
+      "nodeId": "node:run:run%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1:root",
+      "providerThreadId": "provider-thread:provider:claudeAgent:native-thread:pending%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+      "providerTurnId": null,
+      "nativeItemRef": null,
+      "parentItemId": null,
+      "ordinal": 1000001,
+      "status": "completed",
+      "title": null,
+      "startedAt": "2026-11-23T09:38:42.701Z",
+      "completedAt": "2026-11-23T09:38:42.701Z",
+      "updatedAt": "2026-11-23T09:38:42.701Z",
+      "createdBy": "agent",
+      "creationSource": "mcp",
+      "type": "user_message",
+      "messageId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "inputIntent": "turn_start",
+      "text": "Reply with only the word: hello.",
+      "attachments": []
+     }
+    },
+    {
+     "position": 1,
+     "visibility": "inherited",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "sourceItemId": "turn-item:provider:claudeAgent:native-item:workspace-preparation%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+     "item": {
+      "id": "turn-item:provider:claudeAgent:native-item:workspace-preparation%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+      "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1",
+      "nodeId": "node:run:run%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1:root",
+      "providerThreadId": "provider-thread:provider:claudeAgent:native-thread:pending%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+      "providerTurnId": null,
+      "nativeItemRef": null,
+      "parentItemId": null,
+      "ordinal": 1000002,
+      "status": "completed",
+      "title": "Workspace ready",
+      "startedAt": "2026-11-23T09:38:42.701Z",
+      "completedAt": "2026-11-23T09:38:42.728Z",
+      "updatedAt": "2026-11-23T09:38:42.728Z",
+      "type": "command_execution",
+      "input": "Preparing workspace",
+      "outputOmitted": true,
+      "exitCode": 0
+     }
+    },
+    {
+     "position": 2,
+     "visibility": "inherited",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "sourceItemId": "turn-item:provider:claudeAgent:native-item:msg_011ChKdtLUGzsFz7gQq5sccJ%3Atext%3A0",
+     "item": {
+      "id": "turn-item:provider:claudeAgent:native-item:msg_011ChKdtLUGzsFz7gQq5sccJ%3Atext%3A0",
+      "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1",
+      "nodeId": "node:provider:claudeAgent:native-item:msg_011ChKdtLUGzsFz7gQq5sccJ%3Atext%3A0",
+      "providerThreadId": "provider-thread:provider:claudeAgent:native-thread:pending%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+      "providerTurnId": "provider-turn:provider:claudeAgent:native-turn:turn%3Arun-attempt%3Arun%3Arun%253Athread%253Amcp%25253A44761c03-bb94-4c87-9c4c-501a641c676e%253Aordinal%253A1%3Aattempt%3A1",
+      "nativeItemRef": {
+       "driver": "claudeAgent",
+       "nativeId": "msg_011ChKdtLUGzsFz7gQq5sccJ:text:0",
+       "strength": "strong"
+      },
+      "parentItemId": null,
+      "ordinal": 1000003,
+      "status": "completed",
+      "title": null,
+      "startedAt": "2026-11-23T09:38:45.860Z",
+      "completedAt": "2026-11-23T09:38:45.863Z",
+      "updatedAt": "2026-11-23T09:38:45.863Z",
+      "type": "assistant_message",
+      "messageId": "message:provider:claudeAgent:native-item:msg_011ChKdtLUGzsFz7gQq5sccJ%3Atext%3A0",
+      "text": "hello",
+      "streaming": false
+     }
+    },
+    {
+     "position": 3,
+     "visibility": "inherited",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "sourceItemId": "turn-item:provider:claudeAgent:native-item:checkpoint%3Acheckpoint%3Ascope%3Acheckpoint-scope%253Athread%253Amcp%25253A44761c03-bb94-4c87-9c4c-501a641c676e%253Aname%253Aroot%3Aname%3A1",
+     "item": {
+      "id": "turn-item:provider:claudeAgent:native-item:checkpoint%3Acheckpoint%3Ascope%3Acheckpoint-scope%253Athread%253Amcp%25253A44761c03-bb94-4c87-9c4c-501a641c676e%253Aname%253Aroot%3Aname%3A1",
+      "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+      "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1",
+      "nodeId": "node:run:run%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1:root",
+      "providerThreadId": "provider-thread:provider:claudeAgent:native-thread:pending%3Arun%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aordinal%3A1",
+      "providerTurnId": null,
+      "nativeItemRef": null,
+      "parentItemId": null,
+      "ordinal": 1000004,
+      "status": "completed",
+      "title": null,
+      "startedAt": "2026-11-23T09:38:46.179Z",
+      "completedAt": "2026-11-23T09:38:46.179Z",
+      "updatedAt": "2026-11-23T09:38:46.179Z",
+      "type": "checkpoint",
+      "checkpointId": "checkpoint:scope:checkpoint-scope%3Athread%3Amcp%253A44761c03-bb94-4c87-9c4c-501a641c676e%3Aname%3Aroot:name:1",
+      "scopeId": "checkpoint-scope:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:name:root",
+      "files": []
+     }
+    },
+    {
+     "position": 4,
+     "visibility": "synthetic",
+     "sourceThreadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+     "sourceItemId": "turn-item:fork:4abfc964-6f22-4afd-854c-74b6220e7fc6",
+     "item": {
+      "id": "turn-item:fork:4abfc964-6f22-4afd-854c-74b6220e7fc6",
+      "threadId": "4abfc964-6f22-4afd-854c-74b6220e7fc6",
+      "runId": null,
+      "nodeId": null,
+      "providerTurnId": null,
+      "nativeItemRef": null,
+      "parentItemId": null,
+      "ordinal": 0,
+      "status": "completed",
+      "title": "Forked from conversation",
+      "startedAt": null,
+      "completedAt": "2026-11-23T10:38:43.216Z",
+      "updatedAt": "2026-11-23T10:38:43.216Z",
+      "type": "fork",
+      "source": {
+       "type": "run",
+       "threadId": "mcp:44761c03-bb94-4c87-9c4c-501a641c676e",
+       "runId": "run:thread:mcp%3A44761c03-bb94-4c87-9c4c-501a641c676e:ordinal:1"
+      },
+      "targetThreadId": "4abfc964-6f22-4afd-854c-74b6220e7fc6"
+     }
+    }
+   ],
+   "updatedAt": "2026-11-23T10:38:43.216Z"
+  },
+  "historyCursor": null,
+  "hasMoreHistory": false,
+  "latestLocalTurnOrdinal": null
+ },
+ {
+  "kind": "synchronized"
+ }
+]

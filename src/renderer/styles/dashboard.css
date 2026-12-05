@@ -1,0 +1,587 @@
+/* The dashboard: a page on the stage, a free board as wide as the stage. Every part is Mozel's frame around its form's
+   body; colours are the app's tokens and the dataviz roles (one accent, the rest quiet; what waits in the attention
+   colour, never text). Classes begin with dash-, wg, launcher- or a form's own name inside a widget. */
+
+.dash-layer { position: absolute; inset: 0; }
+.dash { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 20px 28px; container: dash / inline-size; --dash-gx: 10px; --dash-gy: 10px; --dash-uh: 19.75px; }
+.dash-head { position: relative; display: flex; align-items: center; gap: 4px; height: 28px; margin-bottom: 8px; }
+.dash-head .spacer { flex: 1; }
+.dash-add { flex: none; color: var(--fg-muted); }
+/* The head's words stand on the page's glass itself, not on a widget's face: they take the glass's quiet inks, as the
+   sidebar's do (styles/material.css), which come closer to the first ink as more of the desktop shows through. The
+   panel's own inks could fall below 4.5:1 there (e2e/dashboard.spec.ts). */
+:root[data-material] .dash-head { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+.dash-more { color: var(--fg-muted); }
+.dash-menu, .add-list { position: absolute; z-index: 8; min-width: 190px; padding: 4px; border-radius: 10px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; gap: 1px; }
+.dash-menu { right: 0; top: 30px; }
+/* What the board waits for: a button in the head when two or more widgets ask, and the card it opens: each permission
+   in the widget's own words, the widgets it is for under it, and one press for all. */
+.dash-allow-all { flex: none; height: 26px; margin-right: 4px; }
+.dash-asks { width: min(380px, calc(100vw - 40px)); padding: 12px; gap: 10px; }
+.dash-asks-lead { margin: 0; font-size: 12px; color: var(--fg-muted); text-wrap: pretty; }
+.dash-asks-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+.dash-asks-list li { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--fg); }
+.dash-asks-for { font-size: 11.5px; color: var(--fg-muted); }
+.dash-asks-acts { display: flex; justify-content: flex-end; gap: 6px; }
+.dash-menu-row { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 9px; border-radius: 7px; font-size: 12.5px; color: var(--fg); text-align: left; white-space: nowrap; }
+.dash-menu-row:hover, .dash-menu-row:focus-visible { background: var(--bg-hover); outline: none; }
+.dash-menu-row > svg { flex: none; color: var(--fg-muted); }
+.dash-menu-row em { margin-left: auto; padding-left: 12px; font-style: normal; font-size: 11.5px; color: var(--fg-faint); }
+
+/* The board: as wide as the stage, as long as its parts plus a row of room under them, and at least the page's height
+   (dashboard.ts). It is a grid of as many columns as its width holds (each at least 200 pt; one, or an even number up
+   to 12: shared/dash-grid.ts); each part stands in the cells the grid packed it into (set by dashboard.ts). A unit
+   across is a column, set by dashboard.ts from the board's laid-out width over its columns (the page's container width
+   would include a scroll bar); a unit down is the style's (a row's pitch over eight: 19.75 pt here, Quiet Desk's
+   22.25); the gutter between two parts (the style's) is taken from each place, half on each side. The board reaches
+   half a gutter past the page's padding, so the outermost parts line up with it. Each part is a container: its face
+   draws for its real box. */
+.dash-board { position: relative; margin: calc(var(--dash-gy) / -2) calc(var(--dash-gx) / -2) 0; height: calc(var(--rows, 8) * var(--dash-uh)); --dash-u: 35px; }
+.dash-board > .wg, .dash-board > .dash-slot { position: absolute; left: calc(var(--x, 0) * var(--dash-u) + var(--dash-gx) / 2); top: calc(var(--y, 0) * var(--dash-uh) + var(--dash-gy) / 2); width: calc(var(--w, 12) * var(--dash-u) - var(--dash-gx)); height: calc(var(--h, 8) * var(--dash-uh) - var(--dash-gy)); }
+.dash-board > .wg { container: wg / size; }
+.dash-board > .wg:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+/* A widget's frame. */
+.wg { position: relative; min-width: 0; min-height: 0; border-radius: 12px; background: var(--bg-elevated); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.wg-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 11px 13px 12px; min-width: 0; transition: opacity var(--t-fast) var(--ease-out); }
+.wg.turned .wg-face { opacity: 0; visibility: hidden; transition: opacity var(--t-fast) var(--ease-out), visibility 0s linear var(--t-fast); }
+.wh { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; min-width: 0; flex: none; }
+.wm { color: var(--fg-faint); display: inline-flex; flex: none; }
+.wt { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.wa { margin-left: auto; font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.wa.stale { color: var(--fg-strong); font-weight: 600; }
+/* The ⋯ that turns it: quiet until the pointer or the keyboard is on the widget (it can always be reached). */
+.wg-more { flex: none; margin: -3px -6px -3px -2px; color: var(--fg-muted); opacity: 0; transition: opacity var(--t-fast) var(--ease-out); }
+.wg:hover .wg-more, .wg:focus-within .wg-more, .wg-more[aria-expanded='true'] { opacity: 1; }
+/* Its body never reaches past its box into what stands under it (the to-dos' add field): what does not fit is clipped,
+   the rows' hover ground (4 pt past the body each side) kept. */
+.wg-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; min-width: 0; overflow: clip; overflow-clip-margin: 4px; }
+/* The last value of a widget that failed: whole, its words in the quiet ink (an opacity would drop them below the
+   floor); the failure is said by the line under it, its mark and the time over it. Marks keep their colour. */
+.wg .wg-body > .faded, .wg .wg-body > .faded * { color: var(--fg-muted); }
+.ghostline { display: block; height: 8px; width: 82%; border-radius: 4px; background: var(--border); margin: 6px 0; }
+.ghostline.short { width: 56%; }
+.errline { margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--fg); min-width: 0; flex: none; }
+.errline > svg { flex: none; color: var(--attention); }
+.err-words { min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.errline .btn { flex: none; height: 22px; padding: 0 7px; font-size: 11px; }
+/* Prefixed: generic names such as empty, more and bar are also used by the sidebar. */
+.wg-empty { flex: 1 1 auto; display: grid; place-items: center; text-align: center; font-size: 12px; color: var(--fg-muted); text-wrap: balance; padding: 0 8px; }
+.wfoot { margin-top: auto; padding-top: 6px; font-size: 11px; color: var(--fg-faint); display: flex; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-rest { font-size: 11px; color: var(--fg-faint); margin-top: 2px; }
+
+/* Before it fetches or runs anything: its question, on its face. */
+.wg-ask { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 10px; font-size: 12px; color: var(--fg); min-height: 0; }
+.wg-ask-words { display: flex; gap: 7px; align-items: flex-start; line-height: 1.45; text-wrap: pretty; overflow: hidden; }
+.wg-ask-words > svg { flex: none; margin-top: 2px; color: var(--fg-muted); }
+.wg-ask-acts { display: flex; gap: 6px; }
+
+/* Figure: one number, big, in the same sans; at M a line of the last days beside it. */
+.fig-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex: 1 1 auto; min-height: 0; }
+.fig-main { flex: none; min-width: 0; }
+.big { font-size: 25px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; color: var(--fg-strong); }
+.big .u { font-size: 13px; font-weight: 500; color: var(--fg-muted); margin-left: 3px; letter-spacing: 0; }
+.delta { font-size: 11.5px; color: var(--fg-muted); margin-top: 2px; white-space: nowrap; }
+.spark { flex: 0 1 auto; min-width: 0; color: color-mix(in srgb, var(--accent) 55%, var(--fg-faint)); overflow: visible; }
+.spark-end { fill: var(--accent); stroke: var(--bg-elevated); stroke-width: 2; }
+
+/* Meter: each window a short bar of the accent on a lighter step of it; from 80 % in the attention colour. */
+.meter { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+/* A program's heading keeps its line: with overflow hidden its least height is 0, and the column shrank it to 9 px (cut
+   at the top) where fitRows should have dropped a row. 15 px is the font's own box at 11 px; the margins and the notes'
+   lines give back what it takes, so a two-window meter at M still holds both windows. */
+.meter-group { flex: none; font-size: 11px; line-height: 15px; color: var(--fg-faint); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A meter whose foot is a sentence keeps its heads and the sentence whole: rows give way (fitRows). */
+.meter:has(> .wg-says-line) > :is(.meter-group, .wfoot) { flex: none; }
+.meter > .wg-says-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: pretty; line-height: 1.35; }
+/* A plan's program wears its provider's own mark. */
+.meter-group > .pvm, .mlabel > .pvm { margin-right: 4px; }
+/* A second provider's heading keeps a breath from the reset line above it. */
+.meter-group ~ .meter-group { margin-top: 6px; }
+.mrow { display: grid; grid-template-columns: fit-content(58%) minmax(0, 1fr) 42px; align-items: center; gap: 9px; font-size: 12px; color: var(--fg-muted); margin: 3px 0; }
+.mlabel { min-width: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .pct { text-align: right; color: var(--fg-strong); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The track is a well of the page's own ground (the Launcher's field is cut from it too), the same under either fill:
+   the palest ground in the light look and the deepest in the dark, so a fill holds 3:1 to what is left of it. */
+.track { height: 6px; border-radius: 3px; background: var(--bg); overflow: hidden; }
+.track > i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.mrow.warn .track > i { background: var(--attention); }
+.mnote { font-size: 11px; line-height: 13px; color: var(--fg-faint); margin: -1px 0 2px; padding-left: 0; }
+/* A provider nobody reported a plan for: its sentence where the track and the share would stand. */
+.mrow-none .mnone { grid-column: 2 / 4; font-size: 11px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* One sentence under a widget's rows (Plan usage): it wraps, unlike the one-line foot. */
+.wg-says { margin: 6px 0 0; font-size: 11px; line-height: 1.35; color: var(--fg-muted); text-wrap: pretty; }
+
+/* Ranking: heaviest first, the value at the bar's end; a row that stands for a tab brings it to the front. */
+.bars { display: flex; flex-direction: column; min-height: 0; }
+.rrow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 21px; padding: 0 4px; margin: 0 -4px; border-radius: 6px; font-size: 12px; color: var(--fg); text-align: left; width: calc(100% + 8px); }
+button.rrow:hover { background: var(--bg-hover); }
+button.rrow:focus-visible, button.li:focus-visible, .src:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.rrow .n { min-width: 0; display: flex; align-items: center; gap: 7px; }
+.rrow .n > svg, .rrow .n > span:first-child:not(.nl) { flex: none; color: var(--fg-muted); }
+.rrow .nl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rrow .n em { font-style: normal; color: var(--fg-faint); white-space: nowrap; flex: none; }
+.bar-track { display: block; min-width: 0; }
+.wg-bar { display: block; height: 7px; border-radius: 0 4px 4px 0; background: var(--accent); }
+.rrow .val { white-space: nowrap; text-align: right; color: var(--fg-strong); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* Trend: columns on one baseline, today strong, the rest a quieter step of the same hue; the first and last day named. */
+.trend { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.trend-top { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; min-width: 0; }
+.trend-top .big { font-size: 18px; }
+.trend-top .delta { margin: 0; overflow: hidden; text-overflow: ellipsis; }
+.cols { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--border-strong); padding-top: 4px; min-height: 0; }
+/* The days before today a quieter step of the accent, today the accent: one hue, and a data mark holds 3:1 to the
+   face. The step is taken towards the face itself, not towards transparent, so it stays a solid colour whatever stands
+   behind the widget. */
+.cols > i { flex: 1 1 0; max-width: 24px; border-radius: 4px 4px 0 0; background: color-mix(in oklab, var(--accent) 72%, var(--bg-elevated)); }
+.cols > i.now { background: var(--accent); }
+.axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--fg-faint); margin-top: 3px; }
+
+/* List: a mark that says how it stands (its shape and its words, never colour alone), the title, a quiet note, when. */
+/* Prefixed: generic list and team-card classes exist unscoped elsewhere (app.css, team.css). */
+.wg-list { display: flex; flex-direction: column; min-height: 0; }
+.li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 22px; padding: 1px 4px; margin: 0 -4px; width: calc(100% + 8px); border-radius: 6px; font-size: 12.5px; color: var(--fg); text-align: left; }
+.li:has(> .sev) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.li > .wg-site-icon { width: 14px; height: 14px; border-radius: 3px; justify-self: center; }
+.li + .li { box-shadow: 0 -1px 0 var(--border); }
+button.li:hover { background: var(--bg-hover); }
+.li .tt { min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.li .tl { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li .tt em { font-style: normal; color: var(--fg-faint); font-size: 11.5px; white-space: nowrap; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.li .wg-when { font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wg-mark { width: 14px; height: 14px; display: grid; place-items: center; color: var(--fg-muted); }
+.wg-mark.ok { color: var(--accent); }
+.wg-mark.failing, .wg-mark.critical, .wg-mark.needs-you, .wg-mark.warning { color: var(--attention); }
+.sev { font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--fg-muted); white-space: nowrap; }
+.sev.critical { box-shadow: inset 0 0 0 1px var(--attention); color: var(--fg); }
+
+/* Digest: sentences as text only, each with the number of its source. */
+.dg { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.dg p { margin: 0 0 5px; font-size: 12.5px; line-height: 1.5; color: var(--fg); text-wrap: pretty; }
+.src { display: inline-grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 4px; font-size: 10px; font-weight: 600; color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--border-strong); vertical-align: 1px; font-variant-numeric: tabular-nums; }
+button.src:hover { color: var(--fg); }
+
+/* Its back: the same size, its parameters as chips. */
+.wg-back { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 9px 12px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; animation: wg-turn var(--t-fast) var(--ease-out); }
+@keyframes wg-turn { from { opacity: 0; } }
+.dash-board.instant .wg-back, .dash-board.instant .wg-face { animation: none; transition: none; }
+.back-head { display: flex; align-items: center; gap: 8px; }
+.back-head .btn { margin-left: auto; height: 22px; padding: 0 8px; font-size: 11.5px; }
+.back-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: start; }
+.back-label { color: var(--fg-faint); font-size: 11.5px; line-height: 22px; }
+.back-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.back-chip { height: 22px; padding: 0 7px; font-size: 11.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; }
+.back-chip.still { cursor: default; }
+.back-chip.dim { opacity: 0.38; cursor: default; }
+.back-costs, .back-note { color: var(--fg-muted); font-size: 11.5px; }
+.back-note { color: var(--fg-faint); }
+.back-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.back-acts .btn { height: 24px; font-size: 11.5px; gap: 5px; }
+
+/* Moving and sizing, with no mode: a press on a part's head (the title row; the Launcher's band at its top) that moves
+   4 pt carries it: it follows the pointer above the others with a shadow, an outline of the cells it would land in
+   waits there, and the others flow round it. Its bottom right corner (a 14 pt square, a faint mark on the pointer)
+   sizes it: an accent frame follows the hand, its size's name in its corner, while the part takes the size nearest to
+   the frame at once. All of it is off while the layout is locked. */
+.dash:not(.locked) :is(.wg .wh, .wg .back-head) { cursor: grab; user-select: none; }
+.dash:not(.locked) :is(.wg .wh, .wg .back-head) :is(button, a) { cursor: pointer; }
+.wg-edge { position: absolute; z-index: 4; touch-action: none; }
+.wg-edge[data-edge='se'] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.wg-edge[data-edge='se']::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border: solid var(--fg-faint); border-width: 0 1.5px 1.5px 0; border-radius: 0 0 4px 0; opacity: 0; transition: opacity var(--t-fast) ease, border-color var(--t-fast) ease; }
+.wg:hover > .wg-edge[data-edge='se']::after, .wg[data-sizing] > .wg-edge[data-edge='se']::after { opacity: 1; }
+.wg-edge[data-edge='se']:hover::after, .wg[data-sizing] > .wg-edge[data-edge='se']::after { border-color: var(--accent); }
+.dash.locked :is(.wg-edge, .launch-grip) { display: none; }
+.dash-board.arranging, .dash-board.arranging * { cursor: grabbing !important; user-select: none; }
+.dash-board.sizing { user-select: none; }
+.dash-board.sizing[data-edge='nwse'], .dash-board.sizing[data-edge='nwse'] * { cursor: nwse-resize !important; }
+/* The part in hand, above the others; one let go stays above them while it settles. */
+.dash .dash-board > .wg.dragging { z-index: 6; pointer-events: none; box-shadow: inset 0 0 0 1px var(--accent-ring), 0 14px 34px rgba(0, 0, 0, 0.32); }
+.dash-board > .wg.settling { z-index: 6; }
+/* A style without frames (Star Chart, Morning Paper, Sumi Night) gives the part in hand a ground of the glass, a step past
+   its edges, so that it does not lie over the others' words as a second set of words. */
+.dash:is([data-ds='star-chart'], [data-ds='morning-paper'], [data-ds='sumi-night']) .dash-board > .wg.dragging { background: var(--mat-pop, var(--bg-elevated)); box-shadow: 0 0 0 8px var(--mat-pop, var(--bg-elevated)), 0 0 0 9px var(--accent-ring), 0 14px 34px rgba(0, 0, 0, 0.32); }
+/* Where the part in hand lands (it glides with the parts that move), and the frame that follows the hand while a part is
+   sized. */
+.dash-board > .dash-slot { z-index: 0; border-radius: 12px; border: 1.5px dashed var(--border-strong); background: color-mix(in srgb, var(--fg) 4%, transparent); pointer-events: none; }
+.dash-sizer { position: absolute; left: 0; top: 0; z-index: 7; border-radius: 12px; border: 1.5px dashed var(--accent); pointer-events: none; }
+
+/* Menus at the pointer (a right-click, a double-click on the empty board): in the page, turned in where it ends. */
+.dash > :is(.dash-menu, .add-list).at-point { right: auto; z-index: 9; max-height: min(420px, calc(100% - 16px)); overflow-y: auto; }
+.dash-menu-sep { height: 1px; margin: 3px 6px; background: var(--border); flex: none; }
+.dash-menu-row[aria-disabled='true'] { color: var(--fg-faint); cursor: default; }
+.dash-menu-row[aria-disabled='true']:hover { background: none; }
+/* Add Widget's list in the head stands under the + button (its right edge set by dashboard.ts). */
+.dash-head > .add-list { left: auto; top: 30px; }
+/* One that is on the board already: still in the list, saying so, not pressed. */
+.dash-menu-row.on-board { color: var(--fg-muted); cursor: default; }
+.dash-menu-row.on-board:hover { background: none; }
+
+/* The line under the board after a widget is removed or the board tidied: what happened, and Undo (6 s). As wide as
+   its words, centred by left and right with its own width (centred by a shift, it would be offered half the page and
+   wrap). */
+.dash-toast { position: absolute; left: 16px; right: 16px; bottom: 18px; z-index: 9; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 14px; border-radius: 10px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.28); font-size: 12.5px; color: var(--fg); white-space: nowrap; }
+.dash-toast-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dash-toast-undo { flex: none; }
+
+/* The Launcher: the home field, on the board. */
+.wg.launch { padding: 18px 14px 14px; display: flex; flex-direction: column; justify-content: center; overflow: visible; }
+/* The band across its top that moves it (its field takes every press of its own): a grip on the pointer. Its top 7 pt is
+   the edge that sizes it. */
+.launch-grip { position: absolute; left: 12px; right: 12px; top: 0; height: 18px; z-index: 3; cursor: grab; }
+.launch-grip::before { content: ''; position: absolute; left: 50%; top: 9px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: var(--border-strong); opacity: 0; transition: opacity var(--t-fast) ease; }
+.wg.launch:hover > .launch-grip::before, .dash-board.arranging > .wg.launch.dragging > .launch-grip::before { opacity: 1; }
+.wg.launch:has(.launcher.popped) { z-index: 5; }
+.launcher { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.launcher[inert] { opacity: 0.7; }
+/* Its ring is the accent itself at rest (the accent ring is too faint against the face); in use it is thicker, with a
+   faint halo. */
+.launcher-field { height: 44px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--accent); display: flex; align-items: center; gap: 10px; padding: 0 7px 0 12px; min-width: 0; }
+.launcher-field:focus-within { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.launcher-fig { display: grid; place-items: center; flex: none; }
+.launcher-input { flex: 1 1 auto; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; font-size: 14px; user-select: text; }
+.launcher-input::placeholder { color: var(--fg-faint); }
+/* The field around it says that it has the keyboard: the input itself draws no second ring. */
+.launcher-input:focus-visible { outline: none; }
+.launcher-send { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent); color: var(--invert-fg); transition: opacity var(--t-fast); }
+.launcher-send:disabled { opacity: 0.35; }
+.launcher-send:active:not(:disabled) { transform: scale(0.94); }
+.launcher-send:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.launcher-under { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; }
+.launcher-under .spacer { flex: 1 1 0; }
+.launcher-chip { height: 26px; max-width: 38%; padding: 0 7px 0 8px; gap: 5px; flex: 0 1 auto; }
+.launcher-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launcher-chip > svg:last-child { flex: none; color: var(--fg-faint); }
+.launcher-chip.agent { background: var(--accent-soft); color: var(--fg-strong); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.launcher-chip.empty { color: var(--fg-faint); box-shadow: none; border: 1px dashed var(--border-strong); }
+.launcher-why { flex: 1 1 40px; min-width: 0; color: var(--fg-faint); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.launcher-more { flex: none; gap: 4px; height: 26px; color: var(--fg-muted); box-shadow: inset 0 0 0 1px var(--border); }
+/* Its words beside the chips give way in a narrow Launcher, the row under the field in a low one (its own box). */
+@container wg (width < 520px) { .launcher-why { display: none; } }
+@container wg (height < 100px) { .wg.launch .launcher-under { display: none; } }
+.launcher-pop { position: absolute; left: 0; min-width: 220px; max-width: 100%; z-index: 6; padding: 4px; border-radius: 10px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; gap: 1px; max-height: 240px; overflow-y: auto; }
+.launcher-pop-row { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 8px; border-radius: 7px; font-size: 12px; color: var(--fg); text-align: left; min-width: 0; }
+.launcher-pop-row:hover, .launcher-pop-row:focus-visible { background: var(--bg-hover); outline: none; }
+.launcher-pop-row.on { background: var(--active-pill); color: var(--fg-strong); }
+.launcher-pop-row > svg { flex: none; color: var(--fg-muted); }
+.launcher-pop-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launcher-pop-note { margin-left: auto; padding-left: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-faint); font-size: 11px; display: inline-flex; align-items: center; }
+.launcher-pop-empty { padding: 6px 8px; font-size: 12px; color: var(--fg-muted); }
+
+/* The Activity: what the widgets fetched and ran, newest first, beside the board. */
+.dash-activity { position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 100%); z-index: 7; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 20px; background: var(--bg-elevated); box-shadow: -1px 0 0 var(--border), -16px 0 40px rgba(0, 0, 0, 0.18); }
+.dash-activity[hidden] { display: none; }
+.activity-head { display: flex; align-items: center; gap: 8px; }
+.activity-head h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--fg-strong); }
+.activity-head .spacer { flex: 1; }
+.activity-sum { margin: 8px 0 12px; font-size: 12px; color: var(--fg-muted); }
+.activity-empty { font-size: 12px; color: var(--fg-muted); text-wrap: pretty; }
+.activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.activity-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 6px 0; font-size: 12px; box-shadow: 0 1px 0 var(--border); }
+.act-what { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-ago { grid-row: 1; grid-column: 2; color: var(--fg-faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.act-for, .act-figs { grid-column: 1 / -1; color: var(--fg-faint); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-row.failed .act-what { color: var(--fg-strong); }
+.activity-row.failed .act-figs { color: var(--fg-muted); }
+
+/* The Dashboard's row in the sidebar, a banner: Mozel's planet in the middle of a 48 px plate, a third under a water
+   surface of the space's colour, its melted cells spread sideways along the surface (sand to the left, sea to the
+   right). With the dashboard in front the surface falls to the plate's foot, the whole planet stands above it and only
+   a short row of cells stays at its foot: the shape says it, not the ground alone. No word: the button's name and
+   tooltip say "Dashboard"; a user-given name stands in the top left corner. */
+@property --dash-wl { syntax: '<length>'; inherits: true; initial-value: 27px; }
+.dash-row { position: relative; height: 48px; margin: 6px 10px 0; border-radius: 11px; overflow: hidden; background: var(--bg-elevated); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow var(--t-fast); }
+.dash-row:has(> .dash-open.on) { box-shadow: inset 0 0 0 1px var(--accent-ring); }
+/* On the glass the row is made of what the sidebar's other parts are made of: at rest the key, as the space's chip and
+   an open favorite are; with the dashboard in front, what the tab in front is made of, as a favorite whose page is in
+   front is (styles/material.css). The paper card and the accent ring around it would read as a focused field. With
+   more contrast (no glass) they stay. */
+:root[data-material] .dash-row { background: var(--mat-key); box-shadow: var(--mat-key-edge, none); }
+:root[data-material] .dash-row:has(> .dash-open.on) { background: var(--mat-front); box-shadow: var(--mat-front-edge, none); }
+.dash-open { --dash-wl: 27px; position: absolute; inset: 0; display: block; width: 100%; padding: 0; border-radius: 11px; color: var(--fg); font-size: 13px; text-align: left; transition: background var(--t-fast), --dash-wl 220ms var(--ease-out); }
+.dash-open.on { --dash-wl: 41px; }
+.dash-open:hover { background: var(--bg-hover); }
+.dash-open:active { background: var(--bg-active); }
+.dash-open:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+/* A key, the menu bar, the palette or Reduce Motion: the surface is where it belongs at once (sidebar.ts,
+   setDashInFront). */
+.dash-open.instant, .dash-open.instant .dash-spread { transition: background var(--t-fast); }
+@media (prefers-reduced-motion: reduce) { .dash-open, .dash-open .dash-spread { transition: background var(--t-fast); } }
+.dash-art { position: absolute; inset: 0; pointer-events: none; }
+.dash-art > * { position: absolute; }
+/* The water: the space's colour under the surface, strongest under the planet, gone toward the ends and the foot. */
+.dash-water { left: 0; right: 0; top: var(--dash-wl); bottom: 0; background: radial-gradient(55% 140% at var(--dash-mid, 50%) 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 75%); }
+.dash-surface { left: 10px; right: 10px; top: calc(var(--dash-wl) - 0.5px); height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 55%, transparent) 30%, color-mix(in srgb, var(--accent) 55%, transparent) 70%, transparent); }
+/* The cells on the surface, in the planet's sand and sea at an even light, fading out before the plate's ends; at rest
+   spread out to both sides, in front only the short row at the planet's foot. */
+.dash-cells { --l: 12%; --d: 0%; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 6px, #000 40px, #000 calc(100% - 40px), transparent calc(100% - 6px)); mask-image: linear-gradient(90deg, transparent 6px, #000 40px, #000 calc(100% - 40px), transparent calc(100% - 6px)); }
+.dash-spread { position: absolute; top: var(--dash-wl); transition: opacity 160ms ease; }
+.dash-spread.wide { left: calc(var(--dash-mid, 50%) - 116px); }
+.dash-spread.foot { left: calc(var(--dash-mid, 50%) - 16px); opacity: 0; }
+.dash-open.on .dash-spread.wide { opacity: 0; }
+.dash-open.on .dash-spread.foot { opacity: 1; }
+/* The planet (lib/brand.ts glyph at 32: the row glyph's round grid, cells of 3 with a gap of 1, whole pixels at 1x and
+   2x), in the middle, its top 4 px down; under the surface it shows through the water at a third. */
+.dash-stage { inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 var(--dash-wl), rgba(0, 0, 0, 0.32) var(--dash-wl)); mask-image: linear-gradient(to bottom, #000 var(--dash-wl), rgba(0, 0, 0, 0.32) var(--dash-wl)); }
+.dash-orb { position: absolute; left: calc(var(--dash-mid, 50%) - 16px); top: 4px; width: 32px; height: 32px; color: var(--fg); }
+.dash-orb > .brand-glyph { display: block; }
+.dash-orb .brand-glyph .g-cell { width: 3px; height: 3px; }
+.dash-name { position: absolute; left: 12px; top: 0; height: 26px; max-width: calc(50% - 30px); line-height: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-name:empty { display: none; }
+/* Its name typed in place: the field stands where the button stood, the drawing keeps its place and the field stands
+   where a given name does, in the top left corner. */
+.dash-open.renaming:hover, .dash-open.renaming:active { background: none; }
+.dash-rename { position: absolute; left: 6px; top: 3px; width: calc(50% - 26px); min-width: 0; height: 22px; padding: 0 6px; border: 1px solid var(--g6); border-radius: 6px; background: var(--g2); color: var(--fg-strong); font: inherit; font-size: 13px; outline: 0; user-select: text; }
+.dash-rename:focus-visible { box-shadow: 0 0 0 2px var(--accent-ring); }
+.dash-row > .waits-told { flex: none; height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 7px; border-radius: 8px; color: var(--fg-muted); transition: background var(--t-fast); }
+.dash-row > .waits-told > * { pointer-events: none; }
+.dash-row > .waits-told:hover { background: var(--bg-hover); }
+.dash-row > .waits-told:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+
+/* The grid's sizes: the frame of a resize under way names the size the part takes ("Large"), in its corner. */
+.dash-sizer::after { content: attr(data-size); position: absolute; right: 8px; bottom: 7px; padding: 2px 7px; border-radius: 6px; background: var(--invert-bg); color: var(--invert-fg); font-size: 11px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+/* A part's menu names its sizes, the one it has checked; the room in cells is the quiet word at the right. */
+.dash-menu-row.dash-size-row > em { margin-left: auto; font-variant-numeric: tabular-nums; }
+.dash-menu-row.dash-size-row > svg { color: var(--fg); margin-left: 6px; }
+.dash-menu-row.dash-size-row > .ds-choice-room { width: 13px; margin-left: 6px; flex: none; }
+.add-list .dash-maker-row > svg { color: var(--fg-muted); }
+
+/* A Note's words keep their lines; Links read as rows to open (the list's own face). */
+.wg.wg-note .dg p { white-space: pre-line; }
+/* A note is written where it stands: its words say so under the pointer, and the field takes their place, in their
+   type, on no box of its own but a faint well. A note's words are the user's, upright (a model's text slopes). */
+.dash .wg.wg-note .dg p { font-style: normal; }
+.wg-note-words { cursor: text; border-radius: 6px; margin: -3px -5px; padding: 3px 5px; transition: background var(--t-fast); outline: none; }
+.wg-note-words:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.wg-note-words:focus-visible { box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.wg-note-edit { flex: 1 1 auto; min-height: 0; width: calc(100% + 10px); margin: -3px -5px; padding: 3px 5px; resize: none; border: 0; border-radius: 6px; outline: none; background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: inset 0 0 0 1px var(--accent-ring); color: var(--fg); font: inherit; font-size: 12.5px; line-height: 1.5; user-select: text; }
+
+/* The back's Edit place: the title, a Note's words or Links' lines, Save and what it said. */
+.back-edit { align-items: center; }
+.back-field { width: 100%; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-elevated); color: var(--fg); font: inherit; font-size: 12px; outline: 0; user-select: text; }
+.back-field:focus { border-color: var(--g6); box-shadow: 0 0 0 2px var(--accent-ring); }
+textarea.back-field { height: auto; min-height: 66px; padding: 6px 8px; line-height: 1.45; resize: vertical; }
+.back-edit-acts { align-items: center; }
+.back-edit-acts > .btn { justify-self: start; height: 24px; font-size: 11.5px; }
+.back-edit-acts { grid-template-columns: 58px auto minmax(0, 1fr); }
+.back-said { color: var(--fg-muted); font-size: 11.5px; line-height: 24px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A maker card (+ › New Widget…, Note…, Links…): where the catalogue stood, under the + button or at the pointer; a
+   title, its fields, the kinds and sizes as chips, what it says while it works or when something went wrong, Cancel
+   and its one button. */
+.dash-maker { position: absolute; z-index: 8; width: min(380px, calc(100vw - 32px)); padding: 12px 14px; border-radius: 12px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 14px 34px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; color: var(--fg); }
+.dash-head > .dash-maker { left: auto; top: 30px; }
+.dash > .dash-maker.at-point { right: auto; z-index: 9; }
+.dmk-head { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg-strong); text-wrap: balance; }
+.dmk-row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dmk-label { color: var(--fg-muted); font-size: 11.5px; }
+.dmk-field { width: 100%; min-width: 0; height: 28px; padding: 0 9px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--fg); font: inherit; font-size: 12.5px; outline: 0; user-select: text; }
+.dmk-field:focus { border-color: var(--g6); box-shadow: 0 0 0 2px var(--accent-ring); }
+.dmk-field::placeholder { color: var(--fg-faint); }
+textarea.dmk-field { height: auto; padding: 7px 9px; line-height: 1.45; resize: vertical; }
+.dmk-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.dmk-hint, .dmk-sample-says { margin: 0; color: var(--fg-muted); font-size: 11.5px; line-height: 1.45; text-wrap: pretty; }
+.dmk-said { margin: 0; min-height: 0; color: var(--fg); font-size: 12px; line-height: 1.45; text-wrap: pretty; }
+.dmk-said:empty { display: none; }
+.dmk-acts { display: flex; justify-content: flex-end; gap: 6px; }
+.dash-maker[aria-busy='true'] .dmk-go { opacity: 0.6; }
+
+/* Stock prices: a row per symbol, its name, a small line, its price and its change. The figures stand in the strong
+   ink, tabular; the direction is said by an arrow and a sign, its ground and the line carry the accent (up) or the
+   attention colour (down), never the words. */
+.wtk { display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1 1 auto; }
+/* One row per symbol: the rows share the box's height (a tall box, tall rows and tall lines), shrink to a compact 24 pt
+   before any is dropped ("and 3 more"), and stop growing at 120 pt. The columns line up across the rows (the fitting
+   sets the widest name, price and change), and the line takes what is between. */
+.wtk-row { flex: 1 1 0; min-height: 24px; max-height: 120px; display: grid; grid-template-columns: var(--wtk-sym, minmax(3.2em, auto)) minmax(0, 1fr) var(--wtk-price, auto) var(--wtk-chg, auto); align-items: center; column-gap: 12px; padding: 2px 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.wtk > :is(.wg-rest, .wfoot) { flex: none; }
+.wtk-row + .wtk-row { border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+.wtk-sym { flex: none; font-weight: 600; color: var(--fg-strong); letter-spacing: 0.01em; white-space: nowrap; text-wrap: nowrap; }
+.wtk-line { align-self: stretch; display: block; min-width: 0; min-height: 14px; margin: 3px 0; color: var(--fg-faint); overflow: visible; }
+.wtk-line > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wtk-line .wtk-start { opacity: 0.45; }
+.wtk-line.up { color: var(--accent); }
+.wtk-line.down { color: var(--attention); }
+.wtk-room { min-width: 0; }
+.wtk-price { flex: none; justify-self: end; color: var(--fg-strong); font-weight: 560; white-space: nowrap; text-wrap: nowrap; }
+.wtk-price em { margin-left: 3px; font-style: normal; font-size: 10.5px; font-weight: 450; color: var(--fg-muted); }
+.wtk-chg { flex: none; justify-self: end; min-width: 5.6em; padding: 1px 6px; border-radius: 999px; text-align: right; font-size: 11.5px; font-weight: 560; color: var(--fg); white-space: nowrap; text-wrap: nowrap; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.wtk-chg.up { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.wtk-chg.down { background: color-mix(in srgb, var(--attention) 16%, transparent); }
+.wtk-chg.none { background: none; }
+/* Rows of 52 pt and more: the figures a step larger, the line the room it has. */
+.wtk[data-tall] .wtk-row { font-size: 14px; }
+.wtk[data-tall] .wtk-price { font-size: 15px; }
+.wtk[data-tall] .wtk-chg { font-size: 12.5px; padding: 2px 8px; }
+/* Small: name, price and change; no line (a cell has no room between them for a readable one). Rows as dense as the
+   words allow (19 pt), so four symbols fit in one cell. */
+.wg.size-S .wtk-row { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; min-height: 19px; padding: 1px 0; font-size: 12px; line-height: 16px; }
+.wg.size-S .wtk-row > :is(.wtk-room, .wtk-line) { display: none; }
+.wg.size-S .wtk-row > .wtk-sym { overflow: hidden; text-overflow: ellipsis; }
+.wg.size-S .wtk-chg { min-width: 0; padding: 0 5px; font-size: 11px; line-height: 16px; }
+/* A ticker's period: from Medium, six short chips in its head right after the title; at Small one chip above the rows,
+   at their right, that steps on. One radio group; the chosen one in the strong ink on a step of the ink, the rest in
+   the muted ink (both hold the text floor). A choice changes ink only: nothing in it moves, by key or by pointer. In a
+   head narrower than Wide the toolbar keeps Edit and Remove only, so it never lies over the chips (the sizes are on
+   the handle, the menu and the back, as for a narrow part). */
+.wtk-periods { flex: none; display: flex; gap: 1px; padding: 2px; border-radius: 8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent); }
+.wh > .wtk-periods { margin: -3px 0 -3px 2px; }
+.wg-body > .wtk-periods { align-self: flex-end; margin: -2px 0 4px; }
+@container wg (max-width: 640px) { .wh:has(> .wtk-periods) .wg-tool-size, .wh:has(> .wtk-periods) .wg-tools-sep { display: none; } }
+.wtk-period { flex: none; min-width: 30px; height: 20px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--fg-muted); font: inherit; font-size: 11px; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; white-space: nowrap; text-wrap: nowrap; cursor: default; }
+.wtk-period:hover { color: var(--fg-strong); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+.wtk-period:active { background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.wtk-period.on { color: var(--fg-strong); background: color-mix(in srgb, var(--fg) 13%, transparent); }
+.wtk-period:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 0; }
+/* Small: the one chip as short as its words (18 pt), so a style with a foot (Mission's As-of) keeps a second row. */
+.wg-body > .wtk-periods.one { padding: 0; box-shadow: none; margin: -5px 0 2px; }
+.wtk-periods.one > .wtk-period { height: 18px; box-shadow: inset 0 0 0 1px var(--border); }
+.wtk-note { flex: none; justify-content: flex-end; gap: 8px; color: var(--fg-muted); }
+.wtk-note-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wtk-ask { flex: none; height: 20px; }
+.back-symbols-row { display: flex; gap: 6px; min-width: 0; }
+.back-symbols-row > .btn { flex: none; height: 26px; }
+
+/* The Gallery: a card over the board, under the head; two shelves; cards in a grid that fits the board's width. */
+.dash-gallery { position: absolute; z-index: 9; left: 20px; right: 20px; margin: 0 auto; max-width: 860px; max-height: calc(100% - 64px); display: flex; flex-direction: column; border-radius: 14px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 18px 44px rgba(0, 0, 0, 0.32); color: var(--fg); overflow: hidden; }
+.dgl-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px 8px; }
+.dgl-head .spacer, .dgl-foot .spacer { flex: 1; }
+.dgl-title { margin: 0; font-size: 14px; font-weight: 650; color: var(--fg-strong); }
+.dgl-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.dgl-tab { height: 24px; padding: 0 11px; border-radius: 7px; font-size: 12px; color: var(--fg-muted); }
+.dgl-tab:hover { color: var(--fg); }
+.dgl-tab.on { background: var(--bg); color: var(--fg-strong); box-shadow: 0 0 0 1px var(--border); }
+.dgl-tab:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.dgl-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 12px; }
+.dgl-grid { display: grid; gap: 10px; }
+.dgl-grid.boards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.dgl-grid.widgets { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.dgl-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border-radius: 12px; background: var(--bg); box-shadow: 0 0 0 1px var(--border); transition: box-shadow var(--t-fast) ease; }
+.dgl-card:hover { box-shadow: 0 0 0 1px var(--border-strong), 0 6px 18px rgba(0, 0, 0, 0.12); }
+.dgl-card.widget { display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 8px; align-items: start; }
+.dgl-card.widget > .dgl-acts { grid-column: 1 / -1; }
+.dgl-card.last { box-shadow: 0 0 0 1px var(--border), inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.dgl-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 7px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 7%, var(--bg-elevated)); }
+.dgl-tile { display: grid; place-items: center; min-width: 0; border-radius: 4px; background: var(--bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent); color: color-mix(in srgb, var(--accent) 70%, var(--fg-muted)); }
+.dgl-tile.launch { background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
+.dgl-tile.launch > b { width: 62%; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.dgl-words { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dgl-name { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; font-weight: 620; color: var(--fg-strong); }
+.dgl-name > svg { flex: none; color: var(--fg-muted); }
+.dgl-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dgl-line { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--fg-muted); text-wrap: pretty; }
+.dgl-size { margin: 0; font-size: 10.5px; color: var(--fg-muted); }
+.dgl-badge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 15%, var(--bg-elevated)); color: color-mix(in srgb, var(--accent) 75%, var(--fg)); }
+.dgl-badge.s-ticker, .dgl-badge.s-spark { background: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated)); }
+.dgl-acts { display: flex; gap: 6px; margin-top: auto; }
+.dgl-acts .btn { height: 24px; font-size: 11.5px; }
+.dgl-foot { display: flex; align-items: center; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
+.dgl-field { width: 180px; min-width: 0; height: 26px; padding: 0 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--fg); font: inherit; font-size: 12px; outline: 0; user-select: text; }
+.dgl-field:focus { border-color: var(--g6); box-shadow: 0 0 0 2px var(--accent-ring); }
+.dgl-field::placeholder { color: var(--fg-faint); }
+.dgl-foot .btn { height: 26px; font-size: 11.5px; flex: none; }
+.dgl-said { font-size: 11.5px; color: var(--fg); }
+.dgl-hint { margin: 0; font-size: 11.5px; color: var(--fg-muted); }
+@media (prefers-reduced-motion: reduce) { .dgl-card { transition: none; } }
+
+/* ----- free places and easier arranging ------------------------------------------------------------ */
+/* While a part is carried, sized or brought from the catalogue: the grid's empty cells, faint, so that they can be seen
+   and aimed at (an element each, drawn only where no part stands: the parts are translucent). */
+.dash-board > .dash-cell { position: absolute; z-index: 0; left: calc(var(--x, 0) * var(--dash-u) + var(--dash-gx) / 2); top: calc(var(--y, 0) * var(--dash-uh) + var(--dash-gy) / 2); width: calc(var(--dash-u) - var(--dash-gx)); height: calc(var(--h, 8) * var(--dash-uh) - var(--dash-gy)); border-radius: 10px; background: color-mix(in srgb, var(--fg) 6%, transparent); pointer-events: none; }
+/* The cell a part would land on: the accent outline over a tint. */
+.dash-board > .dash-slot { border-color: var(--accent-ring); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.dash-board > .dash-slot[hidden] { display: none; }
+/* One of Mozel's own carried from the catalogue: its outline and name under the pointer. */
+.dash-ghost { position: absolute; left: 0; top: 0; z-index: 7; display: grid; place-items: center; border-radius: 12px; background: var(--mat-pop, var(--bg-elevated)); box-shadow: inset 0 0 0 1px var(--accent-ring), 0 14px 34px rgba(0, 0, 0, 0.3); color: var(--fg-strong); font-size: 12.5px; font-weight: 600; pointer-events: none; opacity: 0.94; }
+.dash-ghost > span { padding: 0 12px; text-align: center; text-wrap: balance; }
+.dash-ghost.there { place-content: center; gap: 2px; }
+/* Carried out of Add: the widget itself at the room it will take, its face filling the ghost. */
+.dash-ghost.with-face { display: block; overflow: hidden; }
+.dash-ghost.with-face > .mini-part { width: 100% !important; height: 100% !important; container: wg / size; box-shadow: none; background: transparent; }
+.dash-ghost.there > em { font-style: normal; font-size: 11.5px; font-weight: 500; color: var(--fg-muted); text-align: center; }
+/* A Gallery card is carried by itself: the card shows it can be held; the Gallery steps aside while it is. */
+.dgl-card.can-carry { cursor: grab; user-select: none; }
+.dgl-card.can-carry :is(button) { cursor: default; }
+.dash-gallery { transition: opacity var(--t-fast) var(--ease-out); }
+.dash-gallery.dgl-aside { opacity: 0; pointer-events: none; }
+/* One of Mozel's own dropped that is on the board already: a ring in the accent on it, faded out by the script. */
+.dash-board > .dash-here { position: absolute; z-index: 6; left: calc(var(--x, 0) * var(--dash-u) + var(--dash-gx) / 2); top: calc(var(--y, 0) * var(--dash-uh) + var(--dash-gy) / 2); width: calc(var(--w, 12) * var(--dash-u) - var(--dash-gx)); height: calc(var(--h, 8) * var(--dash-uh) - var(--dash-gy)); border-radius: 12px; box-shadow: 0 0 0 2px var(--accent-ring), 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent); pointer-events: none; opacity: 0; }
+
+/* A part's toolbar: its sizes as shapes, Edit, Remove; in its head beside ⋯, over the time, while the pointer is over
+   the part or the keyboard is in it (at its foot it would lie over rows that are pressed). */
+.wh { position: relative; }
+.wg-tools { position: absolute; z-index: 5; right: 22px; top: 50%; transform: translateY(-50%); width: fit-content; display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 9px; background: var(--mat-pop, var(--bg-elevated)); box-shadow: 0 0 0 1px var(--border), 0 6px 16px rgba(0, 0, 0, 0.22); text-wrap: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-fast) ease; }
+.wg:hover .wg-tools, .wg:focus-visible .wg-tools, .wg:has(:focus-visible) .wg-tools { opacity: 1; pointer-events: auto; }
+.wg:hover .wh:has(.wg-tools) > .wa, .wg:has(:focus-visible) .wh:has(.wg-tools) > .wa { opacity: 0; }
+.dash-board:is(.arranging, .sizing) .wg-tools, .dash.locked .wg-tools { display: none; }
+.wg.launch > .wg-tools { top: 6px; right: 10px; transform: none; }
+.wg-tool { flex: none; display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--fg-muted); cursor: default; }
+.wg-tool:hover { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+.wg-tool:active { background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.wg-tool:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 0; }
+.wg-tool.on { color: var(--fg-strong); background: color-mix(in srgb, var(--fg) 12%, transparent); }
+.wg-tool-remove:hover { color: var(--fg-strong); }
+.wg-tools-sep { flex: none; width: 1px; height: 14px; margin: 0 3px; background: var(--border); }
+/* A narrow part keeps its title in sight for the hand that carries it: Edit and Remove only (its sizes are on its handle,
+   its menu and its back). */
+@container wg (max-width: 300px) { .wg-tool-size, .wg-tools-sep { display: none; } }
+/* The size handle: a larger mark, seen while the pointer is over the part. */
+.wg-edge[data-edge='se'] { width: 18px; height: 18px; }
+.wg-edge[data-edge='se']::after { right: 4px; bottom: 4px; width: 8px; height: 8px; border-color: var(--fg-muted); border-width: 0 2px 2px 0; }
+
+/* New Widget…'s preview: the widget as it will stand, its plan, the permission it will ask for. */
+.dash-maker.reviewing { width: min(520px, calc(100vw - 32px)); }
+.dmk-review { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dmk-review[hidden], .dmk-form[hidden] { display: none; }
+.dmk-form { display: flex; flex-direction: column; gap: 9px; }
+.dmk-stage { position: relative; max-width: 100%; }
+.dmk-stage > .dmk-part { position: absolute; left: 0; top: 0; transform-origin: 0 0; container: wg / size; box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dmk-tag { position: absolute; right: 8px; bottom: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px; background: var(--invert-bg); color: var(--invert-fg); font-size: 11px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.dmk-plan { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 12px; line-height: 1.45; }
+.dmk-plan-row { display: contents; }
+.dmk-plan dt { color: var(--fg-muted); }
+.dmk-plan dd { margin: 0; min-width: 0; color: var(--fg); overflow-wrap: anywhere; }
+.dmk-ask { margin: 0; display: flex; gap: 7px; align-items: flex-start; font-size: 12px; line-height: 1.45; color: var(--fg); text-wrap: pretty; }
+.dmk-ask > svg { flex: none; margin-top: 2px; color: var(--fg-muted); }
+@media (prefers-reduced-motion: reduce) { .wg-tools { transition: none; } }
+
+/* ----- Add: one panel, three tabs, every card a real picture of what it adds ------------------------- */
+/* A picture: the widget drawn at its room and made smaller as a whole (dash-mini.ts); its own container, as on the board. */
+.mini-stage { position: relative; overflow: hidden; pointer-events: none; }
+.mini-stage > .mini-part { container: wg / size; }
+.mini-stage.board { width: 100%; border-radius: 9px; background: color-mix(in srgb, var(--accent) 7%, var(--bg-elevated)); }
+.mini-board { position: relative; }
+.mini-board > .mini-part { position: absolute; }
+.mini-launch { display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)); }
+.mini-launch > b { width: 70%; height: 36px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.dgl-pic { position: relative; display: grid; place-items: center; height: 184px; padding: 8px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.dgl-card.make .dgl-pic { height: 112px; }
+.dgl-card.board > .mini-stage { margin: 0; }
+.dgl-tag { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 5px; background: var(--invert-bg); color: var(--invert-fg); font-size: 10.5px; font-weight: 600; line-height: 15px; }
+.dgl-new { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 96px; border: 1.5px dashed var(--border-strong); border-radius: 10px; color: var(--fg-muted); font-size: 11.5px; }
+.dgl-name > .dgl-size { flex: none; margin-left: auto; font-style: normal; font-weight: 500; }
+.dgl-aim { font-size: 11.5px; color: var(--fg-muted); white-space: nowrap; }
+.dgl-grid.widgets, .dgl-grid.make { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.dgl-grid.boards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.dgl-card.widget { display: flex; align-items: stretch; }
+/* ⋯ › Save Board…: a name and Save, under the head. */
+.dash-save { position: absolute; z-index: 9; top: 40px; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--bg-elevated); box-shadow: 0 0 0 1px var(--border), 0 14px 34px rgba(0, 0, 0, 0.28); }
+.dash-save .dgl-field { width: 100%; }
+.dash-save-acts { display: flex; justify-content: flex-end; gap: 6px; }
+/* New Widget…'s kinds and sizes as pictures. */
+.dmk-chips[data-part='dmk-kinds'] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.dmk-kind { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; border-radius: 9px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg-muted); font-size: 11px; text-align: center; transition: box-shadow var(--t-fast) ease; }
+.dmk-kind:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dmk-kind.on { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg-strong); font-weight: 600; }
+.dmk-kind:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.dmk-kind > .mini-stage { margin: 0 auto; }
+.dmk-kind-any { display: grid; place-items: center; height: 58px; border: 1.5px dashed var(--border-strong); border-radius: 7px; color: var(--fg-muted); font-size: 10.5px; }
+.dmk-size { display: inline-flex; align-items: center; gap: 6px; }
+.dmk-size > svg { flex: none; }
+.dmk-sample { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* The sample stands as it would on the board: its outline shows the room the size takes. */
+.dmk-sample .mini-part { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.dmk-kind { min-width: 0; overflow: hidden; }
+.dmk-sample-box { position: relative; }
+.dmk-sample-any { display: grid; place-items: center; border: 1.5px dashed var(--border-strong); border-radius: 12px; color: var(--fg-muted); font-size: 11.5px; text-align: center; padding: 8px; }
+@media (prefers-reduced-motion: reduce) { .dmk-kind { transition: none; } }

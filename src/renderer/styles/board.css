@@ -1,0 +1,96 @@
+/* A board (components/board.ts): notes, shapes and arrows on a canvas, drawn in an editor's pane in place of a
+   file's text. It stands on the pane's own surface (paper in the light appearance), so every colour here is made from
+   that surface's tokens.
+
+   The class names begin with "board-" because the page has generic classes of its own (pane, label, note, …). */
+
+.editor .cm-host > .board { flex: 1; min-height: 0; }
+.board {
+  position: relative; overflow: hidden; background: var(--g0); color: var(--fg); user-select: none; -webkit-user-select: none;
+  /* The colours a thing on a board can have: one hue each, mixed with the surface for a fill and with the ink for a line. */
+  --bc-plain: var(--g7); --bc-yellow: #e2a500; --bc-orange: #e2702c; --bc-rose: #d6477a; --bc-violet: #8a5cf0; --bc-blue: #3f84e8; --bc-green: #2f9e63;
+}
+.board :is(.c-plain) { --c: var(--bc-plain); }
+.board :is(.c-yellow) { --c: var(--bc-yellow); }
+.board :is(.c-orange) { --c: var(--bc-orange); }
+.board :is(.c-rose) { --c: var(--bc-rose); }
+.board :is(.c-violet) { --c: var(--bc-violet); }
+.board :is(.c-blue) { --c: var(--bc-blue); }
+.board :is(.c-green) { --c: var(--bc-green); }
+
+/* The canvas: dots of a grid that moves and grows with it (their size and place are set by the view). */
+/* No dots under the board: its things stand on the glass alone. */
+.board-view { position: absolute; inset: 0; outline: none; touch-action: none; cursor: default; }
+/* The keyboard is on the canvas (reached by Tab, not by a click): a ring inside its edge. */
+.board-view:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ring); }
+.board:not([data-tool='select']) .board-view { cursor: crosshair; }
+.board.panning .board-view { cursor: grab; }
+.board-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --z: 1; }
+.board-shapes, .board-labels, .board-chrome { position: absolute; left: 0; top: 0; }
+.board-lines { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+
+/* A shape: its outline is drawn to its size, its words lie in it. */
+.board-shape { position: absolute; border-radius: 4px; }
+.board-figure { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* A coloured line is its colour deepened with the surface's ink: a plain yellow is too faint on paper, and a line is
+   a mark (3:1). */
+.board-figure > * { fill: color-mix(in srgb, var(--c) 13%, var(--g0)); stroke: color-mix(in srgb, var(--c) 62%, var(--fg)); stroke-width: 1.5; }
+/* A note is a sheet of paper in its colour: no line, a little shadow. */
+.board-shape.k-note .board-figure > * { fill: color-mix(in srgb, var(--c) 36%, var(--g0)); stroke: none; }
+.board-shape.k-note { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1)) drop-shadow(0 3px 7px rgba(0, 0, 0, 0.12)); }
+.board-shape.k-note.c-plain .board-figure > * { fill: var(--g2); }
+.board-text { position: absolute; inset: 8px 12px; display: grid; align-content: safe center; justify-items: center; text-align: center; font-size: 14px; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+/* A shape that holds other shapes (a group: a box drawn around notes, by hand or by the AI) carries its words at its
+   top, where its members leave room, as a heading of what it holds. */
+.board-shape.holds > .board-text { align-content: start; justify-items: start; text-align: left; font-weight: 600; font-size: 13px; }
+.board-shape.k-note .board-text { inset: 12px 14px; align-content: start; justify-items: start; text-align: left; }
+.board-shape:is(.k-ellipse, .k-diamond) .board-text { inset: 17% 15%; }
+/* Plain text takes its height from its words. */
+.board-shape.k-text .board-text { position: static; display: block; padding: 4px 6px; text-align: left; min-height: 100%; }
+.board-shape.k-text.c-plain { color: var(--fg); }
+/* Coloured words are held to the text floor (4.5:1): half the colour, half ink. */
+.board-shape.k-text:not(.c-plain) { color: color-mix(in srgb, var(--c) 50%, var(--fg)); }
+.board-shape.editing .board-text, .board-label.editing { cursor: text; user-select: text; -webkit-user-select: text; }
+.board-shape.selected { outline: calc(1.5px / var(--z)) solid var(--accent); outline-offset: calc(3px / var(--z)); }
+.board-shape.target { outline: calc(2px / var(--z)) solid var(--accent); outline-offset: calc(2px / var(--z)); }
+.board-shape.k-text:not(.selected):not(.editing):hover { outline: calc(1px / var(--z)) dashed var(--border-strong); outline-offset: calc(3px / var(--z)); }
+
+/* An arrow: a line and a head, in ink or in its colour. */
+.board-arrow :is(line, polyline, path) { fill: none; stroke: color-mix(in srgb, var(--c) 62%, var(--fg)); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.board-arrow.c-plain :is(line, polyline, path) { stroke: var(--fg-muted); }
+.board-arrow.selected :is(line, polyline, path) { stroke: var(--accent); stroke-width: 2.25; }
+.board-label { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 5px; background: var(--g0); color: var(--fg); font-size: 12.5px; line-height: 1.35; white-space: pre; outline: none; min-width: 14px; min-height: 1.35em; }
+.board-label.editing { box-shadow: 0 0 0 1px var(--accent); }
+
+/* What a selected thing is taken by. Sizes are the screen's: divided by the zoom. */
+.board-handle, .board-end, .board-link { position: absolute; width: calc(9px / var(--z)); height: calc(9px / var(--z)); margin: calc(-4.5px / var(--z)) 0 0 calc(-4.5px / var(--z)); background: var(--g0); border: calc(1.5px / var(--z)) solid var(--accent); }
+.board-handle { border-radius: calc(2px / var(--z)); }
+/* Small to look at, larger to take hold of. */
+:is(.board-handle, .board-end, .board-link)::after { content: ''; position: absolute; inset: calc(-6px / var(--z)); }
+.board-handle:is([data-corner='nw'], [data-corner='se']) { cursor: nwse-resize; }
+.board-handle:is([data-corner='ne'], [data-corner='sw']) { cursor: nesw-resize; }
+.board-end { border-radius: 50%; cursor: move; }
+.board-link { border-radius: 50%; cursor: crosshair; background: color-mix(in srgb, var(--accent) 30%, var(--g0)); }
+.board-link:hover { background: var(--accent); }
+.board-marquee { position: absolute; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+
+/* The strip of tools, under the canvas: seven tools as shapes, seven colours as dots. */
+/* (Centred by its margins, not by a shift from the middle: a box that starts at the middle is offered only half the
+   width and wraps at once.) */
+.board-tools { position: absolute; left: 8px; right: 8px; bottom: 14px; width: fit-content; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; padding: 5px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: var(--shadow-soft); }
+.board-tool { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: var(--fg-muted); transition: background var(--t-fast), color var(--t-fast); }
+.board-tool:hover { background: var(--bg-hover); color: var(--fg); }
+.board-tool[aria-pressed='true'] { background: var(--accent); color: var(--g0); }
+.board-rule { width: 1px; height: 18px; margin: 0 5px; background: var(--border-strong); }
+.board-colour { width: 24px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+.board-colour:hover { background: var(--bg-hover); }
+.board-colour i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--c) 82%, var(--g0)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 24%, transparent); }
+.board-colour.c-plain i { background: var(--g0); }
+.board-colour[aria-pressed='true'] i { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 24%, transparent), 0 0 0 2px var(--bg-elevated), 0 0 0 3.5px var(--accent); }
+
+/* How large the canvas is drawn, in the corner above it. */
+.board-zoom { position: absolute; right: 12px; top: 10px; display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border); }
+.board-zoom-words { min-width: 46px; height: 24px; padding: 0 4px; border-radius: 6px; color: var(--fg-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.board-zoom-words:hover { background: var(--bg-hover); color: var(--fg); }
+
+.board-problem { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--fg-muted); font-size: 13px; }

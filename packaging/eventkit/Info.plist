@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Linked into mozel-eventkit's __TEXT,__info_plist (scripts/eventkit-build.mjs): a plain program with an identity of
+       its own and the same usage words as Mozel's Info.plist. macOS asks in the name of the app responsible for it
+       (Mozel, which starts it) and with that app's words (docs/decisions/0013-eventkit-helper.md); these are here so that
+       EventKit finds them in the program itself as well. -->
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleIdentifier</key><string>com.mimomimoto.mozel.eventkit</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>Mozel</string>
+  <key>CFBundleShortVersionString</key><string>0.0.0</string>
+  <key>CFBundleVersion</key><string>0</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>Mozel shows your reminders on its dashboard, and completes or adds one when you tick or add it there. Mozel sends none of it anywhere.</string>
+  <key>NSRemindersUsageDescription</key><string>Mozel shows your reminders on its dashboard, and completes or adds one when you tick or add it there. Mozel sends none of it anywhere.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Mozel shows today’s and tomorrow’s events from your calendars on its dashboard, beside its own automations. Mozel sends none of it anywhere.</string>
+  <key>NSCalendarsUsageDescription</key><string>Mozel shows today’s and tomorrow’s events from your calendars on its dashboard, beside its own automations. Mozel sends none of it anywhere.</string>
+</dict>
+</plist>

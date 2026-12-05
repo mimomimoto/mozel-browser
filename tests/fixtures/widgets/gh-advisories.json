@@ -1,0 +1,383 @@
+[
+ {
+  "ghsa_id": "GHSA-xxqp-5qx8-gj5q",
+  "cve_id": "CVE-2026-63341",
+  "url": "https://api.github.com/advisories/GHSA-xxqp-5qx8-gj5q",
+  "html_url": "https://github.com/advisories/GHSA-xxqp-5qx8-gj5q",
+  "summary": "Aedes has Uncaught Exception and Uncontrolled Resource Consumption",
+  "description": "### Summary\nA remote Denial of Service (DoS) vulnerability, allows any remote client to cause a complete crash of the Aedes MQTT broker process. This is achieved by sending a specially crafted MQTT me",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": "https://api.github.com/repos/moscajs/aedes/security-advisories/GHSA-xxqp-5qx8-gj5q",
+  "source_code_location": "https://github.com/moscajs/aedes",
+  "identifiers": [
+   {
+    "value": "GHSA-xxqp-5qx8-gj5q",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2026-63341",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://github.com/moscajs/aedes/security/advisories/GHSA-xxqp-5qx8-gj5q"
+  ],
+  "published_at": "2026-11-20T23:32:35Z",
+  "updated_at": "2026-11-20T23:32:36Z",
+  "github_reviewed_at": "2026-11-20T23:32:35Z",
+  "nvd_published_at": "2026-10-30T23:17:13Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "aedes"
+    },
+    "vulnerable_version_range": "< 1.1.1",
+    "first_patched_version": "1.1.1",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "score": 7.5
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-248",
+    "name": "Uncaught Exception"
+   },
+   {
+    "cwe_id": "CWE-400",
+    "name": "Uncontrolled Resource Consumption"
+   }
+  ],
+  "credits": [
+   {
+    "user": {
+     "login": "cybertrinchera",
+     "id": 115498883,
+     "node_id": "U_kgDOBuJfgw",
+     "avatar_url": "https://avatars.githubusercontent.com/u/115498883?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/cybertrinchera",
+     "html_url": "https://github.com/cybertrinchera",
+     "followers_url": "https://api.github.com/users/cybertrinchera/followers",
+     "following_url": "https://api.github.com/users/cybertrinchera/following{/other_user}",
+     "gists_url": "https://api.github.com/users/cybertrinchera/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/cybertrinchera/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/cybertrinchera/subscriptions",
+     "organizations_url": "https://api.github.com/users/cybertrinchera/orgs",
+     "repos_url": "https://api.github.com/users/cybertrinchera/repos",
+     "events_url": "https://api.github.com/users/cybertrinchera/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/cybertrinchera/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter"
+   }
+  ],
+  "comments": 1,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "score": 7.5
+  },
+  "epss": {
+   "percentage": 0.00365,
+   "percentile": 0.30509
+  }
+ },
+ {
+  "ghsa_id": "GHSA-mc8w-wjhw-45x5",
+  "cve_id": "CVE-2026-114516",
+  "url": "https://api.github.com/advisories/GHSA-mc8w-wjhw-45x5",
+  "html_url": "https://github.com/advisories/GHSA-mc8w-wjhw-45x5",
+  "summary": "Etherpad: Pre-auth arbitrary file read",
+  "description": "### Summary\n\nAn unauthenticated path\u2011traversal / arbitrary file read vulnerability in Etherpad's /static/* handler allows any remote, unauthenticated user to read any file on the server's filesystem (",
+  "type": "reviewed",
+  "severity": "critical",
+  "repository_advisory_url": "https://api.github.com/repos/ether/etherpad/security-advisories/GHSA-mc8w-wjhw-45x5",
+  "source_code_location": "https://github.com/ether/etherpad",
+  "identifiers": [
+   {
+    "value": "GHSA-mc8w-wjhw-45x5",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2026-114516",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://github.com/ether/etherpad/security/advisories/GHSA-mc8w-wjhw-45x5"
+  ],
+  "published_at": "2026-11-20T00:23:45Z",
+  "updated_at": "2026-11-20T00:23:46Z",
+  "github_reviewed_at": "2026-11-20T00:23:45Z",
+  "nvd_published_at": null,
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "ep_etherpad-lite"
+    },
+    "vulnerable_version_range": ">= 1.8.14, < 3.3.3",
+    "first_patched_version": "3.3.3",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 9.8
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-22",
+    "name": "Improper Limitation of a Pathname to a Restricted Directory"
+   },
+   {
+    "cwe_id": "CWE-200",
+    "name": "Exposure of Sensitive Information to an Unauthorized Actor"
+   },
+   {
+    "cwe_id": "CWE-306",
+    "name": "Missing Authentication for Critical Functionality"
+   }
+  ],
+  "credits": [
+   {
+    "user": {
+     "login": "gcm-explo1t",
+     "id": 27489254,
+     "node_id": "MDQ6VXNlcjI3NDg5MjU0",
+     "avatar_url": "https://avatars.githubusercontent.com/u/27489254?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/gcm-explo1t",
+     "html_url": "https://github.com/gcm-explo1t",
+     "followers_url": "https://api.github.com/users/gcm-explo1t/followers",
+     "following_url": "https://api.github.com/users/gcm-explo1t/following{/other_user}",
+     "gists_url": "https://api.github.com/users/gcm-explo1t/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/gcm-explo1t/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/gcm-explo1t/subscriptions",
+     "organizations_url": "https://api.github.com/users/gcm-explo1t/orgs",
+     "repos_url": "https://api.github.com/users/gcm-explo1t/repos",
+     "events_url": "https://api.github.com/users/gcm-explo1t/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/gcm-explo1t/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter"
+   }
+  ],
+  "comments": 3,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 9.8
+  },
+  "epss": {
+   "percentage": 0.01485,
+   "percentile": 0.74647
+  }
+ },
+ {
+  "ghsa_id": "GHSA-3mgh-93r5-r7jf",
+  "cve_id": "CVE-2026-83816",
+  "url": "https://api.github.com/advisories/GHSA-3mgh-93r5-r7jf",
+  "html_url": "https://github.com/advisories/GHSA-3mgh-93r5-r7jf",
+  "summary": "CodeWhale: exec_shell parallel-readonly classifier auto-approves fd/rg/git grep exec flags enabling silent RCE",
+  "description": "### Maintainer resolution\n\nThe CodeWhale maintainers validated this report. CodeWhale 0.8.67 and earlier are affected. Version 0.9.0 contains the fix in commit 208421b9d23d81cea3311a1eeb2a2ea81d637686",
+  "type": "reviewed",
+  "severity": "high",
+  "repository_advisory_url": "https://api.github.com/repos/codewhale-hq/Codewhale/security-advisories/GHSA-3mgh-93r5-r7jf",
+  "source_code_location": "https://github.com/codewhale-hq/Codewhale",
+  "identifiers": [
+   {
+    "value": "GHSA-3mgh-93r5-r7jf",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2026-83816",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://github.com/codewhale-hq/Codewhale/security/advisories/GHSA-3mgh-93r5-r7jf"
+  ],
+  "published_at": "2026-11-19T22:48:14Z",
+  "updated_at": "2026-11-19T22:48:14Z",
+  "github_reviewed_at": "2026-11-19T22:48:14Z",
+  "nvd_published_at": "2026-11-16T19:17:53Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "rust",
+     "name": "codewhale-tui"
+    },
+    "vulnerable_version_range": "<= 0.8.67",
+    "first_patched_version": "0.9.0",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "codewhale"
+    },
+    "vulnerable_version_range": "<= 0.8.67",
+    "first_patched_version": "0.9.0",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "score": 8.1
+   },
+   "cvss_v4": {
+    "vector_string": null,
+    "score": 0.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-78",
+    "name": "Improper Neutralization of Special Elements used in an OS Command"
+   },
+   {
+    "cwe_id": "CWE-863",
+    "name": "Incorrect Authorization"
+   }
+  ],
+  "credits": [
+   {
+    "user": {
+     "login": "manus-use",
+     "id": 213290975,
+     "node_id": "U_kgDODLaP3w",
+     "avatar_url": "https://avatars.githubusercontent.com/u/213290975?v=4",
+     "gravatar_id": "",
+     "url": "https://api.github.com/users/manus-use",
+     "html_url": "https://github.com/manus-use",
+     "followers_url": "https://api.github.com/users/manus-use/followers",
+     "following_url": "https://api.github.com/users/manus-use/following{/other_user}",
+     "gists_url": "https://api.github.com/users/manus-use/gists{/gist_id}",
+     "starred_url": "https://api.github.com/users/manus-use/starred{/owner}{/repo}",
+     "subscriptions_url": "https://api.github.com/users/manus-use/subscriptions",
+     "organizations_url": "https://api.github.com/users/manus-use/orgs",
+     "repos_url": "https://api.github.com/users/manus-use/repos",
+     "events_url": "https://api.github.com/users/manus-use/events{/privacy}",
+     "received_events_url": "https://api.github.com/users/manus-use/received_events",
+     "type": "User",
+     "user_view_type": "public",
+     "site_admin": false
+    },
+    "type": "reporter"
+   }
+  ],
+  "comments": 1,
+  "cvss": {
+   "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+   "score": 8.1
+  },
+  "epss": {
+   "percentage": 0.00737,
+   "percentile": 0.55114
+  }
+ },
+ {
+  "ghsa_id": "GHSA-f3mh-rxg3-f5g2",
+  "cve_id": "CVE-2026-119346",
+  "url": "https://api.github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+  "html_url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+  "summary": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes",
+  "description": "Next.js applications that set cookies through `NextResponse` on Edge runtime routes \u2014 App Router route handlers and Pages Router Edge API routes \u2014 send an internal `x-middleware-set-cookie` header in ",
+  "type": "reviewed",
+  "severity": "medium",
+  "repository_advisory_url": "https://api.github.com/repos/vercel/next.js/security-advisories/GHSA-f3mh-rxg3-f5g2",
+  "source_code_location": "https://github.com/vercel/next.js",
+  "identifiers": [
+   {
+    "value": "GHSA-f3mh-rxg3-f5g2",
+    "type": "GHSA"
+   },
+   {
+    "value": "CVE-2026-119346",
+    "type": "CVE"
+   }
+  ],
+  "references": [
+   "https://github.com/vercel/next.js/security/advisories/GHSA-f3mh-rxg3-f5g2"
+  ],
+  "published_at": "2026-11-19T22:23:21Z",
+  "updated_at": "2026-11-19T22:23:37Z",
+  "github_reviewed_at": "2026-11-19T22:23:21Z",
+  "nvd_published_at": "2026-11-16T19:17:26Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "next"
+    },
+    "vulnerable_version_range": ">= 15.0.0, <= 15.5.28",
+    "first_patched_version": "15.5.29",
+    "vulnerable_functions": []
+   },
+   {
+    "package": {
+     "ecosystem": "npm",
+     "name": "next"
+    },
+    "vulnerable_version_range": ">= 16.0.0, <= 16.4.4",
+    "first_patched_version": "16.4.5",
+    "vulnerable_functions": []
+   }
+  ],
+  "cvss_severities": {
+   "cvss_v3": {
+    "vector_string": null,
+    "score": 0.0
+   },
+   "cvss_v4": {
+    "vector_string": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+    "score": 6.0
+   }
+  },
+  "cwes": [
+   {
+    "cwe_id": "CWE-200",
+    "name": "Exposure of Sensitive Information to an Unauthorized Actor"
+   },
+   {
+    "cwe_id": "CWE-201",
+    "name": "Insertion of Sensitive Information Into Sent Data"
+   }
+  ],
+  "credits": [],
+  "comments": 1,
+  "cvss": {
+   "vector_string": null,
+   "score": null
+  },
+  "epss": {
+   "percentage": 0.00301,
+   "percentile": 0.23195
+  }
+ }
+]

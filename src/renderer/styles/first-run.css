@@ -1,0 +1,124 @@
+/* The first-run sheet (components/first-run.ts): one card in the middle of the window over a scrim,
+   drawn like the app's question card (ask.css: the raised surface, its shadow), so that every word stands on a solid
+   ground in both appearances. No backdrop-filter: in a clear (vibrancy) window it stops Chromium clearing the window.
+   Rows are headed by a sign, not a word. Classes begin with frs-. */
+
+.frs {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--fg);
+  font: 13px/1.4 var(--font);
+}
+.frs[hidden] { display: none; }
+.frs-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.frs-sheet {
+  position: relative;
+  width: min(660px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 18px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+.frs-sheet::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); pointer-events: none; }
+
+.frs-head { display: flex; align-items: center; gap: 12px; }
+.frs-icon { flex: none; display: block; }
+.frs-head-words { min-width: 0; }
+.frs-title { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; color: var(--fg-strong); text-wrap: balance; }
+.frs-lead { margin: 2px 0 0; color: var(--fg-muted); text-wrap: pretty; }
+
+.frs-rows { display: flex; flex-direction: column; }
+.frs-row { display: flex; gap: 14px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+.frs-row:first-child { border-top: 0; padding-top: 2px; }
+.frs-sign { flex: none; width: 28px; height: 28px; margin-top: 6px; display: grid; place-items: center; border-radius: 8px; color: var(--fg-muted); background: var(--bg-hover); }
+.frs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.frs-quiet { margin: 6px 0; color: var(--fg-muted); }
+
+/* Radios drawn as buttons */
+.frs-radio { border: 0; background: none; color: var(--fg); font: inherit; padding: 4px; border-radius: 10px; display: grid; gap: 5px; justify-items: start; text-align: left; transition: background-color var(--t-fast) ease; }
+.frs-radio:hover { background: var(--bg-hover); }
+.frs-radio:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.frs-radio.on { color: var(--fg-strong); font-weight: 600; }
+
+.frs-themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.frs-theme-face { display: block; width: 100%; height: 40px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* Each look's own two grounds (styles/tokens.css): the sidebar's and a page's. */
+.frs-face-light { background: linear-gradient(90deg, #f5d2ab 0 32%, #fffaf0 32%); }
+.frs-face-dark { background: linear-gradient(90deg, #002431 0 32%, #073948 32%); }
+.frs-face-system { background: linear-gradient(135deg, #f5d2ab 0 25%, #fffaf0 25% 50%, #073948 50% 75%, #002431 75%); }
+.frs-radio.on .frs-theme-face { box-shadow: 0 0 0 2px var(--accent); }
+.frs-theme-name { padding-left: 2px; }
+
+.frs-colours { display: flex; flex-wrap: wrap; gap: 2px; }
+.frs-colours .frs-radio { padding: 4px; border-radius: 50%; }
+.frs-swatch { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+/* Mozel's own colours: the two looks' grounds, split on the diagonal. */
+.frs-swatch.default { background: linear-gradient(135deg, #f2c79b 0 50%, #073948 50%); }
+.frs-colours .frs-radio.on .frs-swatch { box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 4px var(--accent); }
+
+.frs-styles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.frs-style-name { font-size: 12px; padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.frs-radio.on .frs-thumb { box-shadow: 0 0 0 2px var(--accent); }
+/* A small face of each style's own idea: soft cards, dots that grow with what calls for you, packed panels with
+   lamps, a column of words, no frames on ink. */
+.frs-thumb { width: 100%; height: 40px; border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; padding: 4px; background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border); }
+.frs-thumb i { display: block; border-radius: 4px; background: var(--border-strong); }
+.frs-thumb-star-chart { background-image: radial-gradient(circle at 30% 40%, var(--border-strong) 0 1px, transparent 1.5px); background-size: 8px 8px; }
+.frs-thumb-star-chart i { background: none; position: relative; }
+.frs-thumb-star-chart i::before { content: ''; position: absolute; left: 1px; top: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.frs-thumb-star-chart i:nth-child(2)::before { width: 8px; height: 8px; top: 0; }
+.frs-thumb-star-chart i::after { content: ''; position: absolute; left: 10px; right: 2px; top: 4px; height: 2px; border-radius: 1px; background: var(--border-strong); }
+.frs-thumb-mission { grid-template-columns: repeat(3, 1fr); gap: 2px; }
+.frs-thumb-mission i { border-radius: 1px; box-shadow: inset 2px 0 0 var(--accent); }
+.frs-thumb-mission i:nth-child(1) { grid-column: span 2; }
+.frs-thumb-morning-paper { grid-template-columns: 1fr; gap: 3px; padding: 5px 6px; }
+.frs-thumb-morning-paper i { height: 3px; border-radius: 1px; }
+.frs-thumb-morning-paper i:nth-child(1) { height: 6px; width: 70%; }
+.frs-thumb-morning-paper i:nth-child(3) { width: 85%; }
+.frs-thumb-sumi-night { background: #0c0f10; box-shadow: none; }
+.frs-thumb-sumi-night i { background: none; border-radius: 0; border-bottom: 1px solid rgba(245, 233, 213, 0.35); }
+
+/* Lines with a switch at their end */
+.frs-line { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.frs-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.frs-words b { font-weight: 600; color: var(--fg-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frs-words small { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.frs-mono { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 650; color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.frs-done { flex: none; color: var(--accent); display: grid; place-items: center; width: 28px; }
+
+.frs-hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.frs-host { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--border); }
+.frs-host.here { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.frs-host-mark { flex: none; width: 24px; height: 24px; border-radius: 6px; }
+.frs-host:not(.here) .frs-words b { color: var(--fg-muted); }
+.frs-detected { display: inline-flex; align-items: center; gap: 5px; }
+.frs-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.frs-host-problem { color: var(--fg); white-space: normal !important; }
+.frs-host-act, .frs-host-get { flex: none; }
+.frs-host-get { gap: 4px; }
+
+.frs-privacy { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg-hover); color: var(--fg-muted); font-size: 12px; line-height: 1.45; }
+.frs-privacy svg { flex: none; margin-top: 1px; color: var(--accent); }
+
+.frs-foot { display: flex; align-items: center; gap: 8px; }
+.frs-note { margin-right: auto; color: var(--fg-muted); font-size: 12px; }
+
+/* A narrow window: the hosts stand one under the other, and the styles' names may be cut. */
+@media (max-width: 720px) {
+  .frs-hosts { grid-template-columns: minmax(0, 1fr); }
+  .frs-note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frs-radio { transition: none; }
+}
+.frs.still * { transition: none !important; }

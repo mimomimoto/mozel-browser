@@ -1,0 +1,109 @@
+@import './tokens.css';
+@import './material.css';
+@import './pixel-ball.css';
+
+/* The send picker: what of a page goes to which conversation of its space, in a transparent view of its own above the
+   page (main/send-picker.ts). A floating surface of the chrome, like the list under a field (styles/fill.css): the
+   chrome's colours in both palettes, the glass at its densest (lib/glass-page.ts). Sizes match PICKER in
+   main/page-agent.ts: a row of signs of 47 with its line, the list's padding of 4, a project's head of 26, a
+   conversation's row of 42, the start row of 37 with its line (44 alone). */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; font: var(--fs) / 1.4 var(--font); color: var(--fg); user-select: none; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; margin: 0; padding: 0; background: none; cursor: default; }
+
+#picker { position: fixed; inset: 0; }
+/* The view ends a little outside the card (main/page-agent.ts, PICKER_MARGIN): its shadow fades out before the view's
+   edges, or it would end in a hard line over the page. */
+#picker {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent), linear-gradient(to bottom, transparent, #000 6px, #000 calc(100% - 20px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.pk-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  border-radius: 12px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--g4);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.985);
+  transform-origin: var(--ox, 24px) 0;
+  transition: transform 160ms var(--ease-out), opacity 120ms ease;
+}
+.pk-card.pk-above { transform: translateY(4px) scale(0.985); transform-origin: var(--ox, 24px) 100%; }
+.pk-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); pointer-events: none; }
+#picker[data-open] .pk-card { opacity: 1; transform: none; }
+/* Opened by a key: simply there (keyboard-driven changes never animate). */
+#picker[data-still] .pk-card { transition: none; }
+
+/* What goes: a row of signs, the chosen one on the accent's ground, its name at the row's end. */
+.pk-acts { flex: none; height: 47px; display: flex; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+.pk-act { flex: none; width: 32px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--fg-muted); }
+.pk-act:hover { background: var(--bg-hover); color: var(--fg); }
+.pk-act:active { background: var(--bg-active); }
+.pk-act[aria-checked='true'] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.pk-label { min-width: 0; margin-left: auto; padding: 0 4px 0 10px; font-size: 12px; color: var(--fg-muted); white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* To whom: the space's conversations by project folder. */
+.pk-list { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 6px; scrollbar-width: thin; scrollbar-color: var(--g5) transparent; }
+.pk-head { height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 8px; font-size: 11.5px; color: var(--fg-muted); white-space: nowrap; }
+.pk-head .pk-ico { flex: none; display: flex; color: var(--fg-muted); }
+.pk-head .pk-ico svg { stroke-width: 1.6; }
+.pk-head .pk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; font-weight: 500; }
+.pk-row, .pk-chat { height: 42px; display: flex; align-items: center; gap: 10px; padding: 0 8px; border-radius: 8px; }
+/* A child under its lead, as in the sidebar's nest: indented by half a figure's width. */
+.pk-row.pk-under { padding-left: 20px; }
+.pk-row .pk-who, .pk-chat .pk-who { flex: none; width: 22px; height: 22px; display: grid; place-items: center; }
+.pk-row .pk-text, .pk-chat .pk-text { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.pk-row .pk-t, .pk-chat .pk-t { font-size: 13px; font-weight: 500; color: var(--fg-strong); line-height: 1.3; white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-row .pk-p, .pk-chat .pk-p { font-size: 11.5px; color: var(--fg-muted); line-height: 1.35; white-space: nowrap; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The provider's own mark before the program's name. */
+.pk-row .pk-p > .pvm { margin-right: 4px; }
+.pk-row .pk-go, .pk-chat .pk-go { flex: none; display: flex; color: var(--accent); visibility: hidden; }
+/* The selected target: the active pill and the sign of where it goes. Follows the pointer, as in a menu. */
+.pk-row[aria-selected='true'], .pk-chat[aria-selected='true'] { background: var(--active-pill); }
+.pk-row[aria-selected='true'] .pk-go, .pk-chat[aria-selected='true'] .pk-go { visibility: visible; }
+.pk-row:active, .pk-chat:active { background: var(--bg-active); }
+/* Pointing goes to the conversation this page's pointer belongs to: the others step back. */
+.pk-row[aria-disabled='true'] { opacity: 0.42; }
+.pk-row[aria-disabled='true'] .pk-go { visibility: hidden; }
+/* Several at once: a box at the row's left, quiet at rest, ticked in the strong ink; while any is ticked the start row
+   says Send to N in the strong ink, its arrow in the accent. Pointing, or a row that does not take the act, ticks
+   nothing. */
+.pk-row .pk-tick { flex: none; width: 14px; height: 14px; margin-right: -2px; border-radius: 4px; display: grid; place-items: center; color: transparent; box-shadow: inset 0 0 0 1.5px var(--fg-faint); cursor: default; transition: background var(--t-fast) ease, box-shadow var(--t-fast) ease, color var(--t-fast) ease; }
+.pk-row .pk-tick:hover { box-shadow: inset 0 0 0 1.5px var(--fg-muted); }
+.pk-row.pk-ticked .pk-tick { background: var(--fg-strong); color: var(--bg-elevated); box-shadow: none; }
+.pk-row[aria-disabled='true'] .pk-tick { visibility: hidden; }
+.pk-foot.pk-send-many { color: var(--fg-strong); font-weight: 600; }
+.pk-foot.pk-send-many > svg { color: var(--accent); }
+
+.pk-foot { flex: none; width: 100%; height: 37px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--fg-muted); text-align: left; white-space: nowrap; overflow: hidden; }
+.pk-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-wrap: nowrap; }
+.pk-foot:hover, .pk-foot[data-cursor] { background: var(--bg-hover); color: var(--fg); }
+.pk-card.pk-alone .pk-foot { height: 44px; border-top: 0; color: var(--fg); }
+
+/* Ask About This Page: the list's first row, a spark on the accent's ground where a figure would stand, who answers
+   under it; a line under it parts it from the conversations (42 + 5 = PICKER.chat). Alone (no conversation in the
+   space), a list of its own above the start row (42 + 8 = PICKER.chatAlone). */
+.pk-list > .pk-chat { position: relative; margin-bottom: 5px; }
+.pk-list > .pk-chat::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -3px; height: 1px; background: var(--border); pointer-events: none; }
+.pk-chat-alone { flex: none; overflow: hidden; }
+.pk-chat-alone > .pk-chat { margin-bottom: 0; }
+.pk-chat-alone > .pk-chat::after { display: none; }
+.pk-card.pk-with-chat .pk-foot { height: 37px; border-top: 1px solid var(--border); color: var(--fg-muted); }
+
+/* The browser's own focus ring is not drawn: the keyboard position comes from the picker's state (below), since the
+   page that kept the keyboard forwards its keys here and this document's focus does not follow them. */
+.pk-act:focus, .pk-row:focus, .pk-chat:focus, .pk-foot:focus { outline: none; }
+/* The keyboard position, once a key moved it (or a key opened the picker): an accent ring. */
+#picker[data-kbd] [data-cursor] { box-shadow: inset 0 0 0 2px var(--accent-ring); }
+#picker[data-kbd] .pk-act[data-cursor][aria-checked='true'] { box-shadow: inset 0 0 0 2px var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-card, .pk-card.pk-above { transform: none !important; transition-property: opacity !important; }
+}

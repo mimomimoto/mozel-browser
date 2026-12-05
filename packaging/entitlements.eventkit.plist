@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- mozel-eventkit (packaging/eventkit/main.swift, docs/decisions/0013-eventkit-helper.md): the hardened runtime's one
+       entitlement for EventKit (tccd checks it under the name com.apple.security.personal-information.calendars; it
+       names no other for Reminders). Nothing else: no JIT, no other library, no DYLD_* variables, no debugger. -->
+  <key>com.apple.security.personal-information.calendars</key><true/>
+</dict>
+</plist>

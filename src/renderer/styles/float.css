@@ -1,0 +1,34 @@
+@import './tokens.css';
+@import './material.css';
+
+/* The selection, as on the chrome page (styles/app.css). */
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+
+/* A field over any app: the window is the card (rounded by the system), the field first, the choices under it. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg-elevated); font: var(--fs) / 1.4 var(--font); color: var(--fg); overflow: hidden; }
+#float { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; -webkit-app-region: drag; }
+#float textarea, #float select, #float button { -webkit-app-region: no-drag; }
+.float-pic { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; }
+.float-pic[hidden] { display: none; }
+.float-pic-img { flex: none; width: 72px; height: 48px; object-fit: cover; object-position: top left; border-radius: 6px; box-shadow: 0 0 0 1px var(--border); }
+.float-pic-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.float-pic-app { font: 600 12.5px var(--font); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.float-pic-has { font-weight: 400; color: var(--fg-muted); }
+.float-pic-title { font-size: 12px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.float-pic-drop { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-muted); cursor: pointer; -webkit-app-region: no-drag; }
+.float-pic-drop:hover { background: var(--g3); color: var(--fg); }
+.float-pic-drop:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.float-field { flex: 1 1 auto; min-height: 0; resize: none; border: 0; outline: none; background: transparent; color: var(--fg-strong); font: 15px / 1.45 var(--font); }
+.float-field::placeholder { color: var(--fg-faint); }
+.float-bar { display: flex; align-items: center; gap: 8px; }
+.float-pick { flex: none; max-width: 180px; height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--g2); color: var(--fg); font: 12.5px var(--font); }
+/* A line of its own, never cut: a sentence that says where to allow something must be read whole. */
+.float-said { flex: none; margin: 0; color: var(--fg-muted); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.float-said:empty { display: none; }
+/* The same inverted face as the task card's start button. */
+.float-start { flex: none; margin-left: auto; height: 28px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--invert-bg); color: var(--invert-fg); font: 600 12.5px var(--font); cursor: pointer; }
+.float-start:hover { background: var(--g9); }
+.float-start:disabled { opacity: 0.4; cursor: default; }
+.float-pick:focus-visible, .float-start:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }

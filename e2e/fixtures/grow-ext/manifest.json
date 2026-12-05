@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Mozel Grow",
+  "version": "1.0.0",
+  "description": "Test extension used by the e2e suite: an action popup of 272 by 90 that grows to 400 by 300 by itself after it has loaded.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Mozel Grow"
+  }
+}

@@ -1,0 +1,16 @@
+/* A project's own mark (lib/project-mark.ts), in place of its cube: a ready-made icon is a line drawing in the row's
+   ink, as the cube is; a glyph is set in the cube's place; a picture is a rounded square with a hairline edge, so a
+   light or a dark picture keeps its shape on every glass and in both looks. Every page that draws a project's mark
+   (the chrome, the send picker) loads this file with the module. */
+.pmark-glyph { display: inline-grid; place-items: center; flex: none; line-height: 1; font-weight: 650; text-wrap: nowrap; }
+.pmark-glyph.two { letter-spacing: -0.04em; }
+.pmark-pic { position: relative; display: inline-block; flex: none; border-radius: 28%; overflow: hidden; }
+.pmark-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pmark-pic::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--border-strong); pointer-events: none; }
+/* A colour chosen for a project's mark or a folder's sign (lib/project-mark.ts tintMark): its shade for the current
+   look, at least 3:1 against the glass; a picture keeps its colours and wears the colour as its ring. */
+[data-tint] { color: var(--tint-night); }
+@media (prefers-color-scheme: light) {
+  [data-tint] { color: var(--tint-day); }
+}
+.pmark-pic[data-tint]::after { box-shadow: inset 0 0 0 1.5px currentColor; }

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "API Probe",
+  "version": "1.0",
+  "description": "Asks for the parts of Chrome's extension API that Mozel has, and says what it got.",
+  "permissions": ["tabs", "contextMenus", "storage", "cookies", "notifications", "webNavigation", "scripting", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "API Probe", "default_popup": "popup.html" }
+}

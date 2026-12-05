@@ -1,0 +1,921 @@
+/* A conversation with an agent (components/conversation.ts).
+   Your words stand on the chrome's own colour, the agent's are ink on the paper; what it does
+   between two things it says is one line of marks; what waits for you stands above the field.
+   Every class here begins with cv-: the conversation shares the page with everything else. */
+
+/* The colour your words stand on: the chrome's "what stands on the ground" (champagne in the light look, a lighter
+   teal in the dark, the scheme's own for a custom main colour). Declared here, on the root, so it is worked out from
+   the chrome's tokens and not from the paper's, which give the same names other values inside a pane. */
+:root {
+  --you-bg: var(--g2);
+  --you-fg: var(--fg);
+  --you-line: var(--border);
+}
+
+.pane[data-kind='agent'] .pane-body { background: var(--g0); }
+
+/* The conversation is a size container of its own, so a pane, a split, its own window and a panel beside a page lay
+   it out by one rule. Its sizes are worked out here, where they are used (a descendant's container width is this
+   element's): the reading size (answers, your words, the field) is 14 px until the pane is 720 px wide, one px more
+   for every 400 px after, 16 px from 1520 px; the column's side margin is 14 px in the narrowest pane, 20 px from
+   733 px. The scroller keeps 8 px for its bar at each edge. */
+.cv {
+  position: absolute; inset: 0; display: flex; flex-direction: column; color: var(--fg); font-size: 14px;
+  container: cv / inline-size;
+  --cv-text: clamp(14px, calc(14px + (100cqi - 720px) / 400), 16px);
+  --cv-pad: clamp(14px, calc(3cqi - 2px), 20px);
+  /* The words and the column take the whole pane less its margins. */
+  /* (Divided by the column's zoom, which draws everything in it larger: zoomed, it still fits the pane.) */
+  --cv-measure: calc((100cqi - 16px - 2 * var(--cv-pad)) / var(--cv-zoom, 1));
+  --cv-prose: var(--cv-measure);
+  --cv-wide: calc((100cqi - 16px - 2 * var(--cv-pad)) / var(--cv-zoom, 1));
+  --cv-colw: var(--cv-wide);
+}
+.cv [hidden] { display: none !important; }
+/* Where the conversation stands, for assistive technology only: there, and not seen. */
+.cv-says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Find (the sidebar's bar): every place the words stand, and the one that one is at, in ink on its own ground. */
+::highlight(cv-find) { background-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+::highlight(cv-find-at) { background-color: var(--fg-strong); color: var(--g0); }
+
+/* ----- the transcript ----- */
+.cv-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; outline: none; }
+.cv-page { min-height: 100%; display: flex; flex-direction: column; }
+/* The column: the whole pane where it is narrow, the measure and its margins where it is wide, in the middle. No width
+   moves by an animation: it follows a window or a split's divider as it is dragged. The column and the dock below it
+   zoom together (--cv-zoom), text and spacing alike, so that a line holds as many words at every size. */
+.cv-col { width: 100%; max-width: calc(var(--cv-wide) + 2 * var(--cv-pad)); margin: 0 auto; padding: clamp(16px, calc(1.5cqi + 8px), 22px) var(--cv-pad) clamp(14px, calc(1cqi + 8px), 18px); zoom: var(--cv-zoom, 1); }
+.cv-turn + .cv-turn { margin-top: 26px; }
+/* The turn the score was pressed at: a tint that fades, so that the eye finds it (colour only, no movement). */
+.cv-turn.shown { border-radius: 12px; animation: cv-turn-shown 1.6s ease; }
+@keyframes cv-turn-shown { from { background: var(--accent-soft); box-shadow: 0 0 0 8px var(--accent-soft); } to { background: transparent; box-shadow: 0 0 0 8px transparent; } }
+
+/* Your words stand at the right in a soft box with no outline, ending at the column's right edge (the field's) and
+   never wider than most of the column. The answer stays plain at the left. Above the box: who sent it when it was not
+   you (T3's heading) and the Steer mark; at its left, the message's actions, shown on hover. */
+.cv-you-row { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; margin: 0 0 14px; }
+.cv-you-row.mid { margin-top: 12px; }
+.cv-you-line { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 6px; width: 100%; }
+.cv-you { flex: 0 1 auto; min-width: 0; max-width: min(calc(0.72 * var(--cv-prose)), 64ch); padding: 9px 14px 10px; border-radius: 16px; background: var(--you-bg); color: var(--you-fg); font-size: var(--cv-text); }
+.cv-you-head, .cv-you-steer { display: flex; align-items: center; gap: 4px; margin: 0 2px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--fg-muted); }
+/* The Steer mark's arrow (T3's redo arrow): the undo sign mirrored; a drawing, not the Return key's glyph (no key is
+   named in the window). */
+.cv-you-steer > svg { flex: none; transform: scaleX(-1); }
+/* A skill named at the start (T3's chip): its sign and name on the box's own ink, set a little apart from the words. */
+.cv-skill { display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline; margin-right: 2px; padding: 0 6px 0 4px; border-radius: 6px; background: color-mix(in srgb, currentColor 10%, transparent); font-size: 0.92em; font-weight: 500; }
+.cv-skill svg { flex: none; }
+.cv-you-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; user-select: text; }
+.cv-you-text.folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.cv-more { margin-top: 4px; font-size: 12px; color: var(--you-fg); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; }
+.cv-you-pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+/* What was pasted beside the field, in the sent message as it stood there: one chip each under the words, on the box's
+   own ink; a press opens the paste's box under it (as beside the field, in the message's ink). */
+.cv-you-pastes { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.cv-you-text + .cv-you-pastes { margin-top: 8px; }
+.cv-you-paste { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 26px; padding: 0 9px 0 7px; border: 0; border-radius: 8px; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font: 500 12px / 1 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.cv-you-paste > svg { flex: none; }
+.cv-you-paste .cv-peek-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cv-you-paste[aria-expanded='true'] { background: color-mix(in srgb, currentColor 16%, transparent); }
+.cv-you-pastes > .cv-peek { align-self: stretch; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+/* What a page, a board or a terminal handed the field: the chips the field had, in the paste's look. */
+.cv-you-clips { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+:is(.cv-you-text, .cv-you-pastes) + .cv-you-clips { margin-top: 8px; }
+.cv-you-clips > .cv-peek { align-self: stretch; background: color-mix(in srgb, currentColor 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
+.cv-you-paste.cv-clip-still { cursor: default; }
+.cv-queued-clips { margin-top: 6px; }
+.cv-you-pic { display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: zoom-in; }
+.cv-you-pic:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+/* A picture opened over the conversation: as large as it is, or as the conversation allows. */
+.cv-picview { position: absolute; inset: 0; z-index: 40; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 28px; background: color-mix(in srgb, #000 86%, transparent); cursor: zoom-out; }
+.cv-picview-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); }
+.cv-picview > .cv-picview-close { position: absolute; top: 12px; right: 12px; color: #fff; background: rgb(255 255 255 / 0.14); }
+.cv-picview > .cv-picview-close:hover { background: rgb(255 255 255 / 0.24); }
+/* Save Image… beside Close, on the same dark ground. */
+.cv-picview > .cv-picview-save { position: absolute; top: 12px; right: 48px; color: #fff; background: rgb(255 255 255 / 0.14); }
+.cv-picview > .cv-picview-save:hover { background: rgb(255 255 255 / 0.24); }
+/* A picture with its Save button: at its top right, on a ground of its own, shown on hover or with the keyboard on it;
+   nothing where there is no picture yet (a web picture waiting for its Show, or one not read yet). */
+/* (At least as large as its press: a picture of a few pixels keeps the press on its own box, not beside the column.) */
+.cv-pic-keep { position: relative; display: inline-block; vertical-align: top; max-width: 100%; min-width: 36px; min-height: 36px; }
+.cv-pic-keep > .cv-pic-save { position: absolute; top: 6px; right: 6px; z-index: 1; background: var(--g2); box-shadow: inset 0 0 0 1px var(--border); opacity: 0; transition: opacity var(--t-fast); }
+.cv-pic-keep:hover > .cv-pic-save, .cv-pic-keep > .cv-pic-save:focus-visible { opacity: 1; }
+.cv-pic-keep > .cv-pic-save:focus-visible { transition: none; }
+.cv-pic-keep > .cv-pic-save:hover { background: var(--g3); }
+.cv-pic-keep:has(> .md-local-image:not(.shown)) > .cv-pic-save, .cv-pic-keep:has(> .cv-you-pic img:not([src])) > .cv-pic-save { display: none; }
+/* An answer's picture keeps its margin outside the holder: the press stands on the picture's own corner. */
+.cv-said .cv-pic-keep:has(> .md-local-image.shown) { margin: 4px 8px 4px 0; }
+.cv-said .cv-pic-keep > .md-local-image.shown { margin: 0; }
+.cv-you-pics .cv-pic-keep > .cv-pic-save { top: 4px; right: 4px; }
+.cv-you-pics img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: color-mix(in srgb, currentColor 8%, transparent); }
+
+/* What can be done with a message or an answer shows when it is pointed at, or has the keyboard. */
+.cv-tools { display: inline-flex; gap: 2px; opacity: 0; transition: opacity var(--t-fast); }
+.cv-you-line > .cv-tools { flex: none; padding-top: 7px; }
+.cv-you-row:hover .cv-tools, .cv-you-row:focus-within .cv-tools, .cv-turn:hover .cv-foot .cv-tools, .cv-foot:focus-within .cv-tools { opacity: 1; }
+.cv-tools .iconbtn { color: var(--fg-faint); }
+.cv-tools .iconbtn:hover { color: var(--fg); }
+
+/* The words of an answer keep their measure at the column's left; a code block, a table and a diagram inside them
+   take the column's width, reaching past the words to the column's right edge. */
+.cv-said.md-preview { overflow: visible; border-left: 0; padding: 0; font-size: var(--cv-text); line-height: 1.62; user-select: text; overflow-wrap: anywhere; }
+.cv-turn > .cv-said.md-preview:not(.cv-plan-text), .cv-turn > .cv-thought, .cv-turn > .cv-notice:not(.divider) { max-width: var(--cv-prose); }
+.cv-turn > .cv-said.md-preview:not(.cv-plan-text) > pre, .cv-turn > .cv-said.md-preview:not(.cv-plan-text) > .md-diagram { width: var(--cv-colw); max-width: none; }
+.cv-said.md-preview > :first-child { margin-top: 0; }
+.cv-said.md-preview > :last-child { margin-bottom: 0; }
+/* What the agent said along the way, before its last words in the turn: small, quiet, two lines; a press shows it whole. */
+.cv-said.md-preview.interim { font-size: calc(var(--cv-text) - 1.5px); line-height: 1.5; color: var(--fg-muted); cursor: pointer; }
+.cv-said.md-preview.interim:not(.whole) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.cv-said.md-preview.interim:not(.whole) > * { display: inline; margin: 0; }
+.cv-said.md-preview.interim:not(.whole) > * + *::before { content: ' '; }
+/* A page the agent showed is not cut to two lines when more words follow it in the turn: its frame and its Open in
+   Mozel stay as they stand (a frame inside a line clamp would hide the button). */
+.cv-said.md-preview.interim:not(.whole):has(> .cv-frame) { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.cv-said.md-preview.interim:not(.whole):has(> .cv-frame) > * { display: block; }
+.cv-said.md-preview.interim:not(.whole):has(> .cv-frame) > .cv-frame { margin: 8px 0; }
+.cv-said.md-preview.interim:not(.whole):has(> .cv-frame) > .cv-frame-foot { display: block; margin: 0 0 4px; }
+.cv-said.md-preview.interim:not(.whole):has(> .cv-frame) > * + *::before { content: none; }
+.cv-said.md-preview.interim:hover { color: var(--fg); }
+.cv-said + .cv-said { margin-top: 12px; }
+/* A page an agent showed, drawn in the turn: the pane's width, a quiet edge, the page's own ground. */
+.cv-said .cv-frame-foot { margin: 0 0 4px; }
+.cv-said a.cv-frame-open { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 8px; background: var(--g3); color: var(--fg-strong); font-size: 12.5px; font-weight: 500; text-decoration: none; transition: background var(--t-fast); }
+.cv-said a.cv-frame-open:hover { background: var(--g4); }
+.cv-said a.cv-frame-open:active { scale: 0.98; }
+/* The page in the turn: a still preview in a button; pressed, it opens large. */
+.cv-said .cv-frame-box { position: relative; display: block; width: 100%; max-width: 720px; margin: 8px 0; padding: 0; border: 0; background: none; border-radius: 10px; cursor: zoom-in; text-align: left; }
+.cv-said .cv-frame-box > .cv-frame { margin: 0; pointer-events: none; }
+.cv-said .cv-frame-box:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.cv-frame-grow { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: color-mix(in srgb, #000 55%, transparent); color: #fff; opacity: 0; transition: opacity var(--t-fast) ease; }
+.cv-said .cv-frame-box:is(:hover, :focus-visible) > .cv-frame-grow { opacity: 1; }
+.cv-frameview { cursor: default; }
+.cv-frameview-page { width: min(1100px, 100%); height: 100%; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 12px 40px rgb(0 0 0 / 0.45); }
+.cv-said .cv-frame { display: block; width: 100%; max-width: 720px; margin: 8px 0; border: 1px solid var(--g2); border-radius: 10px; background: #fff; }
+/* Headings, code and tables in the size of the words (19, 17, 15, 12 and 13 px beside words of 14). */
+.cv-said.md-preview h1 { font-size: 1.36em; } .cv-said.md-preview h2 { font-size: 1.21em; } .cv-said.md-preview h3 { font-size: 1.07em; } .cv-said.md-preview h4 { font-size: 1em; }
+.cv-said.md-preview table { font-size: 0.93em; }
+/* Everything in an answer keeps to its words' width, at every width: a code block, a table, a picture, a diagram, a
+   formula. What is longer than the words scrolls sideways in its own box, never the page. A code block is as wide as
+   the words whatever it holds, so it does not move while it streams; its code scrolls inside it and the block stays,
+   keeping its buttons at its top right. */
+.cv-said.md-preview pre { position: relative; overflow: hidden; padding: 0; user-select: text; font-size: 0.86em; }
+.cv-said.md-preview pre > code { display: block; overflow-x: auto; padding: 10px 12px; }
+/* A table keeps its words whole (squeezed into its width, a table would break words, and in a split every heading
+   letter by letter): its cells break only between words, Japanese ones only at a space or after a comma or a full
+   stop, and a table whose words need more room than it has scrolls sideways in its own box, as a code block does. */
+.cv-turn > .cv-said:not(.cv-plan-text) > table, .cv-turn > .cv-said:not(.cv-plan-text) > .cv-table-keep > table { display: block; overflow-x: auto; width: max-content; min-width: 100%; max-width: var(--cv-colw); }
+.cv-turn > .cv-said:not(.cv-plan-text) > table :is(th, td), .cv-turn > .cv-said:not(.cv-plan-text) > .cv-table-keep > table :is(th, td) { overflow-wrap: break-word; word-break: keep-all; }
+/* A table with its Save as CSV: the button at the top right of the table as drawn, as a code block's tools are. The
+   table's box is as wide as the column (a wide table scrolls in it), its cells often far narrower: the button stands
+   at the right end of the first row (an anchor), never past the box, where a wide table's row runs on under it. The
+   row is read as it lies unscrolled (a named anchor, not the default one), so the button stays at the box's edge
+   while a wide table scrolls. */
+.cv-table-keep { position: relative; anchor-scope: --cv-table-row; }
+.cv-table-keep > table > :first-child > tr:first-child { anchor-name: --cv-table-row; }
+.cv-said .cv-table-keep > .cv-table-tools { position: absolute; top: 5px; right: max(5px, calc(anchor(--cv-table-row right, 0px) + 5px)); display: flex; gap: 2px; padding: 1px; border-radius: 8px; background: var(--g2); opacity: 0; transition: opacity var(--t-fast); }
+.cv-said .cv-table-keep:hover > .cv-table-tools, .cv-said .cv-table-keep > .cv-table-tools:focus-within { opacity: 1; }
+.cv-said pre > .cv-code-tools { position: absolute; top: 5px; right: 5px; display: flex; gap: 2px; padding: 1px; border-radius: 8px; background: var(--g2); opacity: 0; transition: opacity var(--t-fast); }
+.cv-said pre:hover > .cv-code-tools, .cv-said pre > .cv-code-tools:focus-within { opacity: 1; }
+/* Reached by the keyboard, a tool is simply there: no fade. */
+.cv-said :is(pre, .cv-table-keep) > .cv-code-tools:has(:focus-visible) { transition: none; }
+/* A file named in an answer (T3's file link): its sign and short name as one chip; the whole path is its title. */
+.cv-path { display: inline-flex; align-items: center; gap: 4px; vertical-align: baseline; padding: 0 5px 0 4px; border-radius: 5px; background: var(--g2); cursor: pointer; text-decoration: none; }
+.cv-path > svg { flex: none; color: var(--fg-muted); }
+.cv-path:hover { color: var(--fg-strong); background: var(--g3); }
+.cv-path:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+/* Wrap lines (a code block's own press): its long lines fold instead of scrolling. */
+.cv-said.md-preview pre.wrapped > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cv-code-tools .cv-wrap[aria-pressed='true'] { color: var(--fg-strong); background: var(--g3); }
+/* Where the words are still coming: the working twinkle at their end (components/conversation.ts, streamMarkPlace).
+   Never copied with the words. */
+.cv-said-mark { margin-left: 6px; position: relative; top: -1px; user-select: none; }
+
+.cv-notice { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0; padding: 8px 12px; border-radius: 10px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg-muted); font-size: 12.5px; line-height: 1.5; user-select: text; }
+.cv-notice svg { flex: none; margin-top: 2px; }
+.cv-notice.warn, .cv-notice.error { color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--attention) 50%, var(--border-strong)); }
+/* A stopped run (as T3's system divider): one thin rule with the words on it, no box. */
+.cv-notice.divider { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--fg-muted); font-size: 11.5px; }
+.cv-notice.divider::before, .cv-notice.divider::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--border-strong); }
+.cv-divider-words { flex: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cv-divider-words svg { flex: none; color: var(--fg-faint); }
+.cv-divider-words svg path { fill: currentColor; }
+
+/* ----- marks: one shape a state (the sidebar's four, and a bar for what did not happen) ----- */
+.cv-mark { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.cv-mark.quiet { width: 5px; height: 5px; margin: 0 2px; background: var(--fg-faint); }
+.cv-mark.works { display: inline-grid; grid-template-columns: repeat(5, 2px); gap: 1px; width: auto; height: auto; border-radius: 0; }
+.cv-mark.works > i { display: block; width: 2px; height: 2px; background: var(--cv-agent, var(--accent)); animation: cv-twinkle 1.6s steps(2) infinite; }
+.cv-mark.works > i.x { background: transparent; animation: none; }
+.cv-mark.waits { background: var(--attention); }
+.cv-mark.review { border-radius: 2.5px; background: var(--accent); }
+.cv-mark.failed { height: 2.5px; border-radius: 2px; background: var(--fg-faint); }
+.cv-marks { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+.cv-marks-more { font-size: 11px; color: var(--fg-faint); font-variant-numeric: tabular-nums; margin-right: 2px; }
+/* A list the agent keeps: what is still to do is a hollow dot, not a bar. */
+.cv-marks.todo .cv-mark.failed, .cv-todos-list .cv-mark.failed { height: 7px; width: 7px; margin: 0 1px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px var(--fg-faint); }
+@keyframes cv-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+@media (prefers-reduced-motion: reduce) {
+  .cv-mark.works > i { animation: none; }
+}
+
+/* ----- what the agent does: a line, its calls, a call's output ----- */
+.cv-work { margin: 8px 0; }
+.cv-work-line, .cv-thought-line, .cv-todos-line { display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); min-height: 26px; margin: 0 -8px; padding: 3px 8px; border-radius: 8px; color: var(--fg-muted); font-size: 12.5px; text-align: left; transition: background var(--t-fast); }
+.cv-work-line:hover, .cv-thought-line:hover, .cv-todos-line:hover { background: var(--bg-hover); color: var(--fg); }
+.cv-work-words { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-work.live .cv-work-words { color: var(--fg); }
+/* The heading's words ("Worked for 4s", "Working for 2s") lead the line, in the line's own ink; a call's ending stays quiet. */
+.cv-work-time { flex: none; font-variant-numeric: tabular-nums; color: var(--fg-strong); }
+.cv-work-line:hover .cv-work-time { color: var(--fg-strong); }
+.cv-call-end { flex: none; font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.cv-call-end.bad { color: var(--fg); }
+.cv-call-end.waits { color: var(--fg); }
+.cv-turn-fold { margin: 6px -8px; }
+.cv-foot-held { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--fg-muted); font-size: 12.5px; }
+.cv-turn-fold.open > svg:last-child { transform: rotate(90deg); }
+.cv-work-line > svg:last-child, .cv-thought-line > svg:first-child, .cv-call-line > svg:last-child, .cv-todos-line > svg:last-child { flex: none; color: var(--fg-faint); transition: transform var(--t-fast) var(--ease-out); }
+.cv-work.open > .cv-work-line > svg:last-child, .cv-thought.open > .cv-thought-line > svg:first-child, .cv-call.open > .cv-call-line > svg:last-child, .cv-todos.open > .cv-todos-line > svg:last-child { transform: rotate(90deg); }
+.cv-delta { flex: none; display: inline-flex; gap: 5px; font: 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+.cv-delta .add { color: var(--fg); }
+.cv-delta .del { color: var(--fg-faint); }
+
+.cv-work-rows { margin: 2px 0 6px; padding-left: 10px; border-left: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 1px; }
+.cv-call-line { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 26px; padding: 2px 8px; border-radius: 7px; color: var(--fg-muted); font-size: 12.5px; text-align: left; }
+button.cv-call-line:not(:disabled):hover { background: var(--bg-hover); color: var(--fg); }
+.cv-call-line > svg { flex: none; color: var(--fg-faint); }
+/* The rows stand open, so their titles are read on the glass: the strong ink (the words' ink falls below 4.5:1 over
+   the darkest light ground). */
+.cv-call-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-strong); }
+.cv-call-title.mono { font: 12px var(--mono); }
+.cv-call.failed .cv-call-title, .cv-call.denied .cv-call-title { color: var(--fg-muted); }
+/* The chosen answer, right after the question it answers (T3's work row): a quiet chip in the title's ink, kept whole
+   while the question is cut (the question gives way first), and the row's end pushed to the right after it. */
+.cv-call-title:has(+ .cv-call-answer) { flex: 0 1 auto; }
+.cv-call-answer { flex: 0 1 auto; min-width: 0; max-width: 60%; margin-right: auto; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, var(--fg-strong) 9%, transparent); color: var(--fg-strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-call-body { margin: 2px 0 8px 25px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.cv-call-body > * { max-width: 100%; }
+.cv-call.inner { margin-left: -8px; }
+.cv-inner.md-preview { font-size: 13px; color: var(--fg-muted); }
+.cv-out, .cv-diff, .cv-ask-detail { align-self: stretch; margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow: auto; user-select: text; }
+.cv-out.detail { color: var(--fg-muted); max-height: 120px; }
+.cv-out a { color: var(--fg-strong); text-decoration: underline; text-decoration-color: var(--g6); text-underline-offset: 2px; }
+.cv-out.bad { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--attention) 45%, var(--border-strong)); }
+/* A command that prints secrets by nature: what it printed was not kept, said in a muted line with a lock, not as output. */
+.cv-out-withheld { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--fg-muted); font-size: 12px; }
+.cv-out-withheld svg { flex: none; }
+/* Long lines of a diff wrap: a bar to scroll sideways under every change would be more in the way than a broken line. */
+.cv-diff { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cv-diff .ln { display: block; padding-left: 5ch; text-indent: -5ch; }
+/* A line's number, in a column of its own: quiet, right-aligned, not selected with the line. A wrapped line goes on
+   after the column, not under it. */
+.cv-diff .ln-n { display: inline-block; width: 4ch; margin-right: 1ch; text-align: right; text-indent: 0; color: var(--fg-faint); font-variant-numeric: tabular-nums; user-select: none; }
+.cv-diff .ln.gap { color: var(--fg-faint); text-indent: 0; }
+.cv-diff .ln.add { color: var(--fg-strong); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* What goes stands on a warm ground, what comes on a cool one; the sign at the start of each line says the same without colour. */
+.cv-diff .ln.del { color: var(--fg-muted); background: color-mix(in srgb, var(--attention) 10%, transparent); }
+.cv-diff .ln.hunk { color: var(--fg-faint); }
+.cv-call-where { margin: 0; font: 11.5px var(--mono); color: var(--fg-muted); overflow-wrap: anywhere; user-select: text; }
+.cv-open { align-self: flex-start; }
+/* A call's buttons in a row: Open the file, Save patch…. */
+.cv-call-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-said.cv-plan-text { align-self: stretch; padding: 12px 14px; border-radius: 10px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+
+.cv-thought { margin: 6px 0; }
+/* "Thought" / "Thinking" in the strong ink, as the peek: under the pointer the line's words fall below 4.5:1 over the
+   darkest light ground with clear glass. */
+.cv-thought-word { flex: none; color: var(--fg-strong); }
+/* The peek's italics in the strong ink: the muted ink and the words' own fall below the 4.5:1 floor over the darkest
+   ground behind a clear window. */
+.cv-thought-peek { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-strong); font-style: italic; }
+.cv-thought-text { margin: 2px 0 8px 5px; padding: 2px 0 2px 12px; border-left: 1px solid var(--border-strong); color: var(--fg-muted); font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* ----- under a turn ----- */
+.cv-foot { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; color: var(--fg-faint); font-size: 12px; }
+.cv-foot.running { flex-direction: row; align-items: center; gap: 8px; min-height: 24px; color: var(--fg-muted); }
+.cv-foot-line { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; max-width: 100%; min-height: 22px; font-variant-numeric: tabular-nums; }
+/* Each fact stays whole on its line; a narrow column moves the next one down instead of breaking it (a model's name,
+   a token count). */
+.cv-foot-line > * { flex: none; white-space: nowrap; }
+.cv-foot .cv-notice { margin: 0; }
+.cv-files { display: inline-flex; align-items: center; gap: 6px; height: 22px; margin-left: -7px; padding: 0 7px; border-radius: 6px; color: var(--fg-muted); }
+.cv-files:hover { background: var(--bg-hover); color: var(--fg); }
+.cv-foot-word { color: var(--fg-muted); }
+
+/* ----- a conversation that has not begun ----- */
+.cv-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; }
+.cv-empty p { margin: 0; }
+.cv-empty-who { font-size: 15px; font-weight: 600; color: var(--fg-strong); letter-spacing: -0.01em; }
+.cv-empty-where { font-size: 12.5px; color: var(--fg-muted); overflow-wrap: anywhere; }
+
+/* ----- above the field: what is asked, the agent's list, what waits its turn ----- */
+.cv-dock { position: relative; flex: none; padding: 0 0 14px; }
+/* The words above end softly, not at an edge. */
+.cv-dock::before { content: ''; position: absolute; left: 0; right: 10px; bottom: 100%; height: 18px; background: linear-gradient(to top, var(--g0), transparent); pointer-events: none; }
+/* The column of the dock is the transcript's: the field's edges are the words' edges at every width (the dock has no
+   scroller, so its margins hold the 8 px the scroller keeps for its bar). */
+.cv-dock-col { position: relative; width: 100%; max-width: calc(var(--cv-wide) + 2 * var(--cv-pad) + 16px); margin: 0 auto; padding: 0 calc(var(--cv-pad) + 8px); zoom: var(--cv-zoom, 1); display: flex; flex-direction: column; gap: 8px; }
+.cv-jump { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--g1); color: var(--fg); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-strong); }
+.cv-jump:hover { background: var(--g2); }
+.cv-jump:active { scale: 0.94; }
+
+/* What is asked: no outlined box (a box adds cognitive load). A faint wash of the attention colour, and its mark
+   before the question, say that it waits; the words and the answers are plain rows. */
+.cv-ask { padding: 10px 12px 10px; border-radius: 12px; background: color-mix(in srgb, var(--attention) 9%, transparent); display: flex; flex-direction: column; gap: 8px; animation: cv-rise var(--t-slow) var(--ease-sheet) backwards; }
+@keyframes cv-rise { from { opacity: 0; transform: translateY(8px); } }
+/* What is asked stands in the turn, under the line of the call it waits on, set in from the turn's edge as the call's
+   own rows are. */
+.cv-ask.in-turn { margin: 6px 0 4px; }
+/* Above the field while that card is out of sight: what is asked and a press that brings it into view; no Allow of
+   its own, so that nothing is allowed unseen. The card's own edge, in one line. */
+.cv-ask-strip { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 5px 5px 12px; border-radius: 12px; background: var(--g1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--attention) 55%, var(--border-strong)); }
+.cv-ask-strip[hidden] { display: none; }
+.cv-ask-strip-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+.cv-ask-strip .btn { flex: none; }
+.cv-ask-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cv-ask-head strong { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--fg-strong); overflow-wrap: anywhere; user-select: text; }
+.cv-ask-more { flex: none; font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.cv-ask-detail { max-height: 132px; background: var(--g0); }
+.cv-ask-where { margin: 0; font: 11.5px var(--mono); color: var(--fg-muted); overflow-wrap: anywhere; user-select: text; }
+.cv-ask-diff { max-height: 190px; background: var(--g0); }
+.cv-ask .cv-said.cv-plan-text { max-height: 44vh; overflow: auto; background: var(--g0); }
+.cv-ask-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cv-ask-actions .spacer { flex: 1; }
+/* How far Allow reaches, as buttons: only the reason a request is locked is drawn here. */
+.cv-reach-locked { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 11.5px; color: var(--fg-muted); }
+.cv-reach-locked svg { flex: none; color: var(--attention); }
+/* The receipt under a call that was allowed beyond once: one quiet line, Undo while it holds; taken back, it says so. */
+.cv-leave { display: flex; align-items: flex-start; gap: 6px; margin: 2px 0 0 8px; min-height: 22px; font-size: 12px; line-height: 1.35; color: var(--fg-muted); }
+.cv-leave > svg { margin-top: 3px; }
+.cv-work-rows > .cv-leave { margin: 0 0 4px 25px; }
+.cv-leave > svg { flex: none; color: var(--accent); }
+.cv-leave.undone > svg, .cv-leave.undone .cv-leave-words { color: var(--fg-faint); }
+.cv-leave-words { flex: 1 1 auto; min-width: 0; padding-top: 3px; overflow-wrap: anywhere; user-select: text; }
+.cv-leave-undo { flex: none; height: 22px; padding: 0 8px; }
+/* A secret the agent asks for: the question card's look, the name in the code face, the agent's words quoted. */
+.cv-secrets { display: flex; flex-direction: column; gap: 8px; }
+/* The name follows the words it belongs to (a question's title takes the line's room). */
+.cv-secret .cv-ask-head strong { flex: none; }
+.cv-secret-name { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; font: 12px var(--mono); color: var(--fg); }
+/* What the agent wrote of why it asks (a secret's card, a permission request): its words, set apart as quoted. */
+.cv-secret-why, .cv-ask-why { margin: 0; padding-left: 12px; border-left: 2px solid var(--g6); color: var(--fg); font-size: 13px; overflow-wrap: anywhere; user-select: text; }
+.cv-secret-field { width: 100%; font-family: var(--mono); }
+/* A manager's second field (the Keychain's account, KeePassXC's database) and the password it is given once: under the
+   reference, as wide. */
+.cv-secret-extra, .cv-secret-password { width: 100%; }
+.cv-secret-extra { font-family: var(--mono); }
+.cv-secret-extra[hidden], .cv-secret-password[hidden] { display: none; }
+.cv-secret-where { margin: 0; color: var(--fg-muted); font-size: 11.5px; }
+/* What only the user answers, asked through the host (T3's secret, link and report cards): the request card's look,
+   its parts stacked with the card's own gap. */
+.cv-hc { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cv-hc-field { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.cv-hc-input { flex: 1 1 auto; min-width: 0; font-family: var(--mono); }
+.cv-hc-show { flex: none; }
+.cv-hc-labelled { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cv-hc-label { color: var(--fg-muted); font-size: 12px; font-weight: 500; }
+.cv-hc-page { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.cv-hc-page .btn { display: inline-flex; align-items: center; gap: 6px; }
+.cv-hc-url { margin: 0; max-width: 100%; color: var(--fg-muted); font: 11.5px/1.4 var(--mono); overflow-wrap: anywhere; user-select: text; }
+.cv-hc-where { display: flex; align-items: flex-start; gap: 6px; }
+.cv-hc-where > svg { flex: none; margin-top: 2px; }
+.cv-hc-note { margin: 0; color: var(--fg-muted); font-size: 12px; overflow-wrap: anywhere; }
+.cv-hc-error { margin: 0; color: var(--fg-strong); font-size: 12px; overflow-wrap: anywhere; }
+.cv-hc-done { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--fg); font-size: 13px; }
+.cv-hc-done > svg { flex: none; color: var(--accent); }
+.cv-hc-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.cv-hc-switch-words { display: flex; flex-direction: column; min-width: 0; font-size: 13px; color: var(--fg); }
+/* The switch's knob when on is elsewhere the page's ground, which a conversation on glass leaves clear: here it is a
+   light knob on the accent, visible on every material. */
+.cv-hc .toggle.on .knob { background: color-mix(in srgb, white 92%, var(--accent)); }
+/* The report as it is sent: a label column and its words, every word selectable. */
+.cv-hc-report { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 0; font-size: 13px; }
+.cv-hc-report dt { color: var(--fg-muted); }
+.cv-hc-report dd { margin: 0; min-width: 0; color: var(--fg); overflow-wrap: anywhere; user-select: text; }
+.cv-hc-trace summary { cursor: default; color: var(--fg-muted); font-size: 12px; }
+.cv-hc-trace ol { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; max-height: 240px; overflow: auto; font: 11.5px/1.45 var(--mono); }
+.cv-hc-trace-line { color: var(--fg-muted); }
+.cv-hc-trace-text { margin: 1px 0 3px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+/* A card a bot of Orca's left: the name the bot would be made under, what it would do as a quiet list,
+   an import's parts by group with a box for each that may be left out. */
+.cv-pc-name { font-family: inherit; }
+/* T3 Code's words on an approval: a warning of an answer, why it asks under full access, an answer it can no longer take. */
+.cv-ask-warning { display: flex; align-items: flex-start; gap: 6px; }
+.cv-ask-warning > svg { flex: none; margin-top: 2px; }
+.cv-ask-whyasked summary { cursor: default; color: var(--fg-muted); font-size: 12px; }
+.cv-ask-whyasked p { margin-top: 4px; }
+.cv-ask-stale { color: var(--fg); }
+/* What an option of a question would make (T3's preview): its text as given, small and monospaced. */
+.cv-option-preview { display: block; flex: 0 0 100%; margin-top: 4px; max-height: 120px; overflow: auto; color: var(--fg-muted); font: 11.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cv-pc-lines { margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 2px; color: var(--fg-muted); font-size: 12.5px; overflow-wrap: anywhere; user-select: text; }
+.cv-pc-blocked { color: var(--fg); }
+.cv-pc-blocked[hidden] { display: none; }
+.cv-pc-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cv-pc-group-head { margin: 0; color: var(--fg); font-size: 12px; font-weight: 600; }
+.cv-pc-items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.cv-pc-item { min-width: 0; font-size: 12.5px; }
+.cv-pc-item-pick { display: flex; align-items: flex-start; gap: 8px; min-width: 0; cursor: default; }
+.cv-pc-item-pick input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.cv-pc-item-words { display: flex; flex-direction: column; min-width: 0; }
+.cv-pc-item-what { color: var(--fg); overflow-wrap: anywhere; }
+.cv-pc-item-why { color: var(--fg-muted); overflow-wrap: anywhere; }
+.cv-ask-actions .btn.sm { height: 28px; padding: 0 12px; }
+/* A press that cannot be made yet (a secret's card with a field still empty) looks it, as a task's actions do. */
+.cv-ask-actions .btn:disabled { opacity: 0.45; }
+/* A plan's ways to go on, in the agent's own words: a long one breaks inside its button rather than out of the card. */
+.cv-plan-ways .btn.sm { height: auto; min-height: 28px; max-width: 100%; padding-block: 5px; white-space: normal; text-align: left; line-height: 1.3; }
+.cv-ask-actions .segmented .seg, .cv-secret-source .seg { height: 22px; padding: 0 9px; }
+/* Where a secret comes from: a typed value, or the user's own 1Password. */
+.cv-secret-source { align-self: flex-start; max-width: 100%; flex-wrap: wrap; }
+.cv-secret-error { margin: 0; color: var(--fg-strong); font-size: 12px; overflow-wrap: anywhere; }
+.cv-ask-q { margin: 2px 0 -3px; font-size: 13px; color: var(--fg); user-select: text; }
+.cv-ask-options { display: flex; flex-direction: column; align-items: stretch; gap: 1px; margin: 0 -4px; }
+/* The line of a run of calls whose only call is what the card under it asks: the card says it, once. */
+.cv-work.only-asks { display: none; }
+/* An answer to press is a plain row: its words and what it means after them, a tint under the pointer. */
+.cv-option { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 10px; border-radius: 8px; background: transparent; color: var(--fg); text-align: left; transition: background var(--t-fast); }
+/* T3's mark before an option: a circle where one is chosen, a box where several; filled when it is on. The number at the
+   right is the option's place in the list (a digit chooses it while no field has the keyboard): a numeral, not a key. */
+.cv-option-mark { flex: none; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-faint); transition: box-shadow var(--t-fast), background var(--t-fast); }
+.cv-option-mark.box { border-radius: 4px; }
+.cv-option.on .cv-option-mark { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 4px var(--g1); }
+.cv-option.on .cv-option-mark.box { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cv-option-words { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; row-gap: 1px; }
+.cv-option-n { flex: none; min-width: 18px; text-align: center; font-size: 11px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.cv-option:hover { background: var(--bg-hover); }
+.cv-option:active { scale: 0.99; }
+.cv-option:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.cv-option.on { background: var(--accent-soft); }
+.cv-option-label { font-size: 13px; font-weight: 500; color: var(--fg-strong); }
+.cv-option-says { font-size: 11.5px; color: var(--fg-muted); }
+/* Other: the user's own answer among the options. A class of its own: the option rows are counted and numbered. */
+.cv-other { display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 8px; transition: background var(--t-fast); cursor: text; }
+.cv-other:hover { background: var(--bg-hover); }
+.cv-other.on { background: var(--accent-soft); }
+.cv-other.on .cv-option-mark { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent), inset 0 0 0 4px var(--g1); }
+.cv-other.on .cv-option-mark.box { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cv-other-input { flex: 1 1 auto; min-width: 0; height: 24px; border: 0; background: none; color: var(--fg-strong); font: inherit; font-size: 13px; outline: none; }
+.cv-other-input::placeholder { color: var(--fg-muted); }
+/* The row itself is the field's frame: no ring of the input's own (app.css draws one for every focused input). */
+.cv-other .cv-other-input:focus-visible { outline: none; }
+.cv-other:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent-ring); }
+
+.cv-todos { border-radius: 10px; }
+.cv-todos-line { width: 100%; margin: 0; }
+.cv-todos-count { flex: none; font-variant-numeric: tabular-nums; color: var(--fg-faint); font-size: 11.5px; }
+.cv-todos-now { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.cv-todos-list { list-style: none; margin: 2px 0 2px; padding: 0 8px 0 10px; display: flex; flex-direction: column; gap: 4px; max-height: 30vh; overflow: auto; }
+.cv-todos-list li { display: flex; align-items: baseline; gap: 9px; font-size: 12.5px; color: var(--fg); }
+.cv-todos-list li .cv-mark { align-self: center; }
+.cv-todos-list li.done { color: var(--fg-faint); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+.cv-todos-list li.pending { color: var(--fg-muted); }
+
+.cv-queue { display: flex; flex-direction: column; gap: 6px; }
+/* A picture of the folder that an answer names: drawn in the answer, as wide as it can be, never wider than itself. */
+.md-local-image.shown { display: block; margin: 6px 0; }
+/* A Mermaid diagram: the picture at its own size (never wider than the answer), a press to its words under it. */
+.md-diagram { margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.md-diagram-picture { display: block; max-width: 100%; height: auto; }
+.md-diagram-foot { display: flex; align-items: center; gap: 8px; }
+.md-diagram-note { margin: 0; flex: 1 1 auto; min-width: 0; color: var(--fg-muted); font-size: 11.5px; }
+.md-diagram-toggle { flex: none; }
+.md-diagram-expand { flex: none; margin-left: auto; }
+/* Save…: SVG or PNG, offered once the diagram is drawn. */
+.md-diagram-save { flex: none; }
+.md-diagram:has(> .md-diagram-picture:not([src])) .md-diagram-save { display: none; }
+/* The diagram expanded: over the page, as large as the window lets it, on a dimmed ground. */
+.md-diagram-big { max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); padding: 12px; border: 0; border-radius: 12px; background: var(--g1); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-strong); }
+.md-diagram-big::backdrop { background: rgba(0, 0, 0, 0.45); }
+.md-diagram-big img { display: block; max-width: calc(100vw - 72px); max-height: calc(100vh - 72px); width: auto; height: auto; }
+.md-local-image img { display: block; max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--border); }
+/* Pictures in a turn are kept to a reading size, not the column's (full width is too big, and several in a row are
+   hard to look over); several in a row stand side by side; a press shows one whole. */
+.cv-said .md-local-image.shown { display: inline-block; vertical-align: top; margin: 4px 8px 4px 0; max-width: 100%; }
+.cv-said .md-local-image.opens { cursor: zoom-in; border-radius: 8px; }
+.cv-said .md-local-image.opens:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.cv-said .md-local-image img { width: auto; max-width: min(100%, 420px); max-height: 320px; object-fit: contain; }
+/* A web picture an answer names: a quiet button with its words and the host it would come from; pressed, the
+   picture takes its place. */
+.md-image-ask { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 28px; margin: 2px 0; padding: 0 10px; border: 0; border-radius: 8px; background: var(--g2); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font: 12.5px var(--font); cursor: pointer; vertical-align: middle; }
+.md-image-ask:hover { background: var(--g3); }
+.md-image-ask::before { content: ''; flex: none; width: 13px; height: 13px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.7; }
+.md-image-ask-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-image-ask-host { flex: none; color: var(--fg-muted); white-space: nowrap; }
+/* The goal above the field: a line that holds its words, where it stands, and its presses. */
+.cv-goal { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 3px 4px 3px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--fg-muted); font-size: 12.5px; }
+.cv-goal-text { flex: 1 1 auto; min-width: 0; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-goal-state { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cv-goal .btn, .cv-goal .iconbtn { flex: none; }
+.cv-goal.met .cv-goal-text { color: var(--fg-muted); }
+/* A turn Mozel asked for the goal: a quiet line where a message of the user's would stand. */
+/* The dock's lines under the goal, its siblings (the same ground and height): what was left running, heartbeats,
+   tabs lent to the agent. One look, written for each name; each kind keeps a class of its own. */
+.cv-behind, .cv-beats, .cv-lents, .cv-flows, .cv-residents { display: flex; flex-direction: column; gap: 6px; }
+.cv-behind-row, .cv-beat-row, .cv-lent-row, .cv-flow-row, .cv-resident-row { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 3px 4px 3px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--fg-muted); font-size: 12.5px; }
+.cv-behind-row .btn, .cv-behind-row .iconbtn, .cv-beat-row .btn, .cv-beat-row .iconbtn, .cv-lent-row .btn, .cv-lent-row .iconbtn, .cv-flow-row .btn, .cv-flow-row .iconbtn, .cv-resident-row .btn { flex: none; }
+/* A resident: its sign in the dots' slot (as a lent tab's globe), the first of its standing words, Edit; editing, the
+   words in a field with Save and Cancel under them. */
+.cv-resident-sign { flex: none; display: inline-flex; margin: 0 -2px; color: var(--fg-muted); }
+.cv-resident-words { flex: 1 1 auto; min-width: 0; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-resident-words.none { color: var(--fg-muted); }
+.cv-resident-row.editing { flex-direction: column; align-items: stretch; padding: 8px; }
+/* The shared .field is one line of 28 px: the words take three lines, and the field grows by hand from there. */
+.cv-resident-field { width: 100%; height: auto; min-height: calc(3 * 1.5em + 14px); padding: 6px 10px; resize: vertical; font: 13px/1.5 var(--font); }
+.cv-resident-actions { display: flex; gap: 6px; }
+/* The time or the place at the right edge, above the line's presses, one above the other. */
+.cv-behind-since, .cv-beat-next, .cv-lent-host, .cv-flow-state { flex: none; margin-left: auto; padding-left: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A helper agent at work: its sign, what it was asked (as much as fits), its steps and time, Show and Stop. */
+.cv-helpers { display: flex; flex-direction: column; gap: 6px; }
+.cv-helper-row > svg { flex: none; color: var(--fg-muted); }
+.cv-helper-title { flex: 1 1 auto; min-width: 0; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-helper-row .cv-behind-since { margin-left: 0; color: var(--fg-muted); }
+.cv-helper-row .btn { flex: none; }
+/* A server may run for hours: its mark stays still (the breathing ring is for a tool at work for seconds). */
+.cv-behind-row .cv-mark.works > i { animation: none; }
+/* A helper at work twinkles as its agent does; still under Reduce Motion (the rule above in the media query). */
+.cv-behind-row.cv-helper-row .cv-mark.works > i { animation: cv-twinkle 1.6s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .cv-behind-row.cv-helper-row .cv-mark.works > i { animation: none; } }
+.cv-behind-command { flex: 0 1 auto; min-width: 0; color: var(--fg); font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Where the agent says where its output goes, the command is a press that unfolds the end of it under the line. The
+   words are cut, never the chevron. */
+button.cv-behind-command { display: inline-flex; align-items: center; gap: 5px; height: 24px; margin-left: -6px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent; text-align: left; cursor: pointer; }
+button.cv-behind-command:hover { background: var(--bg-hover); }
+.cv-behind-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+button.cv-behind-command > svg { flex: none; color: var(--fg-faint); transition: transform var(--t-fast) var(--ease-out); }
+.cv-behind-row.open button.cv-behind-command > svg { transform: rotate(90deg); }
+.cv-behind-row.still button.cv-behind-command > svg { transition: none; }
+.cv-behind-row.stopping .cv-behind-command { color: var(--fg-muted); }
+.cv-behind-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* Eight lines in sight, the rest a scroll away; what came last at the bottom. */
+.cv-behind-tail { max-height: calc(8 * 1.5em + 16px); border-radius: 12px; }
+.cv-behind-tail.quiet, .cv-behind-cut { color: var(--fg-muted); font-family: var(--font); }
+.cv-behind-port, .cv-flow-task { flex: none; height: 22px; padding: 0 8px; border: 1px solid var(--border); border-radius: 11px; background: transparent; color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cv-behind-port:hover, .cv-flow-task:hover:not(:disabled) { background: var(--bg-hover); }
+/* A workflow: its line, then under it its phases in their order (asked) or the tasks of the phase under way. It may run
+   for many minutes: its marks stay still, as a server's does. */
+.cv-flow-row { flex-wrap: wrap; row-gap: 2px; }
+.cv-flow-row .cv-mark.works > i { animation: none; }
+.cv-flow-title { flex: 0 1 auto; min-width: 0; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-flow-steps { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 0 4px 4px 17px; }
+.cv-flow-step { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* The order of the phases as a short rule between them: a shape, not a word. */
+.cv-flow-step + .cv-flow-step::before { content: ''; width: 10px; height: 1px; margin-right: 1px; background: var(--border-strong); }
+.cv-flow-count { color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.cv-flow-task { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
+.cv-flow-task:disabled { cursor: default; }
+.cv-flow-task-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A workflow's results (docs/decisions/0009-the-remaining-gaps.md): a button beside its title unfolds them under the
+   line as small tables. */
+.cv-flow-unfold { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent; color: var(--fg-muted); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cv-flow-unfold:hover { background: var(--bg-hover); color: var(--fg); }
+.cv-flow-unfold > svg { color: var(--fg-faint); transition: transform var(--t-fast) var(--ease-out); }
+.cv-flow-row.open .cv-flow-unfold > svg { transform: rotate(90deg); }
+.cv-flow-results { flex: 1 0 100%; display: flex; flex-direction: column; gap: 10px; padding: 4px 8px 8px 17px; }
+.cv-flow-result { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cv-flow-result figcaption { display: flex; gap: 8px; align-items: baseline; color: var(--fg); font-size: 12px; }
+.cv-flow-result-phase { color: var(--fg-muted); font-size: 11.5px; }
+.cv-flow-table-wrap { max-height: 220px; overflow: auto; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); background: var(--g1); }
+.cv-flow-table { width: 100%; border-collapse: collapse; font: 11.5px/1.45 var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+.cv-flow-table th { position: sticky; top: 0; padding: 4px 10px; text-align: left; font: 600 11px/1.45 var(--font); color: var(--fg-muted); background: var(--g1); border-bottom: 1px solid var(--border); }
+/* A word breaks only where it cannot fit whole (break-word leaves a column its longest word: a file's name stays one). */
+.cv-flow-table td { padding: 3px 10px; vertical-align: top; overflow-wrap: break-word; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.cv-flow-table tr:first-child td { border-top: 0; }
+.cv-flow-more { margin: 0; color: var(--fg-muted); font-size: 11.5px; }
+/* A tab lent to the agent: its sign, the page (a press brings it forward), where it is, Take Back. */
+/* The globe takes the dots' 9 px slot (centred on their axis), so that every line's words start together. */
+.cv-lent-sign { flex: none; display: inline-flex; margin: 0 -2px; color: var(--fg-muted); }
+/* Its conversation keeps its sign-ins on this Mac: the same mark as the page's bar, after the place. */
+.cv-lent-kept { flex: none; display: inline-flex; color: var(--fg-muted); }
+.cv-lent-title { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.cv-lent-title:hover { text-decoration: underline; }
+/* A heartbeat: how often, then its words, which give way first. */
+.cv-beat-every { flex: none; color: var(--fg); white-space: nowrap; }
+.cv-beat-words { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Another agent's words in this conversation (its lead's, a teammate's): a note on the agent's side with the sender's
+   figure, a line in the team's colour at its left. */
+.cv-note { max-width: min(80%, 68ch); margin: 0 0 14px; padding: 8px 12px 9px 11px; border-radius: 4px 12px 12px 4px; background: var(--g2); box-shadow: inset 2px 0 0 var(--border-strong); }
+.cv-note-head { display: flex; align-items: center; gap: 7px; min-width: 0; margin-bottom: 3px; font-size: 12px; color: var(--fg-muted); }
+.cv-note-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-strong); font-weight: 600; }
+.cv-note-head span { flex: none; }
+.cv-note-head em { flex: none; padding: 0 6px; border-radius: 6px; background: var(--g3); font-size: 11px; font-style: normal; line-height: 1.6; }
+.cv-note-text { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); font-size: 13.5px; line-height: 1.5; }
+.cv-note-text.folded { display: -webkit-box; -webkit-line-clamp: 14; -webkit-box-orient: vertical; overflow: hidden; }
+.cv-queued-agent { align-items: center; gap: 7px; }
+.cv-queued-who { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--fg-strong); }
+.cv-queued-said { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--fg-muted); }
+.cv-goal-turn { display: flex; align-items: center; gap: 6px; margin: 4px 0; color: var(--fg-faint); font-size: 12px; }
+/* Orca began a bot it made: one quiet line in the middle, its first words Orca's, not the user's. */
+.cv-goal-turn.cv-made-turn { justify-content: center; margin: 6px 0 10px; color: var(--fg-muted); }
+.cv-made-turn b { font-weight: 600; color: var(--fg); }
+/* A bot writing down what it is for, or what it remembers: its words as text, not the call's JSON. */
+.cv-ask-head.cv-bot-write { gap: 8px; }
+.cv-bot-write-text { align-self: stretch; margin: 0; padding: 9px 11px; border-radius: 8px; background: var(--g0); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; user-select: text; }
+/* A queued message (T3's): a dashed bubble at the right, its words, and under them Send now, the pencil and the cross. */
+.cv-queue { align-items: flex-end; }
+.cv-queued { display: flex; flex-direction: column; align-items: stretch; gap: 4px; max-width: min(80%, 64ch); padding: 8px 8px 4px 14px; border-radius: 16px; border: 1px dashed var(--border-strong); }
+.cv-queued-text { min-width: 0; color: var(--fg); font: 13px/1.5 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+/* A queued message's words, and the words of one on its way there, are held to four lines: the dock stands under the
+   transcript and never shrinks, so a long one would take the whole pane. Its pastes are chips (as once sent). */
+.cv-queued-text, .cv-queued-sending-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.cv-queued > .cv-you-pastes { margin: 2px 0; }
+.cv-queued-acts { display: flex; align-items: center; gap: 2px; min-height: 24px; }
+.cv-queued-acts .spacer { flex: 1 1 8px; }
+.cv-queued-now { height: 24px; padding: 0 8px; font-size: 12px; }
+.cv-queued-note { font-size: 11.5px; color: var(--fg-muted); }
+.cv-queued-pics { display: inline-flex; align-items: center; gap: 3px; height: 22px; font-size: 11.5px; color: var(--fg-faint); }
+.cv-queued-when { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; font-size: 11.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A message on its way: the user's box as it will stand, a little faint, and "Sending…" under it; in the queue, a
+   queued row's dashed box. No motion: it stands where the host's own will stand, and goes when that comes. */
+.cv-sending + .cv-sending, .cv-turn + .cv-sending { margin-top: 26px; }
+.cv-you-sending { opacity: 0.72; }
+.cv-sending-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; user-select: text; }
+.cv-sending-pics { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 12px; }
+.cv-sending-text + .cv-sending-pics { margin-top: 6px; }
+.cv-sending-note { margin: 0 2px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--fg-muted); }
+.cv-queued-sending { display: flex; flex-direction: column; align-items: stretch; gap: 4px; max-width: min(80%, 64ch); padding: 8px 14px 4px; border-radius: 16px; border: 1px dashed var(--border-strong); }
+.cv-queued-sending-text { min-width: 0; color: var(--fg-muted); font: 13px/1.5 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* ----- the field ----- */
+/* With the keyboard in it the field's ring is a step stronger, and that is all: no halo around it, and nothing eases
+   in. */
+.cv-composer { position: relative; padding: 11px 10px 8px 14px; border-radius: 16px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.cv-composer:focus-within { box-shadow: inset 0 0 0 1px var(--g6); }
+/* The field's letters are transparent: the layer behind draws them (so Markdown's signs can be quiet and italics
+   slant); the caret and the selection are the field's own, and a composition is drawn by the field itself. The shade
+   the glass lays under words (material.css) goes with the letters: on the field's own while it draws them, never on
+   the layer's transparent ones, whose shade, worked out from a clear colour, would come out as a white glow under
+   every word. */
+.cv-input { display: block; width: 100%; min-height: max(22px, calc(1.5 * var(--cv-text))); margin: 0; padding: 0; border: 0; outline: 0; background: none; resize: none; color: transparent; caret-color: var(--fg); font: var(--cv-text)/1.5 var(--font); user-select: text; }
+.cv-field.composing .cv-input { color: var(--fg); text-shadow: inherit; }
+.cv-input::placeholder { color: var(--fg-faint); }
+/* The agent's guess at the next message, where the words will stand: read, not pressed (a press goes to the field
+   under it); the sign at its end takes it. */
+.cv-field { position: relative; }
+/* The same words behind the field's own, unseen: only the grounds under what the field understands show. Its box and
+   its type are the field's, or a line would break elsewhere. */
+.cv-grounds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--fg); font: var(--cv-text)/1.5 var(--font); white-space: pre-wrap; overflow-wrap: break-word; user-select: none; }
+.cv-field.composing .cv-grounds { color: transparent; text-shadow: none; }
+.cv-grounds mark { color: inherit; background: var(--g3); border-radius: 4px; box-shadow: 0 0 0 1.5px var(--g3); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* The first of the other agents in the model's menu: a hairline above it, for a choice of another kind. */
+.cv-menu-row.rule { margin-top: 5px; position: relative; }
+/* A row that only says what the menu waits for: no press, no hover. */
+.cv-menu-row.inert { cursor: default; }
+.cv-menu-row.inert:hover { background: none; }
+.cv-menu-row.rule::before { content: ''; position: absolute; left: 8px; right: 8px; top: -3px; height: 1px; background: var(--border); }
+.cv-grounds mark.file, .cv-grounds mark.command, .cv-grounds mark.spot, .cv-grounds mark.pull, .cv-grounds mark.model { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent-soft); }
+/* Markdown's own signs (a heading's #, a quote's >, a list's - or 1. and its box): the quietest ground, a sign, not a thing. */
+.cv-grounds mark.heading, .cv-grounds mark.quote, .cv-grounds mark.bullet { background: var(--g2); box-shadow: 0 0 0 1.5px var(--g2); }
+/* A quote's sign carries the bar a quote has, at its left edge. */
+.cv-grounds mark.quote { box-shadow: 0 0 0 1.5px var(--g2), inset 2px 0 0 var(--g6); }
+/* Where a quote of another conversation says it is from: the conversation, a thing as a file is. */
+.cv-grounds mark.conversation { background: var(--accent-soft); box-shadow: 0 0 0 1.5px var(--accent-soft); }
+/* How the words are written (docs/decisions/0009-the-remaining-gaps.md), drawn behind the field's own letters with
+   nothing that changes how wide a letter is: bold and a heading's words as an outline around each letter (the field's letter covers its inside, so the
+   letter reads heavier), a link as a line under it in the accent, struck words as a line through. The caret and a
+   composition are the field's own and never move. */
+.cv-grounds .cv-st-strong { -webkit-text-stroke: 0.7px var(--fg); }
+.cv-grounds .cv-st-title { -webkit-text-stroke: 0.7px var(--fg-strong); }
+.cv-grounds .cv-st-link { text-decoration: underline 1.5px var(--accent); text-underline-offset: 3px; }
+.cv-grounds .cv-st-strike { text-decoration: line-through 1.5px var(--fg-muted); }
+/* Italics (made up to their upright width in the code); Markdown's own signs, quiet while the caret is outside them. */
+.cv-grounds .cv-st-em { font-style: italic; }
+/* Quiet as the words' own ink at half strength: on the glass the faint ink is nearly the words' colour, and a sign
+   must read as quieter than a word. */
+.cv-grounds .cv-st-sign { color: color-mix(in srgb, currentColor 50%, transparent); -webkit-text-stroke: 0; text-decoration: none; }
+.cv-field .cv-input { position: relative; }
+.cv-suggest { position: absolute; inset: 0 0 auto 0; height: calc(1.5 * var(--cv-text)); display: flex; align-items: center; gap: 6px; pointer-events: none; }
+.cv-suggest-words { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-faint); font: var(--cv-text)/1.5 var(--font); }
+.cv-suggest-take { flex: none; pointer-events: auto; color: var(--fg-faint); }
+.cv-suggest-take:hover { color: var(--fg); }
+.cv-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; row-gap: 4px; margin: 8px 0 0 -6px; }
+.cv-bar .spacer { flex: 1 1 8px; }
+.cv-tool { color: var(--fg-muted); }
+.cv-pick { display: inline-flex; align-items: center; gap: 5px; height: 24px; max-width: 100%; padding: 0 8px; border-radius: 7px; color: var(--fg-muted); font-size: 12px; transition: background var(--t-fast), color var(--t-fast); }
+.cv-pick:hover { background: var(--bg-hover); color: var(--fg); }
+.cv-pick:active { scale: 0.97; }
+.cv-pick > span { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The model's chip carries its effort too ("Claude Haiku 5.5 Medium"): room for both. */
+.cv-pick.model > span { max-width: 26ch; }
+/* The provider's mark on the model's chip and before each model and agent in its picker: a picture, not words. */
+.cv-pick > .pvm { max-width: none; overflow: visible; }
+.cv-menu-label > .pvm { margin-right: 6px; }
+.cv-pick svg { flex: none; }
+.cv-pick.option.on { background: var(--accent-soft); color: var(--fg-strong); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+/* Full access says so by a ring in the attention colour. */
+.cv-pick.access.full { color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--attention) 70%, transparent); }
+/* Context use: the planet's disc of cells (lib/dots.ts discMeter), filled from below; the share variable is kept. */
+.cv-meter { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin: 0 5px 0 3px; }
+/* The meter is pressed through a box of its own: a ring has no room for a focus ring or a finger. */
+.cv-meter-btn { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; transition: background-color var(--t-fast) ease; }
+.cv-meter-btn:hover { background: var(--g3); }
+.cv-meter-btn:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.cv-meter-btn .cv-meter { margin: 0; }
+/* The week's limit: a larger ring with its number in the middle (a ring cut out of a disc, the number on the disc's ground). */
+.cv-meter-btn.wide { width: 30px; height: 28px; }
+/* The ring's place kept while a host has not yet said what the model holds (Orca, until a turn ends). */
+.cv-meter-slot { flex: none; width: 24px; height: 24px; }
+/* The week's ring: only the cells round the edge are drawn, so the number in the middle stands on the bar's own
+   ground in the strongest ink, in every material and appearance. */
+.cv-meter.cv-meter-week { position: relative; width: 24px; height: 24px; }
+.cv-meter-n { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; height: 100%; font: 600 9px/1 var(--mono, ui-monospace); letter-spacing: -0.3px; color: var(--fg-strong, var(--fg)); font-variant-numeric: tabular-nums; }
+/* The plan's usage: a line of its own under the field, right under the context ring and the send button. Each window
+   a name, a short flat bar and its share, so it is not taken for the ring (round, the conversation's own). A window
+   that warns fills its bar in the attention colour (a mark, never text) and says its share in the strong ink. */
+.cv-dock:has(.cv-usage-line:not([hidden])) { padding-bottom: 6px; }
+.cv-usage-line { display: flex; justify-content: flex-end; margin: -3px 4px 0 0; }
+.cv-usage { flex: none; display: inline-flex; align-items: center; gap: 12px; height: 22px; padding: 0 7px; border-radius: 7px; color: var(--fg-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
+.cv-usage:hover, .cv-usage[aria-expanded='true'] { background: var(--bg-hover); color: var(--fg); }
+.cv-usage:active { scale: 0.97; }
+.cv-usage:focus-visible, .cv-usage-link:focus-visible, .cv-usage-open:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.cv-usage-w { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+/* In cells: seven of 3 px under the field, eighteen in the card (lib/dots.ts rowMeter); the share variable is kept. */
+.cv-usage-bar { flex: none; display: inline-flex; align-items: center; height: 4px; }
+.cv-usage-w.hot .pxl-row > i, .cv-usage-row.hot .pxl-row > i { background: color-mix(in srgb, var(--attention) 30%, transparent); }
+.cv-usage-w.hot .pxl-row > i.on, .cv-usage-row.hot .pxl-row > i.on { background: var(--attention); }
+.cv-usage-w.hot .cv-usage-pct { color: var(--fg-strong); font-weight: 600; }
+/* Where the program says a plan's limits do not apply to its sign-in: the way to see them on the web, quiet. */
+.cv-usage-link { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 7px; color: var(--fg-muted); font-size: 12px; white-space: nowrap; transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
+.cv-usage-link:hover { background: var(--bg-hover); color: var(--fg); }
+/* Its detail: a card right above the meter, in the menus' material; every window in a row of four columns. The menus'
+   rule comes later in this file: two classes, so that this width and padding hold. */
+.cv-menu.cv-usage-card { min-width: 256px; max-width: min(440px, calc(100% - 16px)); padding: 10px 12px 8px; }
+.cv-usage-card:focus { outline: none; }
+.cv-usage-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 9px; }
+.cv-usage-title { font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+.cv-usage-plan { font-size: 12px; color: var(--fg-muted); }
+.cv-usage-rows { display: grid; grid-template-columns: auto 72px auto auto; align-items: center; column-gap: 9px; row-gap: 8px; }
+.cv-usage-row { display: contents; }
+.cv-usage-rname { font-size: 12.5px; color: var(--fg); white-space: nowrap; }
+.cv-usage-row .cv-usage-pct { font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.cv-usage-row.hot .cv-usage-pct { color: var(--fg-strong); font-weight: 600; }
+.cv-usage-reset { font-size: 11.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.cv-usage-none { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg); }
+.cv-usage-said { margin: 11px 0 0; font-size: 11.5px; color: var(--fg-muted); }
+.cv-usage-open { display: inline-flex; align-items: center; gap: 5px; margin: 5px -6px 0; padding: 4px 6px; border-radius: 6px; font-size: 12px; color: var(--fg); transition: background-color var(--t-fast) ease; }
+.cv-usage-open:hover { background: var(--bg-hover); }
+.cv-steer, .cv-later { height: 24px; margin-right: 4px; padding: 0 10px; border-radius: 12px; font-size: 12px; color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.cv-steer:hover, .cv-later:hover { background: var(--bg-hover); }
+.cv-later { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cv-send { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: 2px; border-radius: 50%; background: var(--invert-bg); color: var(--invert-fg); transition: background var(--t-fast), scale var(--t-fast) var(--ease-out); }
+.cv-send:active { scale: 0.92; }
+.cv-send:disabled { background: var(--g3); color: var(--fg-faint); }
+.cv-send[data-does='stop'] svg path { fill: currentColor; }
+
+.cv-pics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.cv-pic { position: relative; display: block; }
+/* T3's Stash badge: a chip among the field's tools that says how many prompts are kept. */
+.cv-stash-badge { font-variant-numeric: tabular-nums; }
+.cv-fresh { display: flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 4px 0 11px; border-radius: 12px; border: 1px dashed var(--border-strong); color: var(--fg-muted); font-size: 12.5px; }
+.cv-fresh { padding-right: 6px; }
+.cv-fresh-words { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-fresh .btn.sm { height: 24px; padding: 0 9px; font-size: 12px; }
+/* The field holds more than the program takes: said under it, in the warning's colour. */
+.cv-limit { margin: 2px 2px 0; font-size: 11.5px; line-height: 1.4; color: var(--fg); }
+.cv-queued.editing { border-style: solid; border-color: var(--accent-ring); }
+.cv-ask-steps { margin-top: 2px; }
+/* A long paste, beside the field: one thing with a name, not a wall of words in it. */
+.cv-paste { display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 100%; padding: 0 3px 0 9px; border-radius: 8px; background: var(--g2); color: var(--fg); font-size: 12px; align-self: center; }
+.cv-paste > svg { flex: none; color: var(--fg-muted); }
+.cv-paste-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cv-paste .iconbtn { color: var(--fg-muted); }
+/* A paste looked into where it stands: its words are the button, beside the field and in the sent message alike; the
+   box it opens is at most twelve of its own lines high (232 px at the conversation's 14 px, 263 px at 16 px: the most
+   of a paste that can be read without pushing the field or the message out of sight) and scrolls by itself, never the
+   transcript past it. Its lines keep their spaces and tabs, as pasted; a line longer than the box breaks inside it
+   and never widens the page. */
+.cv-paste-words.cv-peek-words { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
+.cv-peek-words:hover .cv-peek-label, .cv-paste-words.cv-peek-words:hover { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.cv-peek-words:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.cv-paste:has(> .cv-peek-words[aria-expanded='true']) { background: var(--g3); }
+.cv-peek { box-sizing: border-box; min-width: 0; max-width: 100%; max-height: calc(12lh + 16px); margin: 0; padding: 8px 10px; overflow: auto; overscroll-behavior: contain; border-radius: 8px; background: var(--g2); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font: calc(0.86 * var(--cv-text)) / 1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; user-select: text; cursor: text; }
+.cv-peek[hidden] { display: none; }
+.cv-peek:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.cv-pics > .cv-peek { flex: 1 0 100%; }
+.cv-paste.cv-clip { max-width: min(100%, 360px); }
+/* In the dark look on the glass the field's chips and a paste's box are a shade of the glass, not light laid on it:
+   on the lighter well white words fall below 4.5:1 over a bright desktop when the glass lets everything through
+   (e2e/t3-paste-peek.spec.ts); the same as the words of your messages. */
+:root[data-material='glass']:not([data-mat-ink]) .cv :is(.cv-paste, .cv-pics > .cv-peek) { background: color-mix(in srgb, var(--mat-solid) 46%, transparent); }
+:root[data-material='glass']:not([data-mat-ink]) .cv .cv-paste:has(> .cv-peek-words[aria-expanded='true']) { background: color-mix(in srgb, var(--mat-solid) 66%, transparent); }
+/* A quote's words take it back to where they were said: words that are a button, without a button's frame. */
+.cv-quote-words, .cv-check-words { min-width: 0; max-width: 28em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cv-quote-words:hover, .cv-check-words:hover { text-decoration: underline; text-underline-offset: 2px; }
+.cv-quote-words:focus-visible, .cv-check-words:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; border-radius: 4px; }
+/* What the dev server's page said after the last turn: its mark in the colour of what wants a look. */
+.cv-check-chip > svg { color: var(--attention); }
+/* An element marked on a page: its number as it stands on the page, then what the element is called. */
+.cv-spot { display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 100%; padding: 0 3px 0 5px; border-radius: 8px; background: var(--g2); color: var(--fg); font-size: 12px; align-self: center; }
+.cv-spot-n { flex: none; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px; background: var(--invert-bg); color: var(--invert-fg); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cv-spot-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
+.cv-spot .iconbtn { flex: none; color: var(--fg-muted); }
+/* The files a turn changed (T3's tree under the turn): each folder's name, then its files with Open diff. */
+.cv-changes { display: flex; flex-direction: column; gap: 1px; align-self: stretch; margin-top: 2px; padding: 4px 0 2px 8px; border-left: 1px solid var(--border-strong); }
+.cv-changes-wait, .cv-changes-folder { margin: 0; font-size: 12px; color: var(--fg-muted); }
+.cv-changes-folder { display: flex; align-items: center; gap: 5px; min-height: 22px; font-family: var(--mono); font-size: 11.5px; }
+.cv-change { display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 2px 0 4px; border-radius: 7px; color: var(--fg); font-size: 12.5px; }
+.cv-change:hover { background: var(--bg-hover); }
+.cv-change > svg { flex: none; color: var(--fg-faint); }
+.cv-change-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
+.cv-change-status { font-size: 11px; color: var(--fg-muted); }
+.cv-change .spacer { flex: 1 1 8px; }
+.cv-change-open { height: 22px; padding: 0 8px; font-size: 11.5px; opacity: 0; transition: opacity var(--t-fast); }
+.cv-change:hover .cv-change-open, .cv-change:focus-within .cv-change-open { opacity: 1; }
+.cv-files .cv-delta { font-size: 12px; }
+/* A turn's recording of what its agent did in lent tabs. */
+.cv-film-open { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border: 0; border-radius: 11px; background: var(--g2); color: var(--fg); font: 12px var(--font); }
+.cv-film-open[aria-expanded='true'] { background: var(--g3); color: var(--fg-strong); }
+.cv-film { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-width: 640px; }
+.cv-film-shot { display: block; width: 100%; height: auto; min-height: 60px; border-radius: 8px; box-shadow: 0 0 0 1px var(--border-strong); background: var(--g1); }
+.cv-film-words { margin: 0; font-size: 12.5px; color: var(--fg-muted); overflow-wrap: anywhere; }
+.cv-film-bar { display: flex; align-items: center; gap: 4px; }
+.cv-spot-design[aria-pressed='true'] { color: var(--fg-strong); background: var(--g3); }
+/* A mark changed on the page: a dot beside its name. */
+.cv-spot-changed { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+/* A mark's design panel: its words and its look, a field each, in two columns where there is room. */
+.cv-design-host { display: flex; }
+.cv-design { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 14px; padding: 10px 12px; border-radius: 10px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.cv-design-row { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--fg-muted); }
+.cv-design-row.wide { grid-column: 1 / -1; }
+.cv-design-row.changed .cv-design-label { color: var(--fg-strong); font-weight: 600; }
+.cv-design-label { flex: none; width: 122px; font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-design-value { flex: 1 1 auto; min-width: 0; height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--g2); color: var(--fg-strong); font: 12px var(--mono); }
+.cv-design-value:focus { outline: 0; border-color: var(--accent-ring); }
+.cv-design-more { grid-column: 1 / -1; justify-self: start; }
+.cv-design-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: 11.5px; color: var(--fg-muted); }
+/* A file that goes with the answer to a question: the chip of a page's mark, with the file's sign for its number. */
+.cv-attached { display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 100%; padding: 0 3px 0 7px; border-radius: 8px; background: var(--g2); color: var(--fg); font-size: 12px; align-self: center; }
+.cv-attached > svg { flex: none; color: var(--fg-muted); }
+.cv-attached-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; }
+.cv-attached .iconbtn { flex: none; color: var(--fg-muted); }
+/* The sign for dictation. While it listens it is pressed in, and says for how long; the time's digits do not make it
+   jump. (Three names: a small icon button has a width and a pressed look of its own, with two.) */
+.cv-tool.cv-voice.on { width: auto; display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 6px; background: var(--invert-bg); color: var(--invert-fg); }
+.cv-tool.cv-voice .cv-voice-time { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.cv-tool.cv-voice[aria-busy='true'] { opacity: 0.55; }
+/* The sign is always there (T3's "Start voice input"); without a program named for it, it is quieter and a press says
+   where to name one. */
+.cv-tool.cv-voice.unset { color: var(--fg-faint); }
+.cv-pic img { display: block; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--border); }
+.cv-pic .iconbtn { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--invert-bg); color: var(--invert-fg); }
+
+/* The names that complete a command or a file, above the field; the keyboard stays in the field. */
+.cv-complete { display: flex; flex-direction: column; gap: 1px; padding: 4px; border-radius: 12px; background: var(--g1); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-strong); }
+.cv-complete-row { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 8px; border-radius: 8px; color: var(--fg); font-size: 12.5px; text-align: left; }
+.cv-complete-row svg { flex: none; color: var(--fg-faint); }
+.cv-complete-row.on, .cv-complete-row:hover { background: var(--active-pill); color: var(--fg-strong); }
+.cv-complete-label { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.cv-complete-says { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg-muted); direction: rtl; text-align: left; }
+
+/* A list of choices that opens from a button of the conversation. */
+.cv-menu { position: absolute; z-index: 6; min-width: 216px; max-width: min(340px, calc(100% - 16px)); max-height: 62%; overflow: auto; padding: 4px; border-radius: 12px; background: var(--mat-solid, var(--g1)); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--border-strong); animation: cv-pop var(--t-fast) var(--ease-out) backwards; transform-origin: bottom right; }
+@keyframes cv-pop { from { opacity: 0; transform: scale(0.97); } }
+.cv-menu.still { animation: none; }
+/* A row that is a field (another model, by its name), and the small press that takes a named row out again. */
+.cv-menu-field { margin-top: 3px; height: 30px; padding: 0 10px; border: 0; background: var(--g0); box-shadow: inset 0 0 0 1px var(--border-strong); font: inherit; font-size: 12.5px; color: var(--fg); outline: none; }
+.cv-menu-field::placeholder { color: var(--fg-muted); }
+.cv-menu-field:focus { box-shadow: inset 0 0 0 1px var(--accent-ring), 0 0 0 2px var(--accent-ring); background: var(--g0); }
+.cv-menu-drop { flex: none; margin-left: auto; align-self: center; color: var(--fg-faint); }
+.cv-menu-drop:hover { color: var(--fg); background: var(--bg-hover); }
+.cv-menu-pic { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.cv-menu-row { display: flex; align-items: flex-start; gap: 6px; width: 100%; padding: 6px 10px 6px 6px; border-radius: 8px; color: var(--fg); text-align: left; }
+.cv-menu-row:hover, .cv-menu-row:focus-visible { background: var(--bg-hover); outline: none; }
+.cv-menu-check { flex: none; width: 14px; height: 18px; display: grid; place-items: center; color: var(--fg); }
+.cv-menu-words { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cv-menu-label { font-size: 13px; font-weight: 500; color: var(--fg-strong); }
+.cv-menu-says { font-size: 11.5px; line-height: 1.4; color: var(--fg-muted); }
+
+.cv-quote { position: absolute; z-index: 5; gap: 6px; background: var(--invert-bg); color: var(--invert-fg); box-shadow: var(--shadow-soft); }
+.cv-quote:hover { background: var(--invert-bg); }
+
+/* A narrow pane (a split): the choices keep to their signs where they have one (the margins narrow by themselves). */
+@container cv (max-width: 560px) {
+  .cv-pick.access > span { display: none; }
+  .cv-pick > span { max-width: 11ch; }
+}
+/* A pane a third of the window or narrower: the plan's usage keeps its most used window; the rest is in its detail. */
+@container (max-width: 440px) {
+  .cv-usage-w:not(.most) { display: none; }
+}
+
+/* A formula in an answer (components/conversation.ts, drawMath): MathML laid out by Chromium, in the answer's own ink;
+   a display formula stands on a line of its own and scrolls sideways when it is wider than the column. What could not
+   be read stays as its words, quieter. */
+/* A font made for formulas (macOS's STIX Two Math, Windows' Cambria Math): without one a large operator stays small. */
+.cv-math math { font-size: 1.06em; font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', math; }
+.cv-math-block { display: block; margin: 10px 0; overflow-x: auto; overflow-y: hidden; }
+.cv-math-block math { display: block math; }
+.cv-math.bad { font-family: var(--mono); font-size: 0.92em; color: var(--fg-muted); }
+
+/* A turn out of sight is not laid out or painted: otherwise, while an answer streams, the whole transcript would be
+   laid out at every frame to keep the view at its end. Its size is remembered once it has been drawn, so the scroller
+   keeps its length. The last turn is always drawn: it is where the words come. */
+.cv-turn:not(:last-child) { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+
+/* ----- a quick chat not begun yet ----- */
+/* Only the field: 640 wide, its top about a third down the pane, two lines high, the words at 16 px; its surface is the
+   start field's (styles/start-field.css), drawn here over the composer's own ring and the glass's lift. */
+.cv.cv-draft { --cv-text: 16px; }
+.cv.cv-draft .cv-scroll { flex: 0 0 29%; overflow: hidden; }
+.cv.cv-draft .cv-dock::before { display: none; }
+.cv.cv-draft .cv-dock-col { max-width: calc(640px + 2 * var(--cv-pad) + 16px); }
+.cv.cv-draft .cv-composer.stf { padding: 14px 14px 10px 18px; border-radius: 18px; background: var(--stf-ground); box-shadow: inset 0 0 0 1px var(--stf-line), var(--stf-shadow); }
+.cv.cv-draft .cv-composer.stf:focus-within { box-shadow: inset 0 0 0 1px var(--g6), var(--stf-shadow); }
+.cv.cv-draft .cv-input { min-height: 48px; }

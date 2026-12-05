@@ -1,0 +1,37 @@
+/* A lead's team (components/project.ts, the team's page): who is in it, its switch, what was said as a chat, and a
+   field to say something to all of them or to some. */
+.tm { display: flex; flex-direction: column; gap: 16px; }
+.tm-members { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.tm-member { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 32px; padding: 0 11px 0 8px; border-radius: 9px; color: var(--fg); font-size: 13px; }
+.tm-member > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-member:hover { background: var(--bg-hover); }
+.tm-member:focus-visible, .tm-pick:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.tm-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.tm-talk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-strong); cursor: pointer; }
+.tm-budget { font-size: 12.5px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.tm-paused { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--attention) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--attention) 45%, transparent); font-size: 13px; color: var(--fg-strong); }
+.tm-paused > span { flex: 1 1 16em; }
+.tm-log { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tm-line { max-width: min(86%, 70ch); padding: 8px 12px 9px; border-radius: 4px 12px 12px 4px; background: var(--g2); box-shadow: inset 2px 0 0 var(--border-strong); }
+.tm-line.mine { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: var(--you-bg); box-shadow: none; }
+.tm-line.mine .tm-head, .tm-line.mine .tm-text { color: var(--you-fg); }
+.tm-line.tm-peer { box-shadow: inset 2px 0 0 var(--attention); }
+.tm-line.tm-report { background: transparent; box-shadow: inset 2px 0 0 var(--border); }
+.tm-mark, .tm-empty { align-self: center; max-width: none; padding: 0; background: none; box-shadow: none; font-size: 12px; color: var(--fg-muted); }
+.tm-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 3px; font-size: 12px; color: var(--fg-muted); }
+.tm-head b { color: var(--fg-strong); font-weight: 600; }
+.tm-to-name { color: var(--fg); }
+.tm-time { margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
+.tm-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.5; color: var(--fg); }
+.tm-text.folded { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.tm-gone { display: inline-block; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-faint); }
+.tm-compose { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.tm-compose:focus-within { box-shadow: inset 0 0 0 1px var(--g6), 0 0 0 3px var(--accent-soft); }
+.tm-to { display: flex; flex-wrap: wrap; gap: 4px; }
+.tm-pick { display: inline-flex; align-items: center; gap: 6px; max-width: 14em; height: 26px; padding: 0 9px 0 6px; border-radius: 8px; color: var(--fg-muted); font-size: 12px; box-shadow: inset 0 0 0 1px var(--border); }
+.tm-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-pick:hover { background: var(--bg-hover); color: var(--fg); }
+.tm-pick.on { background: var(--bg-active); color: var(--fg-strong); box-shadow: inset 0 0 0 1.5px var(--fg-muted); }
+.tm-field { width: 100%; min-height: 40px; resize: none; border: 0; outline: 0; background: transparent; color: var(--fg-strong); font: 14px / 1.45 var(--font); }
+.tm-field::placeholder { color: var(--fg-faint); }
+.tm-foot { display: flex; align-items: center; gap: 8px; }

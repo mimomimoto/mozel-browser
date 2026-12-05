@@ -1,0 +1,327 @@
+/* The harness in place, on a project's Agent setup (components/harness-place.ts). A grid of named areas: the picture
+   (the agent's face, soft clusters round it), the conversation with Mozel beside it, and a band area for the history
+   above the picture. Every class here begins with hp-. */
+
+/* The colour of each kind of thing (marks and fields only, never words), at least 3:1 against the ground. */
+.hp {
+  --hp-context: #1a9ca6;
+  --hp-skills: #9279dc;
+  --hp-commands: #7ea6f0;
+  --hp-plugins: #e07ab0;
+  --hp-servers: #d6c7b1;
+  --hp-permissions: #8fa3ac;
+  --hp-hooks: #c4851a;
+  --hp-agents: #5cbf85;
+  --hp-tools: #b3a28c;
+  --hp-bad: #ff8a73;
+  /* The ground the picture stands on, for a plate under a word that a line passes. */
+  --hp-ground: var(--g0);
+}
+@media (prefers-color-scheme: light) {
+  .hp {
+    --hp-context: #0b8792;
+    --hp-skills: #7656bd;
+    --hp-commands: #2f5fb3;
+    --hp-plugins: #a3366f;
+    --hp-servers: #3d5560;
+    --hp-permissions: #5b7480;
+    --hp-hooks: #a86600;
+    --hp-agents: #2e7d4f;
+    --hp-tools: #6e5a40;
+    --hp-bad: #b3261e;
+  }
+}
+.hp-c-context { --hp-c: var(--hp-context); }
+.hp-c-prompt, .hp-c-agents { --hp-c: var(--hp-agents); }
+.hp-c-skills { --hp-c: var(--hp-skills); }
+.hp-c-commands { --hp-c: var(--hp-commands); }
+.hp-c-plugins { --hp-c: var(--hp-plugins); }
+.hp-c-servers { --hp-c: var(--hp-servers); }
+.hp-c-permissions { --hp-c: var(--hp-permissions); }
+.hp-c-hooks { --hp-c: var(--hp-hooks); }
+.hp-c-tools { --hp-c: var(--hp-tools); }
+
+/* The page: its whole height, the picture and the conversation side by side, each scrolling on its own. */
+.pj.pj-setup .pj-body { max-width: 1400px; height: 100%; min-height: 560px; padding: 28px 24px 20px; gap: 14px; }
+.hp {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 31%, 380px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'picture chat' 'below chat';
+  gap: 14px 18px;
+}
+/* With the history above the picture: the band over the picture, the conversation the whole height beside both. */
+.hp.with-band { grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: 'band chat' 'picture chat' 'below chat'; }
+.hp-band { grid-area: band; min-width: 0; }
+.hp-below { grid-area: below; min-width: 0; }
+.hp-below[hidden] { display: none; }
+.hp-below .pj-shelf-head { margin: 0; }
+.hp-picture { grid-area: picture; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.hp-chat { grid-area: chat; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* A narrow pane: the picture, then the conversation under it; the page scrolls. */
+@container (max-width: 760px) {
+  .pj.pj-setup .pj-body { height: auto; min-height: 0; padding: 22px 16px 20px; }
+  .hp { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: 'picture' 'chat' 'below'; }
+  .hp.with-band { grid-template-rows: auto auto auto auto; grid-template-areas: 'band' 'picture' 'chat' 'below'; }
+  .hp-picture { overflow: visible; }
+  .hp-chat { height: 520px; }
+}
+
+/* ----- the history band: over the picture, beside the conversation ----- */
+.hp-band { min-width: 0; padding: 8px 12px 4px; border-radius: 14px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); }
+.hp-band[hidden] { display: none; }
+.hp-band-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 26px; }
+.hp-band-t { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12.5px; color: var(--fg); overflow-wrap: anywhere; }
+.hp-band-t b { color: var(--fg-strong); font-weight: 650; }
+.hp-mono { font-family: var(--mono); font-size: 0.93em; font-variant-numeric: tabular-nums; }
+.hp-band-subject { color: var(--fg); }
+.hp-verdict { padding: 1px 7px; border-radius: 6px; background: var(--g2); font-weight: 600; }
+.hp-band-sub { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; font: 11.5px var(--mono); color: var(--fg-muted); }
+.hp-band-key { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0 0 0 auto; font-size: 11.5px; color: var(--fg-muted); }
+.hp-band-key span { display: inline-flex; align-items: center; gap: 5px; }
+.hp-tick-key { display: inline-block; width: 2px; height: 9px; border-radius: 1px; background: var(--fg-muted); }
+.hp-band-graph { position: relative; margin-top: 2px; }
+.hp-band-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.hp-band-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.hp-band-area { fill: var(--accent-soft); }
+.hp-band-axis { stroke: var(--border-strong); stroke-width: 1; }
+.hp-band-tick { fill: var(--fg-muted); }
+.hp-band-span { fill: color-mix(in srgb, var(--attention) 18%, transparent); }
+.hp-band-y, .hp-band-x { position: absolute; font: 11px var(--mono); line-height: 14px; color: var(--fg-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A version's marker: its shape says who made it (a ring: an agent; a dot: unknown); the current one is a square. */
+.hp-vbtn { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.hp-vbtn:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.hp-vm { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; }
+.hp-vm.unknown { background: var(--accent); box-shadow: 0 0 0 1.5px var(--g1); }
+.hp-vm.agent { background: var(--g1); box-shadow: inset 0 0 0 2px var(--accent); }
+.hp-vm.now { border-radius: 2px; background: var(--g1); box-shadow: inset 0 0 0 2px var(--accent); }
+.hp-vbtn:hover .hp-vm, .hp-vbtn.on .hp-vm { transform: scale(1.35); }
+.hp-vbtn.on .hp-vm { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 2px var(--fg-strong); }
+.hp-vbtn.on .hp-vm.unknown { box-shadow: 0 0 0 2px var(--fg-strong); }
+.hp-vm { transition: transform var(--t-fast) var(--ease-out); }
+
+/* At a version: a part its commit added or changed carries a mark; one gone since stands as a ghost. */
+.hp-mark.added, .hp-mark.changed { box-shadow: inset 0 0 0 1.6px var(--hp-c), 0 0 0 2px var(--hp-ground), 0 0 0 3.5px var(--accent); }
+.hp-badge { position: absolute; left: -6px; top: -6px; display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; background: var(--invert-bg); color: var(--invert-fg); font: 700 10px / 1 var(--font); font-style: normal; }
+.hp-char.added .hp-char-fig, .hp-char.changed .hp-char-fig { border-radius: 9px; outline: 2px solid var(--accent); outline-offset: 3px; }
+.hp-ghost { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: default; }
+.hp-ghost .hp-mark { background: transparent; box-shadow: none; outline: 1.6px dashed color-mix(in srgb, var(--hp-c) 55%, transparent); outline-offset: -1.6px; }
+.hp-ghost .hp-label { color: var(--fg-muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .hp-vm { transition: none; }
+}
+
+/* ----- a recommended setup: its signs in the picture, a line over it, a list in the conversation ----- */
+.hp-legend { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 6px; padding: 4px 6px 4px 12px; border-radius: 12px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border-strong); font-size: 12.5px; color: var(--fg); }
+.hp-legend[hidden] { display: none; }
+.hp-lg { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--mono); font-variant-numeric: tabular-nums; }
+.hp-lg-t { font: 12px var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; }
+.hp-legend .hp-x { margin-left: auto; }
+/* A sign: its glyph says it (− + ~ ?); a removal stands on the destructive colour. */
+.hp-op { display: inline-grid; flex: none; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--invert-bg); color: var(--invert-fg); font: 700 11px / 1 var(--font); font-style: normal; }
+.hp-op.op-remove, .hp-badge.s-removed { background: var(--destroy-bg); color: var(--destroy-ink); }
+.hp-mark.rec-removed { background: transparent; box-shadow: none; outline: 1.6px dashed var(--hp-c); outline-offset: -1.6px; }
+.hp-peb:has(.rec-removed) .hp-label { text-decoration: line-through; text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); }
+.hp-mark.rec-changed { box-shadow: inset 0 0 0 1.6px var(--hp-c), 0 0 0 2px var(--hp-ground), 0 0 0 3.5px var(--accent); }
+.hp-ghost.hp-new .hp-mark { outline: 1.6px dashed var(--accent); }
+.hp-ghost.hp-new .hp-label { color: var(--fg); text-decoration: none; }
+.hp-char-fig { position: relative; }
+.hp-recs { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.hp-rec-row > summary { display: flex; align-items: center; gap: 8px; margin: 0 -6px; padding: 4px 6px; border-radius: 7px; list-style: none; cursor: pointer; }
+.hp-rec-row > summary::-webkit-details-marker { display: none; }
+.hp-rec-row > summary:hover { background: var(--bg-hover); }
+.hp-rec-row > summary:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.hp-rec-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-rec-n { flex: none; font: 11.5px var(--mono); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.hp-rec-row > p { margin: 4px 0 0 24px; }
+.hp-rec-row > .hp-acts { margin: 6px 0 4px 24px; }
+.hp-md pre { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--g2); color: var(--fg); font: 11.5px / 1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto; user-select: text; }
+
+/* ----- the picture ----- */
+.hp-pic { position: relative; width: 100%; min-height: 120px; user-select: none; }
+.hp-wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.hp-wire { fill: none; stroke: var(--hp-bad); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hp-quiet { margin: 0; padding: 16px 4px; color: var(--fg-muted); font-size: 13px; }
+
+/* A cluster: a soft field in its kind's colour, its name and what it puts in at start at its top. */
+.hp-cl { position: absolute; border-radius: 26px; background: color-mix(in srgb, var(--hp-c) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hp-c) 26%, transparent); transition: background-color var(--t-base) ease, box-shadow var(--t-base) ease; }
+.hp-cl-head { position: absolute; left: 14px; top: 8px; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 650; line-height: 18px; color: var(--fg-strong); border-radius: 4px; }
+.hp-cl-head.plated { background: var(--hp-ground); }
+.hp-n { margin-left: 7px; font: 500 11px var(--mono); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+/* A part: a pebble with its name under it; a character: a sub-agent's own figure. */
+.hp-peb,
+.hp-char { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; touch-action: manipulation; }
+.hp-peb:focus-visible,
+.hp-char:focus-visible,
+.hp-face:focus-visible,
+.hp-back:focus-visible,
+.hp-partner:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.hp-mark { position: relative; flex: none; border-radius: 50%; background: color-mix(in srgb, var(--hp-c) 36%, var(--hp-ground)); box-shadow: inset 0 0 0 1.6px var(--hp-c); transition: box-shadow var(--t-fast) ease, opacity var(--t-base) ease; }
+.hp-peb:hover .hp-mark,
+.hp-peb.on .hp-mark,
+.hp-peb.lit .hp-mark { box-shadow: inset 0 0 0 3px var(--hp-c); }
+.hp-peb.cut .hp-mark { background: transparent; box-shadow: none; outline: 1.6px dashed var(--hp-c); outline-offset: -1.6px; }
+/* How often it was used (Mozel's record, in the chosen range): never used, hollow and dashed; not in the record,
+   dotted (kept apart from never); used, a fuller fill the more it is used per session (set on the mark). */
+.hp-peb.never .hp-mark { background: transparent; box-shadow: none; outline: 1.6px dashed var(--hp-c); outline-offset: -1.6px; }
+.hp-peb.none .hp-mark { background: color-mix(in srgb, var(--hp-c) 14%, var(--hp-ground)); box-shadow: none; outline: 1.6px dotted var(--hp-c); outline-offset: -1.6px; }
+.hp-peb:is(.never, .none):is(:hover, .on, .lit) .hp-mark { outline-width: 3px; outline-offset: -3px; }
+/* A sub-agent never started stands greyish with its eyes shut (its figure's own state); not in the record, a dotted ring. */
+.hp-char.none .hp-char-fig { border-radius: 9px; outline: 1.5px dotted var(--fg-muted); outline-offset: 3px; }
+.hp-pic.lit .hp-char:not(.lit) .hp-char-fig { opacity: 0.4; }
+.hp-pic.lit .hp-char.lit .hp-char-fig { border-radius: 9px; outline: 2.5px solid var(--hp-c); outline-offset: 3px; }
+
+/* The one mark of trouble a quiet picture keeps: a red dot (a line in a conflict, or a hook whose script is gone). */
+.hp-trouble { position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--hp-bad); box-shadow: 0 0 0 1.5px var(--hp-ground); }
+.hp-label { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; border-radius: 4px; font-size: 11.5px; line-height: 16px; color: var(--fg); }
+.hp-label.plated { background: var(--hp-ground); }
+.hp-peb.on .hp-label { font-weight: 600; color: var(--fg-strong); }
+.hp-char-fig { display: grid; place-items: center; height: 30px; transition: transform var(--t-fast) var(--ease-out); }
+.hp-char:hover .hp-char-fig { transform: translateY(-1px); }
+.hp-char:active .hp-char-fig,
+.hp-peb:active .hp-mark { transform: scale(0.94); }
+
+/* One part open: the others step back (their marks fade; their words go muted, never under 4.5:1). */
+.hp-pic.focus .hp-peb:not(.on, .partner) .hp-mark,
+.hp-pic.lit .hp-peb:not(.lit) .hp-mark { opacity: 0.32; }
+.hp-pic.focus .hp-peb:not(.on, .partner) .hp-label,
+.hp-pic.lit .hp-peb:not(.lit) .hp-label { color: var(--fg-muted); }
+/* The part a selected line is linked to: ringed in the colour of trouble. */
+.hp-peb.partner .hp-mark { box-shadow: inset 0 0 0 1.6px var(--hp-c), 0 0 0 2.5px var(--hp-bad); }
+.hp-pic.focus .hp-cl:not(:has(.hp-peb.on, .hp-peb.partner)) { background: color-mix(in srgb, var(--hp-c) 4%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hp-c) 14%, transparent); }
+.hp-pic.focus .hp-cl:not(:has(.hp-peb.on, .hp-peb.partner)) .hp-cl-head { color: var(--fg-muted); }
+.hp-pic.lit .hp-peb.lit .hp-mark { box-shadow: inset 0 0 0 3px var(--hp-c), 0 0 0 3px color-mix(in srgb, var(--hp-c) 30%, transparent); }
+
+/* The open part's list items, in place under its pebbles. */
+.hp-rules { position: absolute; margin: 0; padding: 6px 0 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.hp-rule { display: flex; align-items: baseline; gap: 8px; width: 100%; height: 26px; padding: 0 9px; border-radius: 7px; border: 0; background: var(--hp-ground); box-shadow: inset 0 0 0 1px var(--border-strong); color: var(--fg); font: inherit; font-size: 12px; line-height: 26px; text-align: left; cursor: pointer; transition: box-shadow var(--t-fast) ease, background var(--t-fast) ease; }
+.hp-rule:hover { box-shadow: inset 0 0 0 1.5px var(--accent-ring); }
+.hp-rule:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.hp-rule.on { background: color-mix(in srgb, var(--accent) 14%, var(--hp-ground)); box-shadow: inset 0 0 0 2px var(--accent); }
+.hp-rule-k { flex: none; width: 30px; font-size: 10.5px; font-weight: 600; color: var(--fg-muted); }
+.hp-rule-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-rule-n { flex: none; font: 600 10.5px var(--mono); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.hp-rule.linked .hp-rule-n { color: var(--fg-strong); }
+.hp-rule.linked .hp-rule-n::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--hp-bad); vertical-align: 1px; }
+.hp-more { padding: 3px 9px 0; font-size: 11.5px; color: var(--fg-muted); }
+
+/* A line's partner: a card where nothing is written, the relation in its first line; a bracket's word within a list. */
+.hp-partner { position: absolute; display: flex; flex-direction: column; gap: 1px; padding: 5px 10px 6px; border: 0; border-radius: 8px; background: var(--hp-ground); box-shadow: inset 0 0 0 1.6px var(--hp-bad), var(--shadow-soft); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.hp-partner-rel { font-size: 10.5px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-partner-rel b { color: var(--fg-strong); font-weight: 650; }
+.hp-partner-t { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-relword { position: absolute; height: 18px; padding: 0 8px; border-radius: 9px; background: var(--hp-ground); box-shadow: inset 0 0 0 1.4px var(--hp-bad); color: var(--fg-strong); font-size: 11px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+
+/* The face at the centre: the agent's figure, its name, what it puts in at start. */
+.hp-face { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 0 4px; border: 0; border-radius: 14px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+.hp-face .pball { margin-bottom: 6px; transition: transform var(--t-fast) var(--ease-out); }
+.hp-face:hover .pball { transform: translateY(-1px); }
+.hp-face:active .pball { transform: scale(0.97); }
+.hp-face-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 650; color: var(--fg-strong); }
+.hp-face-n { font: 500 11.5px var(--mono); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.hp-face.on .hp-face-name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.hp-back { position: absolute; left: 8px; top: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px 4px 5px; border: 0; border-radius: 9px; background: transparent; color: var(--fg-muted); font: inherit; font-size: 12px; cursor: pointer; }
+.hp-back:hover { background: var(--bg-hover); color: var(--fg); }
+
+/* ----- the conversation with Mozel ----- */
+.hp-chat-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.hp-chat-who { margin: 0; font-size: 12.5px; font-weight: 650; color: var(--fg-strong); }
+.hp-reload { color: var(--fg-muted); }
+
+/* What was pressed: a card above the conversation, with only what the picture does not show. */
+.hp-card { flex: 0 0 auto; max-height: 52%; overflow-y: auto; overscroll-behavior: contain; padding: 9px 10px 11px 12px; border-radius: 12px; background: var(--g0); box-shadow: inset 0 0 0 1px var(--border-strong); font-size: 12.5px; }
+.hp-card[hidden] { display: none; }
+.hp-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 24px; }
+.hp-card-title { margin: 2px 0 0; min-width: 0; font-size: 14px; font-weight: 650; color: var(--fg-strong); overflow-wrap: anywhere; text-wrap: balance; }
+.hp-card-back { padding: 3px 6px; margin-left: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-muted); font: inherit; font-size: 12px; cursor: pointer; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-card-back:hover { background: var(--bg-hover); color: var(--fg); }
+.hp-x { flex: none; color: var(--fg-muted); }
+.hp-path { margin: 4px 0 0; font: 11px var(--mono); color: var(--fg-muted); overflow-wrap: anywhere; }
+.hp-desc { margin: 6px 0 0; color: var(--fg); line-height: 1.5; }
+.hp-stats { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; }
+.hp-stats span { padding: 2px 7px; border-radius: 6px; background: var(--g2); color: var(--fg); font: 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+/* What was allowed beyond once from conversations (shared/approval-reach.ts): one row per grant, its rule in the code
+   face, how far and where in small words, when, and Forget at the end. */
+.hp-given { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.hp-gv { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'rule when forget' 'where when forget'; align-items: center; column-gap: 8px; padding: 4px 0 4px 8px; border-radius: 7px; background: var(--g2); }
+.hp-gv-rule { grid-area: rule; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font: 11.5px var(--mono); }
+/* Where a rule is kept wraps at its words, so a narrow card never cuts the place's name. */
+.hp-gv-where { grid-area: where; min-width: 0; white-space: normal; text-wrap: pretty; color: var(--fg-muted); font-size: 11px; line-height: 1.35; }
+.hp-gv-when { grid-area: when; color: var(--fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hp-gv-forget { grid-area: forget; }
+.hp-src { margin: 8px 0 0; padding: 7px 9px; border-radius: 8px; background: var(--g2); color: var(--fg); font: 11.5px / 1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.hp-ln { margin-right: 10px; color: var(--fg-muted); user-select: none; }
+.hp-rels { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.hp-rel { display: block; width: 100%; padding: 5px 7px; margin: 0 -7px; border: 0; border-radius: 7px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.hp-rel:hover { background: var(--bg-hover); }
+.hp-rel b { font-weight: 650; color: var(--fg-strong); }
+.hp-rel small, .hp-pair small { color: var(--fg-muted); font-size: 11px; }
+.hp-why { margin: 2px 0 0; color: var(--fg-muted); font-size: 12px; line-height: 1.45; }
+.hp-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+
+/* The face's card from the record: the range, the sessions, the tokens as reported, what was used. */
+.hp-range { display: flex; width: fit-content; gap: 2px; margin: 10px 0 0; padding: 2px; border-radius: 9px; background: var(--g2); }
+.hp-range-b { padding: 3px 9px; border: 0; border-radius: 7px; background: transparent; color: var(--fg); font: 500 11.5px / 1.3 var(--font); cursor: pointer; }
+.hp-range-b:hover { background: var(--bg-hover); }
+.hp-range-b.on { background: var(--g0); box-shadow: 0 0 0 1px var(--border-strong); color: var(--fg-strong); font-weight: 600; }
+.hp-range-b:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.hp-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; margin: 8px 0 0; font-size: 12px; }
+.hp-grid dt { color: var(--fg-muted); }
+.hp-grid dd { margin: 0; color: var(--fg); font: 11.5px var(--mono); font-variant-numeric: tabular-nums; }
+.hp-used { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 8px 0 0; font-size: 12px; color: var(--fg-muted); }
+.hp-used b { color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+.hp-use { margin-top: 4px; }
+
+/* The conversation: an empty one starts at the top; your words on the right in a soft bubble, Mozel's answers plain. */
+.hp-log { flex: 1 1 auto; min-height: 80px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 4px; font-size: 13px; }
+.hp-chat:not(.fresh) .hp-log > .hp-hello { margin-top: auto; }
+.hp-log:focus { outline: none; }
+.hp-log:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; border-radius: 8px; }
+.hp-said { color: var(--fg); line-height: 1.55; min-width: 0; overflow-wrap: anywhere; }
+.hp-said > p { margin: 0 0 4px; }
+.hp-said > :last-child { margin-bottom: 0; }
+.hp-big { color: var(--fg-muted); }
+.hp-big b { margin-right: 2px; font: 600 20px var(--mono); letter-spacing: -0.01em; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+.hp-link { padding: 0; border: 0; background: transparent; color: var(--fg-strong); font: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 2px; cursor: pointer; border-radius: 3px; }
+.hp-link:hover { text-decoration-color: currentColor; }
+.hp-you { align-self: flex-end; max-width: 86%; padding: 8px 12px 9px; border-radius: 14px 14px 5px 14px; background: var(--you-bg); color: var(--you-fg); }
+.hp-you p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hp-wait { color: var(--fg-muted); }
+.hp-said .cv-diff { margin: 4px 0 6px; max-height: 260px; overflow: auto; font-size: 11.5px; }
+.hp-where { color: var(--fg-muted); font-size: 12px; }
+.hp-file { padding: 0; border: 0; background: transparent; color: var(--fg-strong); font: 11.5px var(--mono); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.hp-widen { display: flex; gap: 6px; margin: 6px 0 0; padding: 7px 9px; border-radius: 8px; background: color-mix(in srgb, var(--attention) 14%, transparent); color: var(--fg); font-size: 12px; }
+.hp-widen > svg { flex: none; margin-top: 3px; }
+.hp-widen ul { margin: 0; padding-left: 14px; }
+.hp-pairs { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.hp-pair { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.hp-quote { padding: 2px 6px; margin: 0 -6px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.hp-quote:hover { background: var(--bg-hover); }
+.hp-pair-rel { font-size: 11.5px; font-weight: 650; color: var(--fg-strong); }
+.hp-chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.hp-chip { padding: 6px 11px; border: 0; border-radius: 16px; background: var(--g2); box-shadow: inset 0 0 0 1px var(--border); color: var(--fg); font: 500 12.5px / 1.25 var(--font); text-align: left; cursor: pointer; transition: box-shadow var(--t-fast) ease; }
+.hp-chip:hover { box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.hp-chip:focus-visible,
+.hp-link:focus-visible,
+.hp-quote:focus-visible,
+.hp-rel:focus-visible,
+.hp-card-back:focus-visible,
+.hp-file:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.hp-composer { flex: none; display: flex; align-items: flex-end; gap: 6px; padding: 8px 8px 8px 12px; border-radius: 14px; background: var(--g0); box-shadow: inset 0 0 0 1px var(--border-strong); transition: box-shadow var(--t-fast); }
+.hp-composer:focus-within { box-shadow: inset 0 0 0 1px var(--g6), 0 0 0 3px var(--accent-soft); }
+.hp-field { flex: 1 1 auto; min-width: 0; min-height: 22px; max-height: 140px; resize: none; border: 0; outline: 0; padding: 2px 0; background: transparent; color: var(--fg-strong); font: 13px / 1.45 var(--font); }
+.hp-field::placeholder { color: var(--fg-faint); }
+.hp-field:disabled { cursor: default; }
+.hp-send { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 13px; background: var(--invert-bg); color: var(--invert-fg); cursor: pointer; transition: opacity var(--t-fast) ease, transform var(--t-fast) var(--ease-out); }
+.hp-send:active { transform: scale(0.94); }
+.hp-send:disabled { opacity: 0.35; cursor: default; }
+.hp-send:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-char:hover .hp-char-fig,
+  .hp-face:hover .pball { transform: none; }
+}

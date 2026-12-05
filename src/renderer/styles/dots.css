@@ -1,0 +1,59 @@
+/* The chrome's dot language (cells from lib/dots.ts). Square cells of 2 or 3 px with 1 px gaps, as the planet is
+   drawn: what moves in the accent, a quantity in the ink, near its limit in the attention colour. A moving part steps
+   from cell to cell (stepped timing, opacity or transform only); Reduce Motion stills every one of them. Rules that
+   replace a part's old look stand beside that part (app.css, conversation.css, commit-threads.css); the cells
+   themselves are here. */
+
+.pxl { --pxl-off: color-mix(in srgb, var(--fg-strong) 22%, transparent); display: inline-grid; gap: 1px; flex: none; line-height: 0; vertical-align: middle; }
+.pxl > i { display: block; width: 2px; height: 2px; background: var(--pxl-off); }
+.pxl > i.x { background: transparent; }
+
+/* The twinkle: each cell on its own offset from the page's clock. */
+.pxl-twinkle { grid-template-columns: repeat(5, 2px); }
+.pxl-twinkle.small { grid-template-columns: repeat(3, 2px); }
+.pxl-twinkle > i { background: var(--accent); animation: pxl-twinkle 1.6s steps(2) infinite; }
+.pxl-twinkle > i.x { background: transparent; animation: none; }
+@keyframes pxl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+
+/* Context use: the planet's disc filled from below; near the limit in the attention colour. */
+.pxl-disc { grid-template-columns: repeat(5, 2px); }
+.pxl-disc > i.on { background: var(--fg-muted); }
+.full > .pxl-disc > i.on { background: var(--attention); }
+
+/* The weekly limit: 28 cells round a square of eight, clockwise from the top middle; the number inside. */
+.pxl-ring { position: absolute; inset: 0; margin: auto; grid-template-columns: repeat(8, 2px); width: 23px; height: 23px; }
+.pxl-ring > i:not(.x) { background: color-mix(in srgb, var(--fg-strong, var(--fg)) 20%, transparent); }
+.pxl-ring > i.on { background: var(--fg-strong, var(--fg)); }
+.full > .pxl-ring > i:not(.x) { background: color-mix(in srgb, var(--attention) 26%, transparent); }
+.full > .pxl-ring > i.on { background: var(--attention); }
+
+/* Plan usage: a row of 3 px cells (a wide one in the usage card). */
+.pxl-row { grid-auto-flow: column; grid-auto-columns: 3px; }
+.pxl-row > i { width: 3px; height: 3px; background: color-mix(in srgb, var(--fg-muted) 30%, transparent); }
+.pxl-row > i.on { background: var(--fg-muted); }
+
+/* A terminal's state by its shape. Working: a small twinkle in the ink (a dev server runs for hours, so the ink keeps
+   it quieter than the conversations' accent); waiting: a cross whose rim blinks; ended: a hollow ring; idle: a square
+   of four. */
+span.dot.pxd { width: auto; height: auto; border: 0; border-radius: 0; background: none; animation: none; display: inline-grid; place-items: center; }
+span.dot.pxd::after { content: none; }
+:root[data-material='glass'] .dot.pxd.attention { box-shadow: none; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--attention) 55%, transparent)); }
+.dot.pxd .pxl-twinkle > i:not(.x) { background: var(--fg-strong); }
+.pxl-ripple { grid-template-columns: repeat(5, 2px); }
+.pxl-ripple > i { background: transparent; }
+.pxl-ripple > i.core, .pxl-ripple > i.edge { background: var(--attention); }
+.pxl-ripple > i.edge { animation: pxl-ripple 1.6s steps(1) infinite; }
+@keyframes pxl-ripple { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.pxl-hollow { grid-template-columns: repeat(3, 2px); }
+.pxl-hollow > i:not(.x) { background: var(--fg-faint); }
+.pxl-idle { grid-template-columns: repeat(2, 2px); }
+.pxl-idle > i { background: var(--fg-faint); }
+
+/* An empty list's small planet above its words: the symbol's eight cells across, as 3 px cells with 1 px gaps. */
+.empty-planet { align-self: center; margin: 0 auto 4px; opacity: 0.9; }
+.empty-planet rect { width: 8.333px; height: 8.333px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pxl-twinkle > i, .pxl-ripple > i.edge { animation: none; }
+  .pxl-ripple > i.edge { opacity: 0.55; }
+}

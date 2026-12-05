@@ -1,0 +1,113 @@
+/* The team's commit threads (components/commit-threads.ts), shown as the History tab of the Git panel (see app.css).
+   No card of its own: the conversation's ground and one hairline; the threads float on it with a shadow, in the
+   lead's colour (a child's a little paler). Text only on the lead's rows; a press opens a row's details under it. */
+.cvt {
+  --cvt-lead: var(--cvt-night, #79dab7);
+  --cvt-child: oklch(from var(--cvt-lead) min(0.92, calc(l + 0.06)) calc(c * 0.55) h);
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+@media (prefers-color-scheme: light) {
+  .cvt { --cvt-lead: var(--cvt-day, #007657); }
+}
+
+.cvt-head { flex: none; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; height: 50px; padding: 0 14px; min-width: 0; }
+.cvt-gap { flex: 1; }
+.cvt-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cvt-rows { position: relative; padding-bottom: 14px; }
+.cvt-threads { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+
+.cvt-row { position: relative; padding-left: var(--cvt-tx, 80px); cursor: pointer; outline: none; }
+.cvt-row:hover,
+.cvt-row.sel { background: linear-gradient(90deg, transparent, var(--bg-hover) 40%); }
+.cvt-row:focus-visible { box-shadow: inset 0 0 0 2px var(--accent-ring); }
+.cvt-row.base { cursor: default; }
+.cvt-row.base:hover { background: none; }
+.cvt-line { display: flex; align-items: center; gap: 8px; height: 32px; padding-right: 14px; min-width: 0; font-size: 13px; color: var(--fg); }
+.cvt-row.child.k-commit .cvt-line { height: 17px; }
+.cvt-row.label .cvt-line { height: 42px; }
+.cvt-row.base .cvt-line,
+.cvt-row.k-local .cvt-line { height: 30px; }
+.cvt-row.k-local.tall .cvt-line { height: 46px; }
+.cvt-row.k-committing .cvt-line { height: 34px; }
+.cvt-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cvt-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.cvt-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.cvt-l2 { padding-left: 20px; color: var(--fg-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.cvt-l2.on { color: var(--fg-muted); font-weight: 600; }
+.cvt-time { flex: none; color: var(--fg-faint); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.cvt-soft { color: var(--fg-faint); font-size: 12px; white-space: nowrap; }
+.cvt-busy { color: var(--fg-muted); font-weight: 600; }
+.cvt-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--fg);
+  font: 11.5px/1.55 var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.cvt-chip.strong { font-size: 12.5px; font-weight: 600; }
+/* Where two would meet: the ink stays the text's, the ground takes the attention colour. */
+.cvt-chip.warn { background: color-mix(in srgb, var(--attention) 24%, transparent); box-shadow: none; font-family: var(--font); }
+
+/* What a row holds, under it. */
+.cvt-detail { display: flex; flex-direction: column; gap: 4px; padding: 2px 14px 12px 0; color: var(--fg-muted); font-size: 12.5px; cursor: default; }
+.cvt-detail.fresh { animation: cvt-in var(--t-base) var(--ease-out); }
+@keyframes cvt-in { from { opacity: 0; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cvt-detail.fresh { animation: cvt-fade var(--t-fast) ease; }
+}
+@keyframes cvt-fade { from { opacity: 0; } }
+.cvt-who { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--fg); font-weight: 600; }
+.cvt-who .cvt-soft { font-weight: 400; }
+.cvt-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cvt-where { overflow: hidden; color: var(--fg-faint); font: 11.5px var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.cvt-subject { color: var(--fg); font-weight: 500; }
+.cvt-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.cvt-meta code { color: var(--fg); font: 12px var(--mono); }
+.cvt-copy { display: inline-grid; padding: 0 2px; border: 0; background: none; color: var(--fg-faint); cursor: pointer; }
+.cvt-copy:hover { color: var(--fg); }
+.cvt-add { color: var(--fg); }
+.cvt-del { color: var(--fg-faint); }
+.cvt-files { display: flex; flex-direction: column; font: 11.5px var(--mono); }
+.cvt-files div { display: flex; gap: 8px; }
+.cvt-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cvt-body { max-height: 8em; overflow: auto; color: var(--fg-muted); white-space: pre-wrap; }
+.cvt-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.cvt-act { padding: 2px 9px; border: 0; border-radius: var(--radius-sm); background: var(--bg-hover); color: var(--fg); font: 12px var(--font); cursor: pointer; }
+.cvt-act:hover { background: var(--bg-active); }
+.cvt-act:active { transform: scale(0.97); }
+.cvt-act.go { box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.cvt-said:empty { display: none; }
+.cvt-said { color: var(--fg-muted); }
+
+/* Threads and beads: a lead's bead is square, a child's round; a merge is a ring with its bead inside; a commit made
+   by hand is an empty ring. */
+.cvt-thread { fill: none; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)); }
+.cvt-thread.lead { stroke: var(--cvt-lead); }
+.cvt-thread.child { stroke: var(--cvt-child); stroke-width: 1.8; }
+.cvt-thread.open { stroke-dasharray: 3 4; }
+.cvt-bead { --cvt-b: var(--cvt-child); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28)); }
+.cvt-bead.lead { --cvt-b: var(--cvt-lead); }
+.cvt-bead .dot { fill: var(--cvt-b); }
+.cvt-bead .ring { fill: var(--bg); stroke: var(--cvt-b); stroke-width: 2; }
+.cvt-bead .hand { fill: var(--bg); stroke: var(--fg-muted); stroke-width: 1.4; }
+.cvt-bead .open { fill: var(--bg); stroke: var(--cvt-b); stroke-width: 1.6; stroke-dasharray: 2.5 2.5; }
+/* Being committed: one lit cell steps round a ring of eight. */
+.cvt-bead .orb-ground { fill: var(--bg); }
+.cvt-bead .orb { fill: var(--cvt-b); opacity: 0.22; animation: cvt-orbit 0.96s steps(1) infinite; }
+.cvt-bead .selring { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+@keyframes cvt-orbit { 0%, 12.4% { opacity: 1; } 12.5%, 100% { opacity: 0.22; } }
+@media (prefers-reduced-motion: reduce) {
+  .cvt-bead .orb { animation: none; }
+  .cvt-bead .orb.rest { opacity: 1; }
+}

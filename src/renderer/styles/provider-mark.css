@@ -1,0 +1,9 @@
+/* A provider's mark beside its name (lib/provider-mark.ts): a one-colour mark is a mask filled with the ink of the
+   words it precedes, so it reads wherever they do, on every material and in both looks; a mark in its owner's colours
+   is drawn as it is; an unknown provider shows its first letter in a hairline square of the same ink. Every page that
+   draws one loads this file with the module. */
+.pvm { display: inline-block; flex: none; vertical-align: -0.15em; }
+.pvm-ink { background-color: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.pvm-colour { background-size: contain; background-repeat: no-repeat; background-position: center; }
+.pvm-letter { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 28%; box-shadow: inset 0 0 0 1px currentColor; line-height: 1; font-weight: 650; text-wrap: nowrap; }
+.pvm-letter::before { content: attr(data-letter) / ''; }

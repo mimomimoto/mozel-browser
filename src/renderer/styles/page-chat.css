@@ -1,0 +1,67 @@
+/* A page's own conversation (components/stage.ts renderChat): a narrow panel at the right of a page's pane, under its
+   bar. The page's native view ends where the panel begins (the stage reports it narrower), so nothing of the page lies
+   over it. The conversation in it is drawn as a tab's (components/conversation.ts), compact: the panel is its
+   container, so the conversation's narrow container rules apply. Every class here begins with pchat- (the panel) or
+   cv-page-chat / cv-empty-page (the conversation's own compact parts). */
+
+.pchat {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--pchat-w, 360px);
+  display: flex;
+  flex-direction: column;
+  background: var(--g0);
+  /* The line between the page and the panel: the edge the page's view ends at. */
+  box-shadow: inset 1px 0 0 var(--border-strong);
+}
+.pchat[hidden] { display: none; }
+/* What the chrome draws in the page's place (an error, the reader view, the faint name while views step aside) keeps
+   to the page's side of the panel. */
+.pane.chat-open .pane-body > .state { right: var(--pchat-w, 360px); }
+/* A board's conversation: the board's pane ends where the panel begins. */
+.pane.chat-open .pane-body > .board-pane { right: var(--pchat-w, 360px); }
+
+/* Its head: the agent's sign and name, and the panel's ×. No label: the sign is the Agent button's (✦). */
+.pchat-head { flex: none; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 5px 0 12px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--fg-muted); }
+.pchat-who { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-wrap: nowrap; text-overflow: ellipsis; }
+.pchat-close { flex: none; }
+
+/* The conversation: positioned for the conversation view that fills it, and its container. */
+.pchat-host { position: relative; flex: 1 1 auto; min-height: 0; container-type: inline-size; }
+
+/* The grip: the panel's left edge, 6 px of it (the page's view covers what lies left of the panel). Hovered, dragged
+   or focused, its line takes the accent ring. */
+.pchat-grip { position: absolute; top: 0; bottom: 0; left: 0; width: 6px; z-index: 2; cursor: col-resize; outline: none; }
+.pchat-grip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: transparent; transition: background var(--t-fast) ease; }
+.pchat-grip:hover::after, .pchat-grip.active::after, .pchat-grip:focus-visible::after { background: var(--accent-ring); }
+
+/* Compact: smaller words and margins than a conversation tab's, a column as wide as the panel. */
+.cv.cv-page-chat { font-size: 13.5px; }
+.cv.cv-page-chat .cv-col { padding: 14px 14px 10px; max-width: none; }
+.cv.cv-page-chat .cv-dock-col { padding: 0 10px; }
+.cv.cv-page-chat .cv-dock { padding-bottom: 10px; }
+
+/* "About: …", "Now about: …": a small line above the question it went with, not a card. */
+.cv.cv-page-chat .cv-turn > .cv-notice.info { margin: 2px 0 8px; padding: 0; background: none; box-shadow: none; gap: 6px; font-size: 12px; color: var(--fg-muted); }
+.cv.cv-page-chat .cv-turn > .cv-notice.info svg { margin-top: 3px; }
+/* The turn's foot (its model, its tokens, its time) keeps each of its words whole in the narrow column. */
+.cv.cv-page-chat .cv-foot-line { flex-wrap: wrap; row-gap: 2px; }
+.cv.cv-page-chat .cv-foot-line > * { flex: none; white-space: nowrap; }
+
+/* A board's conversation: a drawing for the board, folded into a line in the agent's answer; the operations under it
+   on a press. */
+.cv.cv-page-chat .cv-board-ops { margin: 6px 0; font-size: 12px; color: var(--fg-muted); }
+.cv.cv-page-chat .cv-board-ops > summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: default; }
+.cv.cv-page-chat .cv-board-ops > summary::-webkit-details-marker { display: none; }
+.cv.cv-page-chat .cv-board-ops > summary:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; border-radius: 4px; }
+.cv.cv-page-chat .cv-board-ops[open] > summary { margin-bottom: 4px; }
+.cv.cv-page-chat .cv-board-ops > pre { margin: 0; font-size: 11px; }
+
+/* Its empty state: what it is for, the page it is about, and that nothing goes before a question. */
+.cv-empty.cv-empty-page { padding: 20px 18px; gap: 3px; }
+.cv-empty.cv-empty-page .cv-empty-who { font-size: 14px; text-wrap: balance; }
+.cv-empty.cv-empty-page .cv-empty-where { max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.cv-empty.cv-empty-page .cv-empty-note { margin-top: 6px; font-size: 11.5px; color: var(--fg-faint); }

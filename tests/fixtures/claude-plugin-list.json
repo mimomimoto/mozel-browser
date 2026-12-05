@@ -1,0 +1,99 @@
+[
+  {
+    "id": "clangd-lsp@claude-plugins-official",
+    "version": "1.0.0",
+    "scope": "user",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/clangd-lsp/1.0.0",
+    "installedAt": "2026-11-09T12:49:39.387Z",
+    "lastUpdated": "2026-11-09T12:49:39.387Z",
+    "projectEnabled": false
+  },
+  {
+    "id": "claude-security@claude-plugins-official",
+    "version": "0.12.0",
+    "scope": "local",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/claude-security/0.12.0",
+    "installedAt": "2026-11-01T14:39:35.512Z",
+    "lastUpdated": "2026-11-01T14:39:35.512Z",
+    "projectPath": "/Users/me/work/apps/alpha",
+    "projectEnabled": false
+  },
+  {
+    "id": "impeccable@impeccable",
+    "version": "4.8.0",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/impeccable/impeccable/4.8.0",
+    "installedAt": "2026-10-30T13:24:56.923Z",
+    "lastUpdated": "2026-10-30T13:24:56.923Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  },
+  {
+    "id": "superpowers@claude-plugins-official",
+    "version": "7.0.0",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/superpowers/7.0.0",
+    "installedAt": "2026-10-30T13:24:00.396Z",
+    "lastUpdated": "2026-10-30T13:24:00.396Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@claude-plugins-official",
+    "version": "1.0.0",
+    "scope": "user",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/swift-lsp/1.0.0",
+    "installedAt": "2026-10-30T14:31:22.137Z",
+    "lastUpdated": "2026-10-30T14:31:22.137Z",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@claude-plugins-official",
+    "version": "1.0.0",
+    "scope": "project",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/swift-lsp/1.0.0",
+    "installedAt": "2026-10-30T17:09:05.820Z",
+    "lastUpdated": "2026-10-30T17:09:05.820Z",
+    "projectPath": "/Users/me/work/apps/beta",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@claude-plugins-official",
+    "version": "1.0.0",
+    "scope": "project",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/swift-lsp/1.0.0",
+    "installedAt": "2026-11-01T22:52:10.184Z",
+    "lastUpdated": "2026-11-01T22:52:10.184Z",
+    "projectPath": "/Users/me/work/apps/gamma",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@claude-plugins-official",
+    "version": "1.0.0",
+    "scope": "project",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/claude-plugins-official/swift-lsp/1.0.0",
+    "installedAt": "2026-11-02T21:35:34.196Z",
+    "lastUpdated": "2026-11-02T21:35:34.196Z",
+    "projectPath": "/Users/me/work/apps/delta",
+    "projectEnabled": false
+  },
+  {
+    "id": "taste-skill@taste-skill",
+    "version": "2.1.5",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/taste-skill/taste-skill/2.1.5",
+    "installedAt": "2026-10-30T13:25:09.019Z",
+    "lastUpdated": "2026-10-30T13:25:09.019Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  }
+]

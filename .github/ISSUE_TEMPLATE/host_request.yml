@@ -1,0 +1,31 @@
+name: Host request
+description: Ask for Mozel to show the agents of another host, beside T3 Code and Orca.
+title: "Host request: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mozel shows the agents you run in a host, today T3 Code and Orca. Tell us which one you use.
+        If someone has already asked for your host, add a 👍 to that issue instead: we add the ones people ask for most.
+  - type: input
+    id: host
+    attributes:
+      label: The host
+      description: Its name and a link to it.
+      placeholder: "Example: Conductor, https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: How you use it
+      description: The agents and providers you run there, and what you would like to do from Mozel.
+  - type: checkboxes
+    id: api
+    attributes:
+      label: What you know about it
+      description: Optional; it helps us judge the work.
+      options:
+        - label: It has a documented API, protocol or SDK for other apps (MCP, ACP, a local server, a CLI).
+        - label: It is open source.

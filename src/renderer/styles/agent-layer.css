@@ -1,0 +1,40 @@
+@import './tokens.css';
+
+/* The agent's cursor (renderer/agent-layer.ts, main/agent-layer.ts): a layer exactly over a page an agent drives.
+   It stands over a web page, not over Mozel's chrome, so every mark carries its own contrast (a white edge and a soft
+   shadow round the pointer, an ink chosen for each colour on the label). The layer takes the pointer while the agent
+   drives and shows nothing else: no veil. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; font: 600 11px/1 var(--font); cursor: not-allowed; }
+
+.ag-cursor { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: translate(-40px, -40px); will-change: transform; pointer-events: none; }
+.ag-cursor.glide { transition: transform var(--glide, 260ms) var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)); }
+.ag-pointer { position: absolute; left: -2px; top: -2px; width: 22px; height: 24px; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35)); }
+.ag-pointer path { fill: var(--agent); stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; }
+.ag-label { position: absolute; left: 16px; top: 18px; padding: 4px 7px; border-radius: 999px; background: var(--agent); color: var(--agent-ink); white-space: nowrap; box-shadow: 0 1px 3px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.55); }
+
+.ag-ripple { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid var(--agent); background: color-mix(in srgb, var(--agent) 22%, transparent); pointer-events: none; opacity: 0; }
+
+.ag-box { position: absolute; border-radius: 5px; pointer-events: none; box-shadow: 0 0 0 2px var(--agent), 0 0 0 6px color-mix(in srgb, var(--agent) 24%, transparent); opacity: 0; transition: opacity 160ms var(--ease-out); }
+.ag-box.typing { background: color-mix(in srgb, var(--agent) 10%, transparent); }
+.ag-box.shown { opacity: 1; }
+/* The caret of the field the agent types into: a bar of its colour at the field's start. */
+.ag-caret { position: absolute; left: 6px; top: 22%; bottom: 22%; width: 2px; border-radius: 1px; background: var(--agent); animation: ag-blink 1s steps(1) infinite; }
+.ag-read { position: absolute; border-radius: 6px; pointer-events: none; outline: 2px dashed color-mix(in srgb, var(--agent) 70%, transparent); outline-offset: -3px; opacity: 0; transition: opacity 200ms var(--ease-out); }
+.ag-read.shown { opacity: 1; }
+
+.ag-scroll { position: absolute; right: 14px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--agent); color: var(--agent-ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(255 255 255 / 0.55); pointer-events: none; opacity: 0; transition: opacity 160ms var(--ease-out); }
+.ag-scroll.shown { opacity: 1; }
+.ag-scroll svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Shown where the user pressed: the page is the agent's now, and how to take it back. */
+.ag-note { position: absolute; max-width: 300px; padding: 7px 10px; border-radius: 8px; background: rgb(24 30 33 / 0.92); color: #f4f6f7; font-weight: 500; font-size: 12px; line-height: 1.35; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); pointer-events: none; opacity: 0; transition: opacity 160ms var(--ease-out); }
+.ag-note.shown { opacity: 1; }
+
+@keyframes ag-blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-cursor.glide { transition: none; }
+  .ag-caret { animation: none; }
+}

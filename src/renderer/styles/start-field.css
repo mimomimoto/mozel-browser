@@ -1,0 +1,88 @@
+/* The field a new conversation begins in, its agent chip and the agent menu (components/start-field.ts). Every class
+   here begins with stf- (the field) or agc- (the agent chip and its menu). No backdrop filter: in a clear window it
+   stops Chromium from clearing the window. */
+
+/* (The desk's shelf of projects and the bot screens share the field's ground, so they are declared with it.) */
+.stf, .agc-menu, .dshelf, .obt {
+  --stf-ground: color-mix(in srgb, var(--g0) 82%, transparent);
+  --stf-raised: var(--g2);
+  --stf-menu: var(--mat-solid, var(--g1));
+  --stf-line: var(--border-strong);
+  --stf-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 40px rgba(0, 0, 0, 0.38);
+}
+@media (prefers-color-scheme: light) {
+  .stf, .agc-menu, .dshelf, .obt {
+    /* A cream paper: the light ramp where these stand (a pane's glass, the panel's paper) is grey. */
+    --stf-ground: rgba(255, 250, 242, 0.94);
+    --stf-raised: #fffaf2;
+    --stf-menu: #fffaf2;
+    --stf-shadow: 0 1px 2px rgba(18, 53, 65, 0.08), 0 12px 34px rgba(18, 53, 65, 0.14);
+  }
+}
+
+/* ----- the field ----- */
+.stf { position: relative; display: flex; flex-direction: column; border-radius: 18px; padding: 14px 14px 10px 18px; background: var(--stf-ground); box-shadow: inset 0 0 0 1px var(--stf-line), var(--stf-shadow); }
+.stf:focus-within { box-shadow: inset 0 0 0 1px var(--g6), var(--stf-shadow); }
+.stf-foot { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 6px 0 0 -6px; }
+.stf-spacer { flex: 1; }
+.stf-send { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--invert-bg); color: var(--invert-fg); transition: opacity var(--t-fast) ease; }
+.stf-send:active:not([disabled]) { transform: scale(0.96); }
+.stf-send[disabled] { opacity: 0.4; }
+.stf-send:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+
+/* ----- the agent chip ----- */
+.agc { position: relative; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.agc-chip { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 30px; padding: 0 10px; border-radius: 9px; font-size: 13px; color: var(--fg); white-space: nowrap; transition: background-color var(--t-fast) ease; }
+.agc-chip:hover, .agc-chip[aria-expanded='true'] { background: var(--bg-hover); }
+.agc-chip:active { transform: scale(0.97); }
+.agc-chip:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.agc-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.agc-sub { flex: none; color: var(--fg-faint); }
+.agc-chip > svg:last-child { flex: none; color: var(--fg-faint); margin-left: -2px; transform: rotate(90deg); }
+/* Its host is off or away, or its provider not ready: the chip says why beside it, before anything is sent. */
+.agc-why { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fg-strong); }
+
+/* ----- the agent menu ----- */
+.agc-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: -4px; width: 470px; max-width: calc(100vw - 24px); padding: 6px; border-radius: 14px; background: var(--stf-menu); box-shadow: inset 0 0 0 1px var(--stf-line), var(--stf-shadow); color: var(--fg); transform-origin: top left; text-align: left; }
+.agc-menu.agc-up { top: auto; bottom: calc(100% + 6px); transform-origin: bottom left; }
+.agc-menu.agc-in:not(.agc-still) { animation: agc-in 160ms var(--ease-out); }
+@keyframes agc-in { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .agc-menu.agc-in:not(.agc-still) { animation: agc-fade 120ms ease; }
+  @keyframes agc-fade { from { opacity: 0; } }
+}
+/* Each list caps its own height (a grid's max height does not shrink its auto row), and the room variable is the
+   height they get where there is less room around the chip (AgentChip.place). */
+.agc-cols { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 6px; }
+.agc-col { min-width: 0; max-height: min(420px, 60vh, var(--agc-room, 420px)); overflow-y: auto; }
+.agc-hosts { padding-right: 6px; box-shadow: 1px 0 0 var(--stf-line); }
+.agc-head { display: flex; align-items: center; gap: 7px; padding: 8px 8px 3px; font-size: 12px; color: var(--fg-muted); }
+.agc-host-mark { flex: none; border-radius: 3px; }
+.agc-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0 8px; border-radius: 8px; font-size: 13px; color: var(--fg); text-align: left; transition: background-color var(--t-fast) ease; }
+.agc-row:hover { background: var(--bg-hover); }
+.agc-row.on { background: var(--accent-soft); }
+.agc-row:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.agc-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agc-row-sub { flex: none; font-size: 12px; color: var(--fg-faint); }
+/* On a chosen row the faint ink falls below the contrast floor in the dark look, so it takes the muted tier there. */
+.agc-row.on .agc-row-sub { color: var(--fg-muted); }
+.agc-tick { flex: none; display: grid; color: var(--accent); }
+.agc-more { color: var(--fg-muted); }
+.agc-off { margin: 0; padding: 6px 8px 8px; font-size: 12px; color: var(--fg-faint); }
+/* At most three per row: Claude lists six efforts (low to ultrathink), and a row of six cuts their names. */
+.agc-effort { display: grid; grid-template-columns: repeat(var(--agc-efforts, 3), minmax(0, 1fr)); gap: 2px; margin: 8px 4px 2px; padding: 2px; border-radius: 9px; background: var(--bg-hover); }
+.agc-eff { min-width: 0; height: 26px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px; font-size: 12px; color: var(--fg-muted); }
+.agc-eff.on { background: var(--stf-raised); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); font-weight: 600; }
+.agc-eff:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.agc-foot { margin: 6px 4px 2px; padding-top: 7px; box-shadow: 0 -1px 0 var(--stf-line); font-size: 12px; color: var(--fg-faint); }
+
+/* Three levels, each with its own look: a host is a small quiet heading; its providers stand indented under it, the
+   chosen one marked by a bar at its start and the strongest ink, never the fill a model takes; a model is a full row
+   whose choice is a fill and a tick. */
+.agc-hosts .agc-head { padding: 10px 8px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--fg-faint); }
+.agc-hosts .agc-head:first-child { padding-top: 4px; }
+.agc-hosts .agc-row { position: relative; min-height: 28px; padding-left: 20px; font-size: 12.5px; color: var(--fg-muted); }
+.agc-hosts .agc-row.on { background: none; color: var(--fg-strong); font-weight: 600; }
+.agc-hosts .agc-row.on::before { content: ''; position: absolute; left: 8px; top: 7px; bottom: 7px; width: 2px; border-radius: 1px; background: var(--accent); }
+.agc-hosts .agc-row:hover { background: var(--bg-hover); }
+.agc-hosts .agc-off { padding-left: 20px; }

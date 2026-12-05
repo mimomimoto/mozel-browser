@@ -1,0 +1,309 @@
+/* Orca's bots (components/orca-bots.ts, components/orca-bots-shelf.ts). The page is one readable column like a
+   project's page (project.css): no cards, shelves told apart by their headings and space, rows by a tint under the
+   pointer. Every part is prefixed obt-; colours, radii and durations are the tokens'. */
+
+/* A bot's face: a rounded square in one of the four team hues, its letters in the strong ink; an emoji Orca keeps for
+   it stands as it is. Orca's mascot pictures are not bundled. A group's face is a round table with its members' hues
+   as dots: square is a bot, round a room, told apart at 16 pt without a word. */
+.obt-face { flex: none; display: inline-grid; place-items: center; border-radius: 28%; line-height: 1; font-weight: 700; letter-spacing: -0.02em; user-select: none; }
+.obt-face.tile { --h: var(--team-0); background: color-mix(in srgb, var(--h) 34%, var(--g1)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--h) 70%, transparent); color: var(--fg-strong); }
+.obt-face.emoji { background: none; }
+.obt-h0 { --h: var(--team-0); }
+.obt-h1 { --h: var(--team-1); }
+.obt-h2 { --h: var(--team-2); }
+.obt-h3 { --h: var(--team-3); }
+.obt-face.tile.obt-h0 { --h: var(--team-0); } .obt-face.tile.obt-h1 { --h: var(--team-1); } .obt-face.tile.obt-h2 { --h: var(--team-2); } .obt-face.tile.obt-h3 { --h: var(--team-3); }
+/* A custom colour (Colour › Custom…): the colour as it is, as Orca draws the bot's avatar colour, the letters in the
+   ink worked out for it (white or near-black, at least 4.5:1, shared/face-colour.ts); a hairline where the colour comes
+   within 1.6:1 of the glass of that appearance, so the face keeps its edge. */
+.obt-face.tile.custom { background: var(--h); color: var(--ink); box-shadow: none; }
+.obt-face.tile.custom.near-night { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent); }
+@media (prefers-color-scheme: light) {
+  .obt-face.tile.custom.near-night { box-shadow: none; }
+  .obt-face.tile.custom.near-day { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent); }
+}
+.obt-table { position: relative; flex: none; display: inline-block; border-radius: 50%; background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.obt-table > i { position: absolute; width: 33%; height: 33%; border-radius: 50%; background: var(--h, var(--team-0)); }
+.obt-table > i:nth-child(1) { left: 33.5%; top: 12%; }
+.obt-table > i:nth-child(2) { left: 14%; top: 50%; }
+.obt-table > i:nth-child(3) { left: 53%; top: 50%; }
+
+/* ----- the right sidebar: the bots first under Orca's rule ----- */
+.obt-shelf-side { display: contents; }
+.item.obt-bot .obt-ico { position: relative; }
+.item.obt-bot.paused .obt-face { opacity: 0.55; }
+.item.obt-bot.showing { background: var(--bg-hover); }
+/* At work: a thin line in the bot's own hue at the row's left edge; the row stays where it is. */
+.item.obt-bot.working::before { content: ''; position: absolute; left: 2px; top: 7px; bottom: 7px; width: 2px; border-radius: 1px; background: var(--h, var(--accent)); }
+/* What a bot asks of the user is its line's first word ("Asks: …"): the line in the stronger ink. */
+.item.obt-bot.asks .item-line-text { color: var(--fg); }
+.obt-ask-dot { flex: none; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--attention); }
+/* Orca's rule says which bots are at work and how many ask: small faces, then the words, before the rule's line. */
+.side-rule > .obt-sum { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; color: var(--fg-muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; }
+.side-rule > .obt-sum[hidden] { display: none; }
+.obt-sum-faces { display: inline-flex; flex: none; }
+.obt-sum-faces > .obt-face + .obt-face { margin-left: -2px; box-shadow: 0 0 0 1.5px var(--g1), inset 0 0 0 1px color-mix(in srgb, var(--h) 70%, transparent); }
+.obt-sum-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.obt-sum-ask { display: inline-flex; align-items: center; gap: 4px; }
+.obt-new-dot { position: absolute; top: -2px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1.5px var(--g1); }
+/* What waits on the bot's row: its number alone at the row's end, like every count. */
+.obt-needs { flex: none; min-width: 16px; text-align: right; font-size: 11.5px; }
+/* A bot's chats opened in Mozel stand under its row, a step in, as a folder's rows do (its Home Chat is its row). */
+.obt-nest { display: flex; flex-direction: column; padding-left: 14px; }
+/* A bot's ⚙ (its Settings page): like a project row's signs, shown under the pointer, on the keyboard's row, or when it
+   has focus itself. */
+.item.obt-bot .obt-gear { opacity: 0; transition: opacity var(--t-fast); }
+.item.obt-bot:hover .obt-gear, .item.obt-bot.kbd .obt-gear, .item.obt-bot:focus-within .obt-gear { opacity: 1; }
+/* (On the keyboard's row it is there at once: keyboard-driven changes never animate.) */
+.item.obt-bot.kbd .obt-gear { transition: none; }
+
+/* ----- the page: the Agent desk's ground and column ----- */
+/* Every bot screen stands as the desk does (app.css): one column 640 wide on the sea, its top room as high as the
+   desk's shelf (100 pt) ending at 29 % of the pane, then the field at the desk's field's place and size (1 pt in, the
+   same sides), one quiet row under it, one line of what happens. What a bot's page holds beyond that (its shelves) and
+   a room's thread lie on the field's own paper. */
+.obt { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 640px); grid-template-rows: max(0px, calc(29% - 100px)); justify-content: center; align-content: start; padding: 1px calc(9px + clamp(14px, calc(3% - 2.06px), 20px)); scrollbar-gutter: stable both-edges; color: var(--fg); font-size: 14px; container: obt / inline-size; }
+.obt::before { content: ''; grid-row: 1; }
+.obt-body { grid-row: 2; min-width: 0; display: flex; flex-direction: column; padding-bottom: 24px; }
+/* The head stands in the room the desk's shelf takes (84 pt and 16 under it), at its foot. */
+.obt-top { display: flex; align-items: flex-end; min-height: 84px; margin-bottom: 16px; padding: 0 4px; }
+.obt-head { display: flex; gap: 12px; }
+.obt-titled { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.obt-names { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.obt-title { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; color: var(--fg-strong); text-wrap: balance; }
+.obt-where { margin: 0; font-size: 12.5px; color: var(--fg-muted); overflow-wrap: anywhere; }
+/* The bot's provider's own mark before what it runs on. */
+.obt-where > .pvm { margin-right: 4px; }
+.obt-tag { padding: 1px 7px; border-radius: 6px; background: var(--bg-active); color: var(--fg); font-size: 11.5px; font-weight: 500; letter-spacing: 0; }
+/* A room's head: its round face, its members and how it answers, Stop at the right. */
+/* (Stop and Delete Group stand here, not under the thread: anything below a long thread would meet the planet.) */
+.obt-head-acts { flex: none; align-self: center; display: inline-flex; gap: 2px; }
+/* Beside the title the quiet ink falls below 4.5:1 over a light desktop in the dark look: the row's own ink there. */
+.obt-head-acts > .obt-quiet-btn { color: var(--fg); }
+
+/* The field: the desk's (styles/start-field.css), its words like the desk's prompt. */
+.obt-compose.stf { gap: 0; }
+.obt-field { display: block; width: 100%; min-height: 56px; max-height: 44vh; resize: none; border: 0; outline: 0; background: none; padding: 2px 0 0; color: var(--fg); font: 16px / 1.5 var(--font); field-sizing: content; }
+.obt-field::placeholder, .obt-input::placeholder { color: var(--fg-faint); }
+.obt-compose-foot { min-width: 0; }
+/* At the field's foot where the chip stands on the desk: what the bot runs on, said in the chip's words and size. */
+.obt-hint { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 30px; padding: 0 10px; font-size: 13px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obt-hint > .pvm { flex: none; }
+/* The button that begins: the desk's Start button. */
+.btn.obt-start { flex: none; height: 32px; padding: 0 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--invert-bg); color: var(--invert-fg); }
+.btn.obt-start:hover:not([disabled]) { background: var(--g9); }
+.btn.obt-start[disabled] { opacity: 0.4; }
+.btn.obt-start:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+/* Under the field: the desk's quiet line (app.css), and one line of what happens. */
+.obt-quiet-say { display: inline-flex; align-items: center; height: 26px; padding: 0 6px; font-size: 12.5px; color: var(--fg-muted); }
+.obt-desk-hint { margin: 8px 8px 0; color: var(--fg-muted); font-size: 12px; line-height: 1.45; text-align: center; text-wrap: pretty; }
+.obt-desk-hint:empty { display: none; }
+
+/* The rest of a bot's page, and a room's thread: on the field's paper, so that its words never stand on the water. */
+.obt-paper { display: flex; flex-direction: column; gap: 26px; margin-top: 28px; padding: 22px 24px 18px; border-radius: 18px; background: var(--stf-raised); box-shadow: inset 0 0 0 1px var(--stf-line), var(--stf-shadow); }
+.obt-thread { margin: 0 0 16px; padding: 18px 20px; }
+
+.obt-shelf { display: flex; flex-direction: column; gap: 6px; }
+/* A shelf's head, like a section head in Settings. */
+.obt-shelf-head { display: flex; align-items: baseline; gap: 7px; margin: 0 0 2px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--fg-strong); text-wrap: balance; }
+.obt-shelf-head .n, .obt-group-head .n, .obt-fold .n { font-weight: 500; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.obt-shelf[data-shelf='Needs you'] .obt-shelf-head { color: var(--fg-strong); }
+.obt-group { display: flex; flex-direction: column; gap: 2px; }
+.obt-group-head { display: flex; align-items: baseline; gap: 6px; margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--fg-muted); }
+.obt-rows { display: flex; flex-direction: column; gap: 1px; margin: 0 -10px; padding: 0; list-style: none; }
+.obt-quiet-btn > svg { flex: none; color: var(--fg-faint); }
+.obt-rows > li { display: flex; flex-direction: column; }
+.obt-row, .obt-sug, .obt-schedule, .obt-fact, .obt-change { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 7px 10px; border-radius: 9px; color: var(--fg); text-align: left; }
+.obt-sug, .obt-schedule, .obt-fact, .obt-change { flex-direction: row !important; }
+.obt-row:hover, .obt-sug:hover, .obt-schedule:hover, .obt-fact:hover, .obt-change:hover { background: var(--bg-hover); }
+.obt-row:focus-visible, .obt-link:focus-visible, .obt-fold:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.obt-row.open { background: var(--bg-hover); }
+.obt-row-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.obt-row-title { display: flex; gap: 6px; min-width: 0; font-size: 13.5px; font-weight: 500; color: var(--fg-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obt-num { flex: none; color: var(--fg-faint); font-weight: 500; font-variant-numeric: tabular-nums; }
+.obt-row-line { font-size: 12px; color: var(--fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obt-row-time { flex: none; font-size: 11.5px; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.obt-empty, .obt-gone { margin: 0; font-size: 13px; color: var(--fg-muted); }
+.obt-gone { padding-top: 40px; text-align: center; }
+.obt-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 0; font-size: 12.5px; color: var(--fg-muted); }
+.obt-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--fg-muted); }
+.obt-k { color: var(--fg-faint); }
+.obt-link { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; color: var(--fg); font-size: 12.5px; font-weight: 500; }
+.obt-link:hover { background: var(--bg-hover); color: var(--fg-strong); }
+.obt-fold { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 6px; margin-left: -6px; border-radius: 7px; color: var(--fg-muted); font-size: 12px; font-weight: 600; }
+.obt-fold:hover { background: var(--bg-hover); color: var(--fg); }
+.obt-fold[aria-expanded='true'] > svg { transform: rotate(90deg); }
+
+/* An item's state, by shape and the tokens' hues: Needs you the attention hue, In progress the accent. */
+.obt-state { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--fg-faint); }
+.obt-state.s-needs_you, .obt-state.c-needs-you, .obt-state.w-needs-you { background: var(--attention); box-shadow: none; }
+.obt-state.s-working, .obt-state.c-replying, .obt-state.w-running { background: var(--accent); box-shadow: none; }
+.obt-state.s-waiting { box-shadow: inset 0 0 0 1.5px var(--fg-muted); background: linear-gradient(90deg, var(--fg-muted) 50%, transparent 50%); }
+.obt-state.s-done, .obt-state.w-done { background: var(--fg-faint); box-shadow: none; }
+.obt-state.s-canceled, .obt-state.w-failed { border-radius: 2px; }
+
+/* An item open in place, under its row. */
+.obt-item { display: flex; flex-direction: column; gap: 8px; padding: 6px 10px 12px 29px; }
+.obt-item-says, .obt-item-done { margin: 0; font-size: 13px; line-height: 1.5; color: var(--fg); white-space: pre-wrap; }
+.obt-ask { padding: 0; }
+.obt-ask-text { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--fg-strong); white-space: pre-wrap; }
+.obt-decision { display: flex; flex-direction: column; gap: 6px; }
+.obt-decision-q { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--fg-strong); }
+.obt-replies, .obt-verbs, .obt-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.obt-answer { display: flex; align-items: flex-end; gap: 8px; }
+.obt-input { flex: 1 1 auto; min-height: 34px; padding: 7px 9px; resize: vertical; border-radius: 8px; background: var(--g1); border: 1px solid var(--border); color: var(--fg-strong); font: 13.5px / 1.45 var(--font); outline: 0; }
+.obt-input:focus { border-color: var(--g6); }
+.obt-events { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.obt-event { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 1.45; }
+.obt-event-by { flex: none; font-weight: 600; color: var(--fg-muted); }
+.obt-event-text { flex: 1 1 auto; min-width: 0; white-space: pre-wrap; color: var(--fg); }
+
+/* Up next: a new suggestion wears the accent dot, as its bot does in the sidebar. */
+.obt-sug-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; }
+.obt-sug.fresh .obt-sug-dot { background: var(--accent); }
+
+.obt-workers { display: flex; flex-direction: column; gap: 2px; margin: 0 0 4px; padding: 0 10px 0 29px; list-style: none; }
+.obt-worker { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg-muted); }
+
+.obt-sched-sign { flex: none; display: grid; place-items: center; color: var(--fg-muted); }
+.obt-form { display: flex; flex-direction: column; gap: 8px; padding: 10px 0 2px; }
+.obt-form .field { min-width: 0; }
+.obt-s-prompt { min-height: 54px; resize: vertical; }
+
+.obt-soul { padding: 10px 12px; border-radius: 10px; background: var(--g1); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; line-height: 1.55; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow-y: auto; }
+.obt-fact-text { font-size: 13.5px; color: var(--fg-strong); overflow-wrap: anywhere; }
+.obt-fact-input { flex: 1 1 auto; }
+.obt-fact-add { margin-top: 2px; }
+.obt-tidy { display: flex; flex-direction: column; gap: 6px; }
+
+.obt-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.obt-inline > .field { max-width: 320px; }
+
+/* ----- a bot's Settings page ----- */
+/* Laid out as a project's Settings page (project.css: its column, head, sections and rows) over the stage, on the
+   stage's own glass: no sea, no field, no paper (the sheets and a room keep the desk's sea). */
+.obt[data-view='bot'] { display: block; padding: 38px 0 0; background-image: none !important; }
+.obt[data-view='bot']::before { content: none; }
+.obt[data-view='bot'] > .obt-body { max-width: 760px; margin: 0 auto; padding: 44px 28px 64px; gap: 26px; }
+.obt-settings-head { gap: 4px; }
+.obt-settings-head > .pj-back > .obt-face { margin: 0 2px; }
+.obt-title-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.obt-title-row > .pj-title { flex: 1 1 auto; min-width: 0; }
+.obt-title-row > .obt-in-orca { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+/* A section's rows meet without a gap (their hairlines part them); a list or a line after them, 8 under. */
+.obt-sections > .pjs-section { gap: 0; }
+.obt-sections > .pjs-section > :not(.pjs-section-head) + :not(.pjs-row), .obt-sections > .pjs-section > :not(.pjs-section-head):not(.pjs-row) + .pjs-row { margin-top: 8px; }
+.obt-sections .pjs-control > .toggle { margin-block: 4px; }
+.obt-sections .pjs-control > .field:not(.obt-fact-add) { max-width: 320px; }
+.obt-sections .pjs-control > :is(.obt-rows, .pj-rows, .obt-soul, .obt-tidy, .obt-add-tool, .obt-fact-add, .obt-inline) { align-self: stretch; }
+.obt-sections .pjs-control > .pj-rows { margin: 0 -10px; }
+.obt-add-tool > .obt-tool-source { flex: 1 1 220px; max-width: none; }
+.obt-sections .obt-empty { font-size: 13px; line-height: 20px; }
+.obt-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--fg); }
+.obt-pick { display: flex; flex-direction: column; gap: 6px; }
+.obt-foot { display: flex; padding-top: 10px; border-top: 1px solid var(--border); }
+.obt-delete, .obt-group-delete { color: var(--fg-muted); }
+
+/* A group's room: the owner's words on the right, each bot's on the left under its name, as the conversation draws them. */
+.obt-room { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.obt-said { display: flex; flex-direction: column; gap: 3px; max-width: 80%; }
+.obt-said.you { align-self: flex-end; padding: 8px 12px; border-radius: 14px; background: var(--g3); }
+.obt-said.bot { align-self: flex-start; }
+.obt-said-by { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--fg-muted); }
+.obt-said-text { font-size: 14px; line-height: 1.5; color: var(--fg-strong); white-space: pre-wrap; overflow-wrap: anywhere; }
+.obt-said-text.obt-said-quiet { color: var(--fg-muted); }
+/* A member that asks the user: where its words will stand, "Critic asks you" and Show (no Allow here). */
+.obt-said.asks .obt-said-by { gap: 7px; color: var(--fg); font-weight: 500; }
+.obt-said-show { margin-left: 2px; }
+/* A member still writing: its face and three dots that breathe (opacity only; still under reduced motion). */
+.obt-dots { display: inline-flex; gap: 3px; padding-left: 2px; }
+.obt-dots > i { width: 4px; height: 4px; border-radius: 50%; background: var(--fg-muted); animation: obt-breathe 1.2s ease-in-out infinite; }
+.obt-dots > i:nth-child(2) { animation-delay: 0.2s; }
+.obt-dots > i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes obt-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .obt-dots > i { animation: none; opacity: 0.7; } }
+
+/* ----- the sheets: New Bot and New Bot Team, in the desk's shape ----- */
+/* The name is the head (a field that reads as the title); the face beside it follows as it is typed. */
+.obt-title-input { width: 100%; min-width: 0; padding: 0; margin: 0; border: 0; outline: 0; background: transparent; color: var(--fg-strong); font: 650 22px / 1.2 var(--font); letter-spacing: -0.01em; }
+.obt-title-input::placeholder { color: var(--fg-faint); }
+.obt-title-input:focus-visible { box-shadow: 0 2px 0 var(--accent-ring); }
+.obt-chips { flex-wrap: wrap; row-gap: 6px; }
+/* A chip of the field's foot that is a choice: the desk's agent chip with a select laid in it. */
+.obt-chip { position: relative; flex: 0 1 auto; display: inline-flex; align-items: center; gap: 7px; min-width: 0; height: 30px; padding: 0 10px; border-radius: 9px; color: var(--fg); font-size: 13px; white-space: nowrap; cursor: default; transition: background-color var(--t-fast) ease; }
+.obt-chip:hover { background: var(--bg-hover); }
+.obt-chip:focus-within { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.obt-chip > svg { flex: none; color: var(--fg-muted); }
+.obt-chip-select { appearance: none; -webkit-appearance: none; field-sizing: content; height: auto; min-height: 0; box-shadow: none; border: 0; outline: 0; background: none; color: inherit; font: inherit; padding: 0; cursor: default; max-width: 180px; text-overflow: ellipsis; }
+/* The face, in the quiet row: its word, then the four hues as small tiles (a radio group). */
+.obt-face-row { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 6px 0 10px; }
+.obt-face-label { font-size: 12.5px; color: var(--fg-muted); }
+.obt-hues { display: inline-flex; gap: 6px; }
+.obt-face-row .obt-hues { gap: 4px; }
+.obt-hue { padding: 2px; border-radius: 8px; transition: box-shadow var(--t-fast); }
+.obt-hue:hover { box-shadow: 0 0 0 1px var(--border-strong); }
+.obt-hue.on { box-shadow: 0 0 0 2px var(--accent-ring); }
+.obt-hue:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+/* The Colour row: the four hues, then Custom…: a ring of the hue circle until a colour of its own is chosen. */
+.obt-colours { display: inline-flex; align-items: center; gap: 6px; }
+.obt-face-row .obt-colours { gap: 4px; }
+.obt-hue-custom { display: inline-grid; place-items: center; }
+.obt-cc-wheel { display: block; flex: none; background: conic-gradient(from 20deg, #e5484d, #f08c2a, #e8c22c, #57b947, #22a6a0, #3d8bd8, #7a5fd6, #c64fa8, #e5484d); -webkit-mask: radial-gradient(circle at center, transparent 32%, #000 34%); mask: radial-gradient(circle at center, transparent 32%, #000 34%); }
+
+/* The Custom colour chooser (components/bot-colour.ts): a small card under the swatch, in the chrome's floating paper.
+   Five rows of twelve colours, then the face as it will look, its name and hex, a hex field and Choose. It comes in by
+   opacity and a 4 pt rise (120 ms); opened from the keyboard it is there at once. */
+.obt-cc { position: fixed; z-index: 60; width: 292px; padding: 10px; border-radius: 12px; background: var(--mat-solid, var(--bg-elevated)); box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgba(0, 0, 0, 0.3); color: var(--fg); font-size: 12.5px; opacity: 0; transform: translateY(-4px); transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out); }
+.obt-cc.shown { opacity: 1; transform: none; }
+.obt-cc.instant { transition: none; }
+.obt-cc-grid { display: grid; gap: 4px; }
+.obt-cc-cell { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 5px; background: var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg-strong) 12%, transparent); }
+.obt-cc-cell:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg-strong) 45%, transparent); }
+.obt-cc-cell.on { box-shadow: 0 0 0 2px var(--accent-ring); }
+.obt-cc-cell:focus-visible { outline: 2px solid var(--fg-strong); outline-offset: 1px; }
+.obt-cc-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.obt-cc-face { flex: none; display: inline-grid; }
+.obt-cc-words { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.obt-cc-said { color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.obt-cc-entry { display: flex; align-items: center; gap: 6px; }
+/* The shared field rule (app.css) comes after this file and gives a field at least 200 pt: the card's own rule
+   outweighs it. */
+.obt-cc .obt-cc-hex { flex: 1 1 auto; width: auto; min-width: 0; height: 26px; padding: 0 8px; font-family: var(--mono); font-size: 12.5px; }
+.obt-cc .obt-cc-hex[aria-invalid='true'] { box-shadow: inset 0 0 0 1px var(--destroy-bg); }
+.obt-cc-choose { flex: none; }
+/* New Bot Team's field: the members as chips with their faces (pressed: the desk's chosen chip, an ink ring). */
+.obt-card-label { margin: 0 0 8px; font-size: 12.5px; color: var(--fg-muted); }
+.obt-pick-faces { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; align-content: flex-start; }
+.obt-pick-face { flex: 0 1 auto; min-width: 0; max-width: 100%; height: 32px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 6px; border-radius: 9px; color: var(--fg-muted); font-size: 13px; box-shadow: inset 0 0 0 1px var(--stf-line); transition: background-color var(--t-fast) ease; }
+.obt-pick-face:hover { background: var(--bg-hover); color: var(--fg); }
+.obt-pick-face:active { transform: scale(0.97); }
+.obt-pick-face > .obt-face { opacity: 0.6; }
+.obt-pick-face.on { box-shadow: inset 0 0 0 1.5px var(--fg-strong); color: var(--fg-strong); font-weight: 600; }
+.obt-pick-face.on > .obt-face { opacity: 1; }
+.obt-pick-face:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.obt-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.obt-none { display: flex; align-items: flex-start; min-height: 56px; }
+/* How it answers: the effort row of the desk's agent menu: a tray, the chosen one raised. */
+.obt-modes { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--bg-hover); }
+.obt-modes > .seg { height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; color: var(--fg-muted); white-space: nowrap; }
+.obt-modes > .seg:hover { color: var(--fg); }
+.obt-modes > .seg.on { background: var(--stf-raised); color: var(--fg-strong); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.obt-modes > .seg:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+
+/* ----- a bot's chat: its head in the pane's bar ----- */
+.pane-address.bot-head { display: grid; grid-template-columns: 20px minmax(0, max-content) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; row-gap: 0; align-items: center; height: 34px; }
+.pane-address.bot-head > .lead { grid-row: 1 / 3; width: 20px; height: 20px; }
+.pane-address.bot-head > .host { grid-row: 1; grid-column: 2; max-width: none; font-size: 12.5px; color: var(--fg-strong); }
+.pane-address.bot-head > .pane-title { grid-row: 1; grid-column: 3; color: var(--fg-muted); }
+.pane-address.bot-head > .pane-title::before { content: '· '; }
+.pane-address.bot-head > .note { grid-row: 2; grid-column: 2 / 4; font-size: 11px; color: var(--fg-muted); }
+.pane-address.bot-head > :is(.says, .loading-bar) { grid-column: 1 / -1; }
+.pane-header .obt-pill { height: 24px; border-radius: 12px; padding: 0 9px; gap: 5px; background: var(--bg-hover); color: var(--fg); font-size: 11.5px; }
+.pane-header .obt-pill:hover { background: var(--bg-active); }
+.pane-header .obt-pill > svg { width: 11px; height: 11px; }
+.obt-pill-n { font-size: 11px; }
+
+@container obt (max-width: 520px) {
+  .obt-sections .pjs-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .obt-paper { padding: 18px 16px 14px; }
+}

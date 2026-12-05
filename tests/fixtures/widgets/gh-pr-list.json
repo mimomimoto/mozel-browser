@@ -1,0 +1,11 @@
+[
+ {
+  "isDraft": true,
+  "number": 42,
+  "reviewDecision": "",
+  "statusCheckRollup": [],
+  "title": "feat(ui): add a compact layout for the settings page",
+  "updatedAt": "2026-11-21T20:55:28Z",
+  "url": "https://github.com/acme/atlas/pull/42"
+ }
+]

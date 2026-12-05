@@ -1,0 +1,120 @@
+/* An agent's sign, the logo's ball of pixels (lib/pixel-ball.ts). The cells are a mask (written by lib/pixel-ball.ts,
+   the ball always whole) over one colour: the ink, or the team's hue (tokens.css) while the agent works. A child's hue
+   is its lead's made paler. Motion: once a period (4.2 s) a light crosses the ball and leaves it as a sweep through the
+   row's ground, then rest; transform only, on the ball's own phase. Still under reduced motion and while the window is
+   behind. */
+
+.pball { position: relative; display: inline-block; flex: none; vertical-align: middle; --pb-c: var(--fg-muted); }
+.pball.pb-h0 { --pb-hue: var(--team-0); }
+.pball.pb-h1 { --pb-hue: var(--team-1); }
+.pball.pb-h2 { --pb-hue: var(--team-2); }
+.pball.pb-h3 { --pb-hue: var(--team-3); }
+.pball.pb-h4 { --pb-hue: var(--team-4); }
+.pball.pb-h5 { --pb-hue: var(--team-5); }
+.pball.pb-h6 { --pb-hue: var(--team-6); }
+.pball.pb-h7 { --pb-hue: var(--team-7); }
+.pball.s-works[data-hue], .pball.toned[data-hue] { --pb-c: var(--pb-hue); }
+.pball.pb-child.s-works[data-hue] { --pb-c: color-mix(in srgb, var(--pb-hue) 62%, transparent); }
+/* Kept for later: not started, the ball faint. */
+.pball.s-wait > .pb-cells { opacity: 0.5; }
+/* A ball in the ink stands back from the hued ones: in the dark look the cream ink at full strength reads brighter
+   than any hue at work. */
+.pball:not([data-hue]):not(.s-wait) > .pb-cells { opacity: 0.72; }
+
+.pb-cells {
+  position: absolute;
+  left: var(--pb-at);
+  top: var(--pb-at);
+  width: var(--pb-box);
+  height: var(--pb-box);
+  display: block;
+  overflow: hidden;
+  background: var(--pb-c);
+  -webkit-mask: var(--pb-mask-night) 0 0 / 100% 100% no-repeat;
+  mask: var(--pb-mask-night) 0 0 / 100% 100% no-repeat;
+}
+@media (prefers-color-scheme: light) {
+  .pb-cells { -webkit-mask-image: var(--pb-mask-day); mask-image: var(--pb-mask-day); }
+}
+/* One device pixel per point: half-pixel gaps only blur, so the cells close up into a shaded disc (as the brand's
+   glyph does). */
+@media (max-resolution: 1.5dppx) {
+  .pb-cells { -webkit-mask-image: var(--pb-mask-night-1x); mask-image: var(--pb-mask-night-1x); }
+}
+@media (max-resolution: 1.5dppx) and (prefers-color-scheme: light) {
+  .pb-cells { -webkit-mask-image: var(--pb-mask-day-1x); mask-image: var(--pb-mask-day-1x); }
+}
+/* The light that crosses it: a band at 135 degrees, from beyond its upper left to beyond its lower right, in the first
+   eighth of the period. */
+.pb-cells > i { position: absolute; left: -100%; top: -100%; width: 300%; height: 300%; display: block; background: linear-gradient(135deg, transparent 38%, var(--pb-glint) 47%, var(--pb-glint) 53%, transparent 62%); transform: translate(-34%, -34%); }
+.pball.moves .pb-cells > i { animation: pb-light 4.2s linear infinite; animation-delay: var(--pb-ph, 0s); }
+@keyframes pb-light {
+  0% { transform: translate(-34%, -34%); }
+  12%, 100% { transform: translate(34%, 34%); }
+}
+
+/* Waiting for the user: the app's one waiting mark, a small still dot in the attention ink at the top right (where a
+   count stands on a host's mark), lifted off the ball by a hairline of the ground. Told apart from a stopped ball by
+   place and shape (top right and round, against the fallen square cell at the lower right), not by colour alone;
+   still, like every ball at rest. */
+.pb-asks { position: absolute; right: -1px; top: -1px; width: 5px; height: 5px; border-radius: 50%; background: var(--attention); box-shadow: 0 0 0 1.5px var(--pb-ground, var(--mat-solid, var(--bg-sidebar))); }
+/* Stopped on an error: one square cell fallen out of the ball, in the destructive colour. It stands clear of the
+   circle (the box's corner is empty), so it needs no ring of the ground, which would read as a pale square in the
+   light look. */
+.pb-fell { position: absolute; right: -2px; bottom: -2px; width: calc(var(--pb-cell) + 1.5px); height: calc(var(--pb-cell) + 1.5px); border-radius: 1px; background: var(--pb-bad); }
+
+/* What runs below a lead: one cell each beside its right side, in its colour made paler; as the light leaves the
+   ball, each dims briefly in turn, top to bottom. */
+.pb-sat { position: absolute; left: calc(var(--pb-edge) + 1.5px); width: 3px; height: 3px; border-radius: 0.5px; background: color-mix(in srgb, var(--pb-c) 70%, transparent); }
+.pb-sat.s0 { top: calc(var(--pb-mid) - 5.5px); }
+.pb-sat.s1 { top: calc(var(--pb-mid) - 1.5px); }
+.pb-sat.s2 { top: calc(var(--pb-mid) + 2.5px); }
+.pball.moves > .pb-sat { animation: pb-sat0 4.2s linear infinite; animation-delay: var(--pb-ph, 0s); }
+.pball.moves > .pb-sat.s1 { animation-name: pb-sat1; }
+.pball.moves > .pb-sat.s2 { animation-name: pb-sat2; }
+@keyframes pb-sat0 { 0%, 7% { opacity: 1; } 9% { opacity: 0.35; } 16%, 100% { opacity: 1; } }
+@keyframes pb-sat1 { 0%, 9% { opacity: 1; } 11% { opacity: 0.35; } 18%, 100% { opacity: 1; } }
+@keyframes pb-sat2 { 0%, 11% { opacity: 1; } 13% { opacity: 0.35; } 20%, 100% { opacity: 1; } }
+.pb-more { position: absolute; left: 100%; bottom: -3px; margin-left: 1px; font-size: 9.5px; line-height: 1; font-weight: 600; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+
+/* The sweep: out of the ball's middle into the row's ground to its end, through a mosaic of 3 px cells (fading in over
+   its first 10 px, so it leaves the ball rather than starting at a line), then rest. Placed by the row (app.css). */
+.pb-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 0 8px 8px 0;
+  --pb-c: var(--fg-muted);
+  --pb-tint: 16%;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px), repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4px), linear-gradient(90deg, transparent, #000 10px);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 4px), repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 4px), linear-gradient(90deg, transparent, #000 10px);
+  mask-composite: intersect;
+}
+.pb-sweep.pb-h0 { --pb-c: var(--team-0); }
+.pb-sweep.pb-h1 { --pb-c: var(--team-1); }
+.pb-sweep.pb-h2 { --pb-c: var(--team-2); }
+.pb-sweep.pb-h3 { --pb-c: var(--team-3); }
+.pb-sweep.pb-h4 { --pb-c: var(--team-4); }
+.pb-sweep.pb-h5 { --pb-c: var(--team-5); }
+.pb-sweep.pb-h6 { --pb-c: var(--team-6); }
+.pb-sweep.pb-h7 { --pb-c: var(--team-7); }
+.pb-sweep.pb-child { --pb-tint: 9%; }
+.pb-sweep > i { position: absolute; inset: 0; display: block; background: linear-gradient(90deg, transparent calc(100% - 110px), color-mix(in srgb, var(--pb-c) var(--pb-tint), transparent) calc(100% - 64px), color-mix(in srgb, var(--pb-c) var(--pb-tint), transparent) calc(100% - 40px), transparent); transform: translateX(-100%); animation: pb-sweep 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-delay: var(--pb-ph, 0s); }
+@keyframes pb-sweep {
+  0%, 7% { transform: translateX(-100%); }
+  52%, 100% { transform: translateX(calc(0% + 110px)); }
+}
+
+/* The window behind another, or hidden: everything holds where it is. */
+.window-away :is(.pb-cells > i, .pb-sat, .pb-sweep > i) { animation-play-state: paused; }
+
+/* Reduced motion: the ball in its colour, and the tint melting out of it into the ground; nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .pball.moves .pb-cells > i { animation: none; opacity: 0; }
+  .pball.moves > .pb-sat { animation: none; }
+  .pb-sweep > i { animation: none; transform: none; background: linear-gradient(90deg, color-mix(in srgb, var(--pb-c) var(--pb-tint), transparent), transparent 46%); }
+}

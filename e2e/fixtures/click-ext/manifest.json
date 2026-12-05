@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Click Probe",
+  "version": "1.0",
+  "description": "A button without a popup: the extension is told of the click and writes on its badge.",
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Click Probe" }
+}

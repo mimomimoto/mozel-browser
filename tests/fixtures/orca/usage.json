@@ -1,0 +1,45 @@
+{
+  "_about": "Orca 1.4.274's usage answers in the shapes its bundled code builds them (orcad-server.js: accounts.list -> getAccountsSnapshot with rateLimits from the rate-limit service's getState, each provider's state as its fetchers return it; app.asar.unpacked/out/main/chunks/usage-service-*.js: usage.call <prefix>:getScanState, getDaily, getBreakdown). Not seen live: Mozel's pairing with the user's Orca was not used for a probe (2026-11-28). Times are filled in by the tests.",
+  "accountsList": {
+    "claude": [],
+    "codex": [],
+    "rateLimits": {
+      "claude": { "provider": "claude", "session": { "usedPercent": 41, "windowMinutes": 300, "resetsAt": "IN_2H", "resetDescription": "3:10 PM" }, "weekly": { "usedPercent": 63, "windowMinutes": 10080, "resetsAt": "IN_3D", "resetDescription": "Wed 6:00 AM" }, "fableWeekly": { "usedPercent": 88, "windowMinutes": 10080, "resetsAt": "IN_3D", "resetDescription": "Wed 6:00 AM" }, "monthly": null, "extraUsage": null, "updatedAt": "NOW", "error": null, "status": "ok", "usageMetadata": { "source": "oauth" } },
+      "codex": { "provider": "codex", "session": { "usedPercent": 5, "windowMinutes": 300, "resetsAt": "IN_2H", "resetDescription": "3:10 PM" }, "weekly": { "usedPercent": 9, "windowMinutes": 10080, "resetsAt": "IN_3D", "resetDescription": "Wed 6:00 AM" }, "monthly": null, "planType": "plus", "updatedAt": "NOW", "error": null, "status": "ok" },
+      "gemini": { "provider": "gemini", "session": null, "weekly": null, "updatedAt": "NOW", "error": "Usage appears when a Gemini account is signed in", "status": "unavailable" },
+      "opencodeGo": null,
+      "kimi": null,
+      "antigravity": null,
+      "minimax": null,
+      "grok": null,
+      "cursor": null,
+      "zcode": null,
+      "muse": null,
+      "minimaxCookieConfigured": false,
+      "minimaxApiKeyConfigured": false,
+      "zcodePlanApiKeyConfigured": false,
+      "opencodeGoApiKeyConfigured": false,
+      "grokAuthConfigured": false,
+      "cursorAuthConfigured": false,
+      "claudeTarget": { "runtime": "host", "wslDistro": null },
+      "codexTarget": { "runtime": "host", "wslDistro": null },
+      "inactiveClaudeAccounts": [],
+      "inactiveCodexAccounts": [],
+      "antigravityAccounts": []
+    }
+  },
+  "scanState": { "enabled": true, "lastScanStartedAt": 1795000000000, "lastScanCompletedAt": 1795000001000, "lastScanError": null, "isScanning": false, "hasClaudeUsageData": true },
+  "claudeDaily": [
+    { "day": "TODAY", "inputTokens": 1000, "outputTokens": 2000, "cacheReadTokens": 30000, "cacheWriteTokens": 4000 },
+    { "day": "YESTERDAY", "inputTokens": 10, "outputTokens": 20, "cacheReadTokens": 0, "cacheWriteTokens": 0 }
+  ],
+  "codexDaily": [
+    { "day": "TODAY", "inputTokens": 5000, "cachedInputTokens": 4000, "outputTokens": 700, "reasoningOutputTokens": 100, "totalTokens": 5700 }
+  ],
+  "claudeModels": [
+    { "key": "claude-opus-5-5", "label": "claude-opus-5-5", "sessions": 2, "turns": 9, "inputTokens": 1010, "outputTokens": 2020, "cacheReadTokens": 30000, "cacheWriteTokens": 4000, "estimatedCostUsd": null }
+  ],
+  "codexModels": [
+    { "key": "gpt-5.5-codex", "label": "gpt-5.5-codex", "sessions": 1, "events": 3, "inputTokens": 5000, "cachedInputTokens": 4000, "outputTokens": 700, "reasoningOutputTokens": 100, "totalTokens": 5700, "estimatedCostUsd": null, "hasInferredPricing": false }
+  ]
+}
