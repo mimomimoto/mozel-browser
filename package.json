@@ -1,7 +1,7 @@
 {
   "name": "mozel",
   "productName": "Mozel",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Mozel: a Chromium-based desktop browser with a built-in terminal, whiteboard, and agent manager",
   "private": true,
   "license": "MIT",
