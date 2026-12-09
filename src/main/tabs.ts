@@ -5,6 +5,7 @@ import {
   clipboard,
   Menu,
   MenuItem as MenuItemClass,
+  net,
   screen,
   WebContentsView,
   BrowserWindow,
@@ -30,6 +31,7 @@ import { contextEntry } from './page-agent.ts';
 import { bestFrame, hasPlayingVideo, PIP_LEAVE, PIP_LOOK, pipEnter, pipEnterAt, readLook, type FrameLook } from './pip.ts';
 import type { PermissionBroker } from './permissions.ts';
 import { decideFrameNavigation, decideNavigation, decidePopup } from './policy.ts';
+import { forgetMainFrameMethod, mainFrameMethod, ReconnectWatch } from './reconnect.ts';
 import { secureWebPreferences } from './security.ts';
 import { userAgentsOf } from './sessions.ts';
 import type { AppState } from './state.ts';
@@ -278,6 +280,18 @@ export class TabManager {
   private mediaTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** The tabs that were on screen when visibility was last worked out. */
   private inSight = new Set<string>();
+  /** Pages that failed for want of a network: loaded again once it is back (main/reconnect.ts). */
+  private readonly reconnect = new ReconnectWatch({
+    isOnline: () => net.isOnline(),
+    standing: (itemId, url) => {
+      const item = this.deps.state.getItem(itemId);
+      if (item?.kind !== 'web' || !this.views.has(itemId)) return 'past';
+      if (item.loading) return 'loading';
+      return item.error?.url === url ? 'failed' : 'past';
+    },
+    isShown: (itemId) => this.shownNow(itemId),
+    retry: (itemId) => this.reload(itemId),
+  });
 
   private readonly deps: TabManagerDeps;
 
@@ -765,6 +779,17 @@ export class TabManager {
       return ids.filter((id) => this.deps.state.getItem(id)?.kind !== 'web' || reported.has(id));
     }
     return space.activeItemId ? [space.activeItemId] : [];
+  }
+
+  /** Whether the user can see a tab now: in front (or in the split) of a window that is shown, or in a window of its own. */
+  private shownNow(itemId: string): boolean {
+    const own = this.popped.get(itemId);
+    if (own) return !own.isDestroyed() && own.isVisible() && !own.isMinimized();
+    for (const stage of this.stages.values()) {
+      if (stage.win.isDestroyed() || !stage.win.isVisible() || stage.win.isMinimized()) continue;
+      if (this.wantedIn(stage).includes(itemId)) return true;
+    }
+    return false;
   }
 
   /** What the stage is to show by the state alone: the split's panes, or the item in front (not yet filtered by the chrome's report). */
@@ -2007,6 +2032,13 @@ export class TabManager {
       // did-navigate, which clears the icon, and the tab kept the one of the site before it.
       update({ loading: false, title: displayHost(url), favicon: null, error: { code, description, url } });
       this.syncVisibility();
+      // Failed for want of a network: it loads again by itself once the network is back (a posted form never).
+      this.reconnect.failed(itemId, code, url, mainFrameMethod(contents.id));
+    });
+    const contentsId = contents.id;
+    contents.once('destroyed', () => {
+      this.reconnect.forget(itemId);
+      forgetMainFrameMethod(contentsId);
     });
     contents.on('render-process-gone', (_event, details) => {
       if (details.reason === 'clean-exit') return;

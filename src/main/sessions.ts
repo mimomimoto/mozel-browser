@@ -8,6 +8,7 @@ import { refusedForDoor } from '../shared/door.ts';
 import type { DownloadManager } from './downloads.ts';
 import type { PermissionBroker } from './permissions.ts';
 import { addRequestCheck } from './request-checks.ts';
+import { noteMainFrameRequest } from './reconnect.ts';
 import { isKeptPartition } from './kept-sign-ins.ts';
 import { chromeCheckGranted, chromeRequestGranted } from './chrome-permissions.ts';
 
@@ -145,6 +146,12 @@ export function hardenWebSession(ses: Session, broker: PermissionBroker, downloa
   if (languages) ses.setUserAgent(plain, languages);
   else ses.setUserAgent(plain);
   guardDoor(ses);
+  // Which method each page's own request used: a page that failed offline loads again by itself only if it was not a
+  // posted form (main/reconnect.ts). It cancels nothing.
+  addRequestCheck(ses, (details) => {
+    noteMainFrameRequest(details);
+    return false;
+  });
   ses.webRequest.onBeforeSendHeaders((details, callback) => {
     const headers = details.requestHeaders;
     if (saysWhatItIs(details.url)) {
