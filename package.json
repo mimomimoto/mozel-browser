@@ -1,0 +1,80 @@
+{
+  "name": "mozel",
+  "productName": "Mozel",
+  "version": "0.1.0",
+  "description": "Mozel: a Chromium-based desktop browser with a built-in terminal, whiteboard, and agent manager",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/mimomimoto/mozel-browser#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mimomimoto/mozel-browser.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mimomimoto/mozel-browser/issues"
+  },
+  "main": "dist/main/index.cjs",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "start": "electron .",
+    "dev": "node scripts/build.mjs && MOZEL_DEV=1 electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/test-tmp.mjs",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "lint": "eslint .",
+    "postinstall": "node scripts/postinstall.mjs",
+    "icon": "electron scripts/icon.mjs",
+    "package": "node scripts/package.mjs",
+    "package:smoke": "node scripts/package.mjs --smoke",
+    "release:stable": "node scripts/release.mjs stable",
+    "release:rollback": "node scripts/release.mjs rollback"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "electron": "45.8.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "wrangler": "4.173.1"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "electron-chrome-extensions": "^4.10.0",
+    "mermaid": "12.4.1",
+    "node-pty": "^1.1.0",
+    "temml": "0.14.1",
+    "tweetnacl": "1.0.3"
+  },
+  "allowScripts": {
+    "node-pty@1.1.0": true,
+    "esbuild@0.28.2": true,
+    "electron@45.8.1": true
+  }
+}

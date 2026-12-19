@@ -1,0 +1,399 @@
+/* The glass Mozel is made of (shared/material.ts): one frosted glass in the colours of the space in front, over the
+blur macOS draws behind the window. A setting chooses how much of the desktop shows through.
+It lies under the sidebar, the rail, a pane's bar and the gutter around the panes. When the system asks for more
+contrast nothing here applies and the chrome keeps its flat colour; with less transparency, or without blur (Windows,
+Linux), the same glass stands on its solid ground. Every word keeps 4.5:1.
+Selectors start at the root element's material attribute so they win over the rules they replace whatever the order
+of the files. */
+
+/* A finish is dyed with the user's colour: each surface keeps its own lightness (which sets the words' contrast) and
+takes the colour's hue and as much strength as shared/scheme.ts allows (--tint-h, --tint-c). Without a user colour,
+or with a grey, the finish keeps its own colour. */
+@function --dye(--of) {
+  /* A surface near black cannot show a colour: the darker it is, the more the dye lifts it (not at all from a
+  lightness of 0.4 up). */
+  result: oklch(from var(--of) calc(l + var(--tint-c, 0) * 7 * max(0, 0.4 - l)) max(c, var(--tint-c, 0)) var(--tint-h, h));
+}
+
+:root {
+  /* How much shows through (Settings › Appearance › Glass) and how much of the desktop that lets through: lib/material.ts
+  writes both; these are the defaults until it does. */
+  --mat-see: 0.6;
+  --mat-open: 0.36;
+}
+
+/* The space's colour as a mark (written by lib/scheme.ts), light enough to show on a dark ground and deep enough on
+a light one. The Inbox count wears it. */
+:root { --theme: oklch(0.78 calc(0.05 + var(--tint-c, 0.04) * 1.4) var(--tint-h, 200)); }
+@media (prefers-color-scheme: light) { :root { --theme: oklch(0.52 calc(0.06 + var(--tint-c, 0.04) * 1.4) var(--tint-h, 200)); } }
+
+/* ---------- the glass keeps the palette's colour ---------- */
+
+/* Without a user colour the glass takes the built-in palette's own (tokens.css). A user colour written on the root
+wins; a grey writes a strength of 0 (shared/scheme.ts). */
+:root[data-material='glass'] {
+  --tint-h: 224;
+  --tint-c: 0.044;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-material='glass'] {
+    --tint-h: 67;
+    --tint-c: 0.06;
+  }
+}
+
+/* The palette's sidebar colour, deepened: a glass adds light of its own, and the quieter text tiers are a step
+lighter since the ground is never one flat colour. */
+:root[data-material] {
+  --mat-deep: #000;
+  /* Dyed like a finish: a ground this deep would not show the colour it is made from. */
+  --mat-solid: --dye(color-mix(in srgb, var(--g1) 74%, var(--mat-deep)));
+  --mat-ground: --dye(color-mix(in srgb, var(--g0) 62%, var(--mat-deep)));
+  --mat-ink-2: color-mix(in srgb, var(--fg-muted) 62%, var(--fg));
+  --mat-ink-3: color-mix(in srgb, var(--fg-faint) 42%, var(--fg));
+  /* lib/material.ts writes the setting (--mat-see) and how much of the desktop it lets through in this appearance
+  (--mat-open, openShare in shared/material.ts). Before a material draws, the sidebar is solid. */
+  --mat-side: var(--mat-solid);
+}
+/* In the light appearance the glass is pale and carries ink: with a bright desktop behind it, a glass with white
+words could let hardly anything through. Its ground is a pale tone of the palette's colour (dyed with the user's);
+its ink is paper's. lib/material.ts marks the root when a material brings its own ink. */
+@media (prefers-color-scheme: light) {
+  :root[data-material] {
+    --mat-deep: #fff;
+    --mat-solid: --dye(color-mix(in oklab, var(--g1) 22%, #f1f3f6));
+    --mat-ground: --dye(color-mix(in oklab, var(--g0) 22%, #e4e8ed));
+    --mat-ink: var(--paper-fg-strong, #091f27);
+    --mat-ink-2: color-mix(in srgb, var(--paper-fg-muted, #3e5c68) 70%, var(--mat-ink));
+    --mat-ink-3: color-mix(in srgb, var(--paper-fg-faint, #496874) 60%, var(--mat-ink));
+    --mat-line: rgba(20, 30, 45, 0.1);
+    --mat-line-2: rgba(20, 30, 45, 0.24);
+    --mat-hover: rgba(20, 30, 45, 0.05);
+    --mat-chip: rgba(20, 30, 45, 0.07);
+  }
+}
+/* Glass: the ground with the chosen part left open to the desktop, which macOS blurs behind the window (the blur
+class on the root: main/window.ts). Elsewhere, and with less transparency, it stands on its solid ground. */
+:root[data-material='glass'].blur {
+  /* Past the default share the words whiten by night and a shade gathers under them (below). */
+  --mat-side: color-mix(in srgb, var(--mat-solid) calc((1 - var(--mat-open)) * 100%), transparent);
+  /* The more of the desktop shows through, the less a quiet word may fall behind the first tier: fully open, every
+  word is of the first tier. */
+  --mat-ink-2: color-mix(in srgb, var(--fg-muted) calc(max(0, 0.62 - var(--mat-open) * 1.04) * 100%), var(--fg));
+  --mat-ink-3: color-mix(in srgb, var(--fg-faint) calc(max(0, 0.42 - var(--mat-open) * 0.7) * 100%), var(--fg));
+}
+/* By night the words whiten as the glass opens past the default share, to white at the maximum. Worked out on body,
+under the inks the scheme writes on the root, and the quieter tiers again from there so they follow it. */
+:root[data-material='glass'].blur:not([data-mat-ink]) {
+  --mat-fg: var(--fg);
+  --mat-fg-strong: var(--fg-strong);
+  --mat-lift: clamp(0, (var(--mat-open) - 0.36) / 0.24, 1);
+  /* The wells that mark a row are light laid on the glass, which leaves the words less contrast on an open glass:
+  they thin by a third as it opens. */
+  --mat-well: rgba(255, 255, 255, calc(0.065 - var(--mat-lift) * 0.02));
+  --mat-well-hover: rgba(255, 255, 255, calc(0.1 - var(--mat-lift) * 0.03));
+  --mat-front: rgba(255, 255, 255, calc(0.12 - var(--mat-lift) * 0.04));
+}
+:root[data-material='glass'].blur:not([data-mat-ink]) body {
+  --fg: color-mix(in srgb, #fff calc(var(--mat-lift) * 100%), var(--mat-fg));
+  --fg-strong: color-mix(in srgb, #fff calc(var(--mat-lift) * 100%), var(--mat-fg-strong));
+  --mat-ink-2: color-mix(in srgb, var(--fg-muted) calc(max(0, 0.62 - var(--mat-open) * 1.04) * 100%), var(--fg));
+  --mat-ink-3: color-mix(in srgb, var(--fg-faint) calc(max(0, 0.42 - var(--mat-open) * 0.7) * 100%), var(--fg));
+}
+@media (prefers-color-scheme: light) {
+  :root[data-material='glass'].blur {
+    --mat-ink-2: color-mix(in srgb, var(--paper-fg-muted, #3e5c68) calc(max(0, 0.7 - var(--mat-open) * 0.8) * 100%), var(--mat-ink));
+    --mat-ink-3: color-mix(in srgb, var(--paper-fg-faint, #496874) calc(max(0, 0.6 - var(--mat-open) * 0.7) * 100%), var(--mat-ink));
+  }
+}
+
+/* ---------- what every material is laid on ---------- */
+
+:root[data-material] :is(.sidebar, .rail) {
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+  /* Masks and floating cards inside the sidebar are filled with the solid ground. */
+  --bg-sidebar: var(--mat-solid);
+  --bg-elevated: color-mix(in srgb, var(--mat-solid) 90%, #fff);
+  background: none;
+  box-shadow: var(--mat-side-edge, 1px 0 0 var(--border));
+}
+/* The ground is a layer of its own, under everything the sidebar holds, so it can be let through by itself
+(--mat-skin-see) while what stands on it keeps its full strength. */
+:root[data-material] :is(.sidebar, .rail)::before { content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: var(--mat-side); background-image: var(--mat-metal, none); background-attachment: fixed; }
+:root[data-material] .rail { position: relative; isolation: isolate; }
+/* A material that brings its own ink gives it to the app's tokens where it lies (sidebar, rail, a pane's bar), so
+what the app draws there follows. */
+:root[data-mat-ink] :is(.sidebar, .rail, .stage-bar) {
+  --fg: var(--mat-ink);
+  --fg-strong: var(--mat-ink);
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+  --border: var(--mat-line);
+  --border-strong: var(--mat-line-2);
+  /* What is on (a pressed chip) is the ink with a white sign, as on paper: the chrome's inverted face would be a pale
+  chip under a white sign. */
+  --invert-bg: var(--mat-ink);
+  --invert-fg: #ffffff;
+  /* The palette's steps, from the material's ground towards its ink. The palette's own would be the chrome's colour,
+  deep under ink or pale under light words. */
+  --bg: var(--mat-solid);
+  --g0: color-mix(in srgb, var(--mat-solid) 96%, #000);
+  --g1: var(--mat-solid);
+  --g2: color-mix(in srgb, var(--mat-solid) 94%, var(--mat-ink));
+  --g3: color-mix(in srgb, var(--mat-solid) 89%, var(--mat-ink));
+  --g4: color-mix(in srgb, var(--mat-solid) 80%, var(--mat-ink));
+  --g5: var(--mat-line-2);
+  --g6: var(--mat-ink-3);
+  --g7: var(--mat-ink-3);
+  --g8: var(--mat-ink-2);
+  --g9: var(--mat-ink);
+  --g10: var(--mat-ink);
+  --bg-hover: var(--mat-hover);
+  --bg-active: var(--mat-hover);
+  --active-pill: transparent;
+  color: var(--mat-ink);
+}
+/* Where a material brings ink to a chrome whose own words are white, accent and waiting marks would be pale on a
+pale ground: they take their paper colours. */
+@media (prefers-color-scheme: light) {
+  :root[data-mat-ink] :is(.sidebar, .rail, .stage-bar) {
+    --accent: var(--paper-accent);
+    --accent-ring: color-mix(in srgb, var(--paper-accent) 55%, transparent);
+    --attention: var(--paper-attention, #8f5400);
+    --attention-ink: var(--paper-attention-ink, #ffffff);
+  }
+}
+/* The tab in front may carry another ink than the ground. */
+:root[data-mat-ink] :is(.sidebar .item.active, .sidebar .pane-cell.active, .sidebar .bmk.active, .rail-item.active) { --fg: var(--mat-front-ink, var(--mat-ink)); --fg-strong: var(--mat-front-ink, var(--mat-ink)); color: var(--mat-front-ink, var(--mat-ink)); }
+/* The bar's three quiet buttons are tinted only under the pointer, as its arrows are. */
+:root[data-mat-ink] .pane-header :is(.pane-chips .chip:not(.on), .pane-tools .chip:not(.on):hover, .iconbtn.sm:hover) { background: var(--mat-chip); }
+/* A pane's number beside a split's tab is a solid patch in the app; under a material's ink it is a tint. */
+:root[data-mat-ink] .sidebar .item:not(.active) .pane-no { background: var(--mat-chip); color: var(--mat-ink-2); }
+/* The sidebar is a layer of its own, above the stage beside it (its resizer reaches 3 px over). */
+:root[data-material] .sidebar { isolation: isolate; z-index: 1; }
+/* The right sidebar's words take a step towards the strongest ink to hold contrast over a bright desktop; the ground
+is untouched, so the sheet keeps no seam. The shade under the words does the rest (--halo-words, below). */
+:root[data-mat-ink] .sidebar { --fg-muted: color-mix(in srgb, var(--mat-ink-2) 72%, var(--mat-ink)); --fg-faint: color-mix(in srgb, var(--mat-ink-3) 62%, var(--mat-ink)); }
+:root[data-material]:not([data-mat-ink]) .sidebar {
+  --fg: #fff;
+  --fg-strong: #fff;
+  --fg-muted: color-mix(in srgb, var(--mat-ink-2) 12%, #fff);
+  --fg-faint: color-mix(in srgb, var(--mat-ink-3) 12%, #fff);
+  color: var(--fg);
+}
+
+/* Layers under the sidebar's parts (lib/material.ts makes them). Their holder draws no box: each layer lies directly
+in the sidebar and blends with its ground. A holder with a box would be a separate ground, and "overlay" or "screen"
+would have nothing to blend with. */
+.mat-layers { display: none; }
+:root[data-material] .mat-layers { display: contents; }
+.mat-layers > * { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
+
+:root[data-material] :is(.search-row:is(.on, :focus-within), .pr-search:is(.on, :focus-within), .download, .nowp) { background: var(--mat-well); box-shadow: var(--mat-well-edge, none); }
+/* The now-playing card by night: its well darkens the glass instead of lightening it, which keeps its second line
+readable over a mid-grey desktop. */
+:root[data-material]:not([data-mat-ink]) .nowp { background: rgb(0 0 0 / 0.16); }
+/* A split that is not shown must not look like a tab in front: at rest the list's own ground; when shown, a faint
+film of the glass's ink, its pane in front made like a tab in front. */
+:root[data-material] .panes-row.shown { background: color-mix(in srgb, var(--mat-ink, var(--fg)) 6%, transparent); }
+:root[data-material] :is(.space.active, .fav) { background: var(--mat-key); box-shadow: var(--mat-key-edge, none); }
+:root[data-material] .fav:hover { background: var(--mat-key-hover, var(--mat-key)); box-shadow: var(--mat-key-edge, 0 0 transparent), var(--shadow-soft); }
+:root[data-material] .fav.active { background: var(--mat-front); box-shadow: var(--mat-front-edge, none); }
+/* A closed favorite is an outline on the glass; an open one keeps the key. By night the key is told by its edge more
+than its ground, so the outline is fainter there or it would read as a second key. Before the drop marks below, which
+win. */
+:root[data-material] .fav:not(.live) { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-line-2, var(--border-strong)) 40%, transparent); }
+@media (prefers-color-scheme: light) {
+  :root[data-material] .fav:not(.live) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mat-line-2, var(--border-strong)) 70%, transparent); }
+}
+:root[data-material] :is(.fav:not(.live):hover, .fav-cell:has(> .fav-remove:is(:hover, :focus-visible)) > .fav) { background: var(--mat-hover, var(--bg-hover)); box-shadow: inset 0 0 0 1px var(--mat-line-2, var(--border-strong)), var(--shadow-soft); }
+/* The row in front inside a split is a well on the group's well: together as light as the list's front row (the
+palette's pill would leave its words too faint over a bright desktop). */
+:root[data-material] .group .item.active { background: var(--mat-well); }
+/* States the app marks with a ring of their own keep it. A favorite's drop mark is drawn in app.css. */
+:root[data-material] .fav:is(.drop-before, .drop-after) { box-shadow: var(--mat-key-edge, none); }
+:root[data-material] .group.focused:not(.tab-group) { box-shadow: inset 0 0 0 1px var(--accent); }
+:root[data-material] :is(.list .indicator, .rail-item.active) { background: var(--mat-front); box-shadow: var(--mat-front-edge, none); }
+/* Panes of a split keep the app's rings, which say which one is in front. */
+:root[data-material] .pane:not(.multi) { box-shadow: var(--mat-pane, 0 0 0 1px var(--border)); }
+:root[data-material] .pane.active:not(.multi) { box-shadow: var(--mat-pane, 0 0 0 1px var(--border-strong)); }
+/* An agent at work in the page: its ring wins over the material's edge. */
+:root[data-material] .pane.driven, :root[data-material] .pane.driven.active:not(.multi) { box-shadow: inset 0 0 0 1px var(--drive-hue, var(--accent)), 0 0 0 2px var(--drive-hue, var(--accent)), 0 0 0 5px color-mix(in srgb, var(--drive-hue, var(--accent)) 26%, transparent); }
+:root[data-material] .pane.driven.taken, :root[data-material] .pane.driven.taken.active:not(.multi) { box-shadow: inset 0 0 0 1px var(--drive-hue, var(--accent)), 0 0 0 1px var(--drive-hue, var(--accent)); }
+/* One sheet: a page alone has no frame on the glass and no line between it and the sidebar. The sidebar's handle
+draws a line only under the pointer and while dragged. Panes of a split keep theirs. */
+:root[data-material='glass'] { --mat-pane: none; }
+:root[data-material='glass'] .sidebar-resizer::after { background: rgb(255 255 255 / 0.5); opacity: 0; transition: opacity 120ms var(--ease-out); }
+/* By day white does not show on the pale glass: the handle's line is the ink's. */
+:root[data-material='glass'] .sidebar-resizer:is(:hover, .active)::after { opacity: 1; }
+@media (prefers-color-scheme: light) { :root[data-material='glass'] .sidebar-resizer::after { background: color-mix(in srgb, var(--fg) 30%, transparent); } }
+/* ---------- the frost ---------- */
+:root[data-material='glass'] {
+  --mat-side-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --mat-well: rgba(255, 255, 255, 0.065);
+  --mat-well-hover: rgba(255, 255, 255, 0.1);
+  --mat-well-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --mat-key: var(--mat-well);
+  --mat-key-hover: var(--mat-well-hover);
+  --mat-key-edge: var(--mat-well-edge);
+  --mat-front: rgba(255, 255, 255, 0.12);
+  --mat-front-edge: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+/* ---------- the shade over the glass ---------- */
+/* The ground is the plain glass in the space's colour (--mat-side), and Shows through is its alpha. Over it lies one
+flat layer that keeps the words' contrast over a bright or dark desktop: by night a shade (a touch deeper past the
+default share), by day a white veil that gathers past the default. It is anchored to the window, as the ground is,
+so the sidebar and the stage are one sheet. */
+:root[data-material='glass'] {
+  --mat-metal: linear-gradient(rgba(0, 0, 0, calc(0.2 + var(--mat-lift, 0) * 0.03)), rgba(0, 0, 0, calc(0.2 + var(--mat-lift, 0) * 0.03)));
+}
+@media (prefers-color-scheme: light) {
+  :root[data-material='glass'] {
+    --mat-metal: linear-gradient(rgba(255, 255, 255, calc(var(--halo, 0) * 0.14)), rgba(255, 255, 255, calc(var(--halo, 0) * 0.14)));
+  }
+}
+/* What is raised on the sheet has a lit top edge and a soft shadow under it, the field most of all. */
+:root[data-material='glass'] {
+  --mat-lit: rgba(255, 255, 255, 0.15);
+  --mat-lift-shadow: 0 16px 36px rgba(0, 0, 0, 0.26);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-material='glass'] {
+    --mat-lit: rgba(255, 255, 255, 0.95);
+    --mat-lift-shadow: 0 12px 30px rgba(20, 30, 45, 0.12);
+  }
+}
+:root[data-material='glass'] .cv-composer { box-shadow: inset 0 1px 0 var(--mat-lit), inset 0 0 0 1px var(--border-strong), var(--mat-lift-shadow); }
+:root[data-material='glass'] .cv-composer:focus-within { box-shadow: inset 0 1px 0 var(--mat-lit), inset 0 0 0 1px var(--g6), var(--mat-lift-shadow); }
+/* A question stands in the turn and does not float: a lit top edge, no outline. The strip above the field is its
+own edge and keeps it. */
+:root[data-material='glass'] .cv-you { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mat-lit) 70%, transparent); }
+:root[data-material='glass'] .cv-ask { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mat-lit) 60%, transparent); }
+:root[data-material='glass'] .cv-ask-strip { box-shadow: inset 0 1px 0 var(--mat-lit), inset 0 0 0 1px color-mix(in srgb, var(--attention) 55%, var(--border-strong)), var(--mat-lift-shadow); }
+:root[data-material='glass'] .mat-grain { display: block; opacity: 0.05; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0 0 0 -0.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+@media (prefers-color-scheme: light) {
+  :root[data-material='glass'] {
+    --mat-side-edge: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --mat-well: rgba(255, 255, 255, 0.46);
+    --mat-well-hover: rgba(255, 255, 255, 0.64);
+    --mat-well-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 0.5px rgba(20, 30, 45, 0.08);
+    --mat-front: rgba(255, 255, 255, 0.78);
+    --mat-front-edge: inset 0 1px 0 #fff, 0 1px 2px rgba(20, 30, 45, 0.14);
+  }
+}
+
+/* ---------- the glass reaches every surface the chrome draws ---------- */
+
+/* One sheet: the gutter and every pane the chrome draws (a conversation, a terminal, a board) are the sidebar's
+glass. Web pages are native views and keep their own ground. The grain covers the stage too: with it only on the
+sidebar the surface would change where the sidebar ends. */
+:root[data-material='glass'] .content { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.045 0 0 0 -0.0075'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), var(--mat-metal), var(--mat-side); background-attachment: fixed; }
+:root[data-material='glass'] :is(.pane[data-kind='agent'], .pane[data-kind='board'], .pane[data-kind='terminal']) .pane-body { background: transparent; }
+:root[data-material='glass'] .pane:not([data-kind='web']) { background: transparent; }
+/* Raised parts inside such a pane are light laid on the glass; sunk parts are a shade of the glass. */
+:root[data-material='glass'] :is(.pane[data-kind='agent'], .pane[data-kind='board']) .pane-body {
+  --g0: color-mix(in srgb, var(--mat-solid) 46%, transparent);
+  --g1: var(--mat-well);
+  --g2: var(--mat-well-hover);
+  --g3: color-mix(in srgb, var(--mat-well-hover) 70%, var(--mat-front));
+  --bg: transparent;
+  --bg-elevated: var(--mat-well);
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+}
+/* A board stands on the glass: no ground of its own and no dots. */
+:root[data-material='glass'] .pane[data-kind='board'] .board { background: transparent; }
+/* Your words: a well of the glass tinted with the accent, in the strongest ink (the chrome's solid colour is too
+heavy among glass). Worked out on the pane from its own accent and ink. */
+:root[data-material='glass'] .pane[data-kind='agent'] .pane-body {
+  --you-bg: color-mix(in srgb, var(--accent) 22%, var(--mat-well));
+  --you-fg: var(--fg-strong);
+  --you-line: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+/* By night a deeper glass of the accent: a light tint over a bright desktop leaves white words the least room. */
+:root[data-material='glass']:not([data-mat-ink]) .pane[data-kind='agent'] .pane-body {
+  --you-bg: color-mix(in srgb, oklch(from var(--accent) 0.32 calc(c * 0.8) h) 55%, transparent);
+}
+/* Where the conversation runs on under its field, the words fade out by a mask, with no darker band. */
+:root[data-material='glass'] .cv-dock::before { display: none; }
+:root[data-material='glass'] .cv-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+/* The bar in the window's top row has no ground of its own. Its quiet words take the glass's quiet inks (the
+chrome's own fall under the floor by night). */
+:root[data-material='glass'] .stage-bar { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+:root[data-material='glass'] .shs { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+/* The page's name under a page that has not drawn yet takes the glass's quiet ink. */
+:root[data-material='glass'] .pane[data-kind='web'] .state.placeholder { --fg-muted: var(--mat-ink-2); }
+/* Under a page that has not arrived the pane's body lets the gutter's glass through. */
+:root[data-material='glass'] .pane[data-kind='web'] .pane-body:has(> .state.placeholder.waiting),
+:root[data-material='glass'] .stage.dragging .pane[data-kind='web'] .pane-body:has(> .state.placeholder) { background: transparent; }
+/* By night a page's title in the bar falls under the floor over a grey desktop: it takes the glass's full ink. */
+:root[data-material='glass']:not([data-mat-ink]) .pane-header .host:not([hidden]) + .pane-title { color: var(--fg); }
+/* A board is a thicker sheet: code's colours cannot keep their hues and 4.5:1 on the glass over a bright desktop.
+They are fitted to this sheet (shared/material.ts, codeGrounds and CODE_SHEET, which says 78 % too). */
+:root[data-material='glass'] { --mat-code: color-mix(in srgb, var(--mat-solid) 78%, transparent); }
+:root[data-material='glass'] .board-pane { background: transparent; }
+
+/* What floats over the sheet (Settings, the desk, drawers, the palette, a tab's preview) is a denser glass, as Apple
+keeps menus "more opaque ... to preserve legibility". Nothing of the page beside it shows through. */
+:root[data-material='glass'] {
+  --mat-float: color-mix(in srgb, var(--mat-solid) calc(max(1 - var(--mat-see), 0.86) * 100%), transparent);
+}
+:root[data-material='glass'] :is(.panel-layer, .drawer, .tab-preview) { background: var(--mat-float); }
+/* The desk and the bot screens stand on the stage's own glass with a thin shade for their words, not on the denser
+glass of what floats; the panes under them are hidden. */
+:root[data-material='glass'] .panel-layer:has(> :is(.task-new, .obt):not([hidden])) { background: color-mix(in srgb, var(--mat-solid) 20%, transparent); box-shadow: none; }
+:root[data-material='glass'] .stage:has(> .panel-layer > :is(.task-new, .obt):not([hidden])) > :not(.panel-layer) { visibility: hidden; }
+/* What floats over content inside a pane is the glass at its densest: at the panels' share the content under a list
+would read through it. */
+:root[data-material='glass'] { --mat-pop: color-mix(in srgb, var(--mat-solid) 96%, transparent); }
+/* The score (components/score.ts) takes the glass's quiet inks and lies on a shade of the glass: without both its
+quiet words fall under the floor when fully open. */
+:root[data-material='glass'] .score {
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+  background: color-mix(in srgb, var(--mat-solid) 30%, transparent);
+  border-radius: 12px;
+}
+/* Skills and MCP servers (components/skills-mcp.ts) and the project's overview stand on the bare glass: they take
+the glass's quiet inks. */
+:root[data-material='glass'] :is(.skm, .pjs, .pj-home .pj-shelves, .pj-home .pj-next) { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+/* Pages of their own (the palette, a question's cards, the little window, the field over other apps;
+lib/glass-page.ts) have nothing clear behind them: the glass at its densest, with the glass's quieter tiers
+(shared/scheme.ts glassLook). By day they are also paper. More specific than paper's own --g1. */
+:root[data-material='glass'] body.glass-page {
+  --g1: var(--mat-solid);
+  --bg-elevated: var(--mat-solid);
+  --fg-muted: var(--mat-ink-2);
+  --fg-faint: var(--mat-ink-3);
+}
+/* By day these are paper, whose quiet inks were made for opaque white: on a frosted sheet over a dark desktop they
+fall under the floor, so they take the glass's quiet inks. */
+:root[data-material='glass'][data-mat-ink] :is(.panel-layer, .drawer, .tab-preview) { --fg-muted: var(--mat-ink-2); --fg-faint: var(--mat-ink-3); }
+
+/* Only the work mark and the waiting mark carry a soft glow of their own colour; no light spills under words. */
+:root[data-material='glass'] .bead.works { box-shadow: inset 0 0 0 2px var(--accent), 0 0 10px 1px color-mix(in srgb, var(--accent) 50%, transparent); }
+:root[data-material='glass'] :is(.bead.waits, .dot.attention, .badge.wait) { box-shadow: 0 0 10px 2px color-mix(in srgb, var(--attention) 55%, transparent); }
+
+/* As more of the desktop shows through, a soft shade gathers under the words: none up to the default share, all of
+it at the maximum. Its colour is the word's own inverted to the end of the scale with a short step between, so a word
+on a solid fill of its own is not smudged. By night every word lighter than a middle grey gets black; by day every
+word darker than a pale grey gets white. It reaches every word by inheritance. */
+:root[data-material='glass'].blur {
+  --halo: clamp(0, (var(--mat-see) - 0.6) / 0.4, 1);
+  --halo-turn: 0.4;
+}
+:root[data-material='glass'][data-mat-ink].blur { --halo-turn: 0.72; }
+/* A terminal's words take no shade: xterm keeps each program colour at its minimum contrast against the worst ground
+(lib/term-look.ts), and the shade would turn the dark ones into a white glow. */
+:root[data-material='glass'].blur .xterm { text-shadow: none; }
+/* By night the right sidebar's words are white already. The shade begins under them at half strength before the
+share asks for it (--halo-words, never less than the share's own), worked out again on the right sidebar. */
+:root[data-material='glass'].blur:not([data-mat-ink]) .sidebar { --halo-words: max(var(--halo), 0.5); }
+:root[data-material='glass'].blur :is(body, .sidebar) {
+  text-shadow:
+    0 0 1px oklch(from currentColor clamp(0, (var(--halo-turn) - l) * 8 + 0.5, 1) 0 0 / calc(var(--halo-words, var(--halo)) * 0.7)),
+    0 0 4px oklch(from currentColor clamp(0, (var(--halo-turn) - l) * 8 + 0.5, 1) 0 0 / calc(var(--halo-words, var(--halo)) * 0.58)),
+    0 0 10px oklch(from currentColor clamp(0, (var(--halo-turn) - l) * 8 + 0.5, 1) 0 0 / calc(var(--halo-words, var(--halo)) * 0.4));
+}

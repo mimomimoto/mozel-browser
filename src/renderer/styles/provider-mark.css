@@ -1,0 +1,8 @@
+/* A provider's mark beside its name (lib/provider-mark.ts). A one-colour mark is a mask filled with the ink of the
+words it precedes. A mark in its owner's colours is drawn as it is. An unknown provider shows its first letter in a
+hairline square of the same ink. */
+.pvm { display: inline-block; flex: none; vertical-align: -0.15em; }
+.pvm-ink { background-color: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.pvm-colour { background-size: contain; background-repeat: no-repeat; background-position: center; }
+.pvm-letter { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 28%; box-shadow: inset 0 0 0 1px currentColor; line-height: 1; font-weight: 650; text-wrap: nowrap; }
+.pvm-letter::before { content: attr(data-letter) / ''; }

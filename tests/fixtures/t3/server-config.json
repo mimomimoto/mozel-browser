@@ -1,0 +1,1724 @@
+{
+ "kind": null,
+ "config": {
+  "environment": {
+   "environmentId": "00000000-0000-4000-8000-0000000000c1",
+   "label": "Test Mac",
+   "platform": {
+    "os": "darwin",
+    "arch": "arm64",
+    "machine": "laptop"
+   },
+   "serverVersion": "0.1.11",
+   "orchestrationProtocolVersion": 2,
+   "databaseMigration": 102,
+   "capabilities": {
+    "repositoryIdentity": true,
+    "connectionProbe": true,
+    "accessTokenRenewal": true,
+    "attachmentUploads": true,
+    "questionAttachments": true,
+    "fileAttachments": {
+     "maxUploadBytes": 52428800
+    },
+    "pullRequests": true,
+    "pullRequestChecks": true,
+    "issues": true,
+    "sideChats": true,
+    "vcsBranchStatus": true,
+    "inlineMessageContext": true,
+    "requiredWorktreeBootstrap": true,
+    "threadSettlement": true,
+    "threadAutoSettlement": true,
+    "storageCleanup": true,
+    "storageCleanupRun": true,
+    "databaseStorage": true,
+    "otlpEndpointCheck": true,
+    "secretSourceCheck": true,
+    "projectWorktreeCleanup": true,
+    "settledWorktreeCleanup": true,
+    "worktreesDirectory": true,
+    "fastWorktreeCheckout": true,
+    "threadAutoSettlementScope": true,
+    "threadRestartContinuation": true,
+    "projectSettingsOverrides": true,
+    "projectProviderInstanceOverrides": true,
+    "threadSnooze": true,
+    "threadForceStop": true,
+    "environmentThemes": true,
+    "usageLimitSources": true,
+    "providerWorkspaceSnapshotsOnDemand": true,
+    "modelCatalogRefresh": true,
+    "usagePriceOverrides": true,
+    "usageModelAliases": true,
+    "threadPinning": true,
+    "threadPinReorder": true,
+    "threadActiveReorder": true,
+    "threadAutoSettleOptOut": true,
+    "threadProjectFromScratch": true,
+    "threadTitleRegeneration": true,
+    "threadVisitedTracking": true,
+    "threadPullRequestLinking": true,
+    "serverResolvedCommandContext": true,
+    "threadStop": true,
+    "localServerStop": true,
+    "previewTunnelSetting": true,
+    "threadPullRequests": true,
+    "threadPullRequestWatch": true,
+    "pullRequestStackActions": true,
+    "npmReleaseLookup": true,
+    "agentActivityPublishing": false,
+    "projectCloneTracking": true,
+    "projectOrganization": true,
+    "ignoredFileListing": true,
+    "ignoredFileSearch": true,
+    "environmentIcon": true,
+    "commandOutputStreaming": true,
+    "serverBrowser": true,
+    "peerLinks": true,
+    "mcpModeLimitHeader": true,
+    "linkFence": true,
+    "mcpApprovalCodes": true,
+    "peerLinkPairingCodes": true,
+    "mcpHostedApproval": true,
+    "triage": true,
+    "oneTimeSchedules": true,
+    "freshContext": true,
+    "scheduledTaskThreadModes": true,
+    "voiceTranscription": true,
+    "cloudVoiceTranscription": true,
+    "shellThreadFamilies": true,
+    "shellOlderSettled": true,
+    "linkedThreadRefreshes": true,
+    "issueLinkedThreads": true
+   }
+  },
+  "providers": [
+   {
+    "instanceId": "codex",
+    "driver": "codex",
+    "displayName": "Codex",
+    "status": "ready",
+    "enabled": true,
+    "installed": true,
+    "version": "0.169.0",
+    "showInteractionModeToggle": true,
+    "reportsContextWindow": true,
+    "models": [
+     {
+      "slug": "gpt-6.2-sol",
+      "name": "GPT-6.2-Sol",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low",
+           "isDefault": true
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "low"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "2x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6.2-astra",
+      "name": "GPT-6.2-Astra",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low",
+           "isDefault": true
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "low"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "2x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6.1-terra",
+      "name": "GPT-6.1 Terra",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low",
+           "isDefault": true
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "low"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6.1-sol",
+      "name": "GPT-6.1-Sol",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low",
+           "isDefault": true
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "low"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "2x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6-astra",
+      "name": "GPT-6-Astra",
+      "isCustom": false,
+      "isDefault": true,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "medium"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "2x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6-sol",
+      "name": "GPT-6-Sol",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "medium"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-6-luna",
+      "name": "GPT-6-Luna",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          }
+         ],
+         "currentValue": "medium"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-5.6-sol",
+      "name": "GPT-5.6-Sol",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low",
+           "isDefault": true
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "low"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-5.6-terra",
+      "name": "GPT-5.6-Terra",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultra",
+           "label": "Ultra"
+          }
+         ],
+         "currentValue": "medium"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "gpt-5.6-luna",
+      "name": "GPT-5.6-Luna",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "reasoningEffort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          }
+         ],
+         "currentValue": "medium"
+        },
+        {
+         "id": "serviceTier",
+         "label": "Service Tier",
+         "type": "select",
+         "options": [
+          {
+           "id": "default",
+           "label": "Standard",
+           "isDefault": true
+          },
+          {
+           "id": "priority",
+           "label": "Fast",
+           "description": "1.5x speed, increased usage"
+          }
+         ],
+         "currentValue": "default"
+        },
+        {
+         "id": "cyberAccessProgram",
+         "label": "Cyber Access",
+         "type": "select",
+         "options": [
+          {
+           "id": "standard",
+           "label": "Standard",
+           "isDefault": true
+          }
+         ],
+         "currentValue": "standard"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "instanceId": "claudeAgent",
+    "driver": "claudeAgent",
+    "displayName": "Claude",
+    "status": "ready",
+    "enabled": true,
+    "installed": true,
+    "version": "2.1.319",
+    "showInteractionModeToggle": true,
+    "reportsContextWindow": true,
+    "models": [
+     {
+      "slug": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "aliases": [
+       "opus",
+       "opus-5.5",
+       "claude-opus-5.5"
+      ],
+      "isCustom": false,
+      "isDefault": true,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "aliases": [
+       "sonnet",
+       "sonnet-5.5",
+       "claude-sonnet-5.5"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-fable-5-1",
+      "name": "Claude Fable 5.1",
+      "aliases": [
+       "fable-5.1",
+       "claude-fable-5.1"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-fable-5",
+      "name": "Claude Fable 5",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-opus-5",
+      "name": "Claude Opus 5",
+      "aliases": [
+       "opus-5",
+       "claude-opus-5.0",
+       "claude-opus-5-0"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-opus-4-8",
+      "name": "Claude Opus 4.8",
+      "aliases": [
+       "opus-4.8",
+       "claude-opus-4.8"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-opus-4-7",
+      "name": "Claude Opus 4.7",
+      "aliases": [
+       "opus-4.7",
+       "claude-opus-4.7"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High",
+           "isDefault": true
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-opus-4-6",
+      "name": "Claude Opus 4.6",
+      "aliases": [
+       "opus-4.6",
+       "claude-opus-4.6",
+       "claude-opus-4-6-20251117"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        },
+        {
+         "id": "contextWindow",
+         "label": "Context Window",
+         "type": "select",
+         "options": [
+          {
+           "id": "200k",
+           "label": "200k"
+          },
+          {
+           "id": "1m",
+           "label": "1M",
+           "isDefault": true
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-opus-4-5",
+      "name": "Claude Opus 4.5",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          }
+         ]
+        },
+        {
+         "id": "fastMode",
+         "label": "Fast Mode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-sonnet-5",
+      "name": "Claude Sonnet 5",
+      "aliases": [
+       "sonnet-5",
+       "claude-sonnet-5.0",
+       "claude-sonnet-5-0"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-sonnet-4-6",
+      "name": "Claude Sonnet 4.6",
+      "aliases": [
+       "sonnet-4.6",
+       "claude-sonnet-4.6",
+       "claude-sonnet-4-6-20251117"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium"
+          },
+          {
+           "id": "high",
+           "label": "High",
+           "isDefault": true
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "contextWindow",
+         "label": "Context Window",
+         "type": "select",
+         "options": [
+          {
+           "id": "200k",
+           "label": "200k",
+           "isDefault": true
+          },
+          {
+           "id": "1m",
+           "label": "1M"
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "aliases": [
+       "haiku",
+       "haiku-5.5",
+       "claude-haiku-5.5"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Reasoning",
+         "type": "select",
+         "options": [
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          },
+          {
+           "id": "ultrathink",
+           "label": "Ultrathink"
+          }
+         ],
+         "promptInjectedValues": [
+          "ultrathink"
+         ]
+        },
+        {
+         "id": "ultracode",
+         "label": "Ultracode",
+         "type": "boolean"
+        }
+       ]
+      }
+     },
+     {
+      "slug": "claude-haiku-4-5",
+      "name": "Claude Haiku 4.5",
+      "aliases": [
+       "haiku-4.5",
+       "claude-haiku-4.5",
+       "claude-haiku-4-5-20251001"
+      ],
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "thinking",
+         "label": "Thinking",
+         "type": "boolean",
+         "currentValue": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "instanceId": "cursor",
+    "driver": "cursor",
+    "displayName": "Cursor",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": true,
+    "models": []
+   },
+   {
+    "instanceId": "grok",
+    "driver": "grok",
+    "displayName": "Grok",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "auto",
+     "full-access"
+    ],
+    "models": [
+     {
+      "slug": "grok-build",
+      "name": "Grok Build",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": []
+      }
+     }
+    ]
+   },
+   {
+    "instanceId": "opencode",
+    "driver": "opencode",
+    "displayName": "OpenCode",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "models": []
+   },
+   {
+    "instanceId": "antigravity",
+    "driver": "antigravity",
+    "displayName": "Antigravity",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "auto-accept-edits",
+     "full-access"
+    ],
+    "models": []
+   },
+   {
+    "instanceId": "fx",
+    "driver": "fx",
+    "displayName": "fx",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "auto"
+    ],
+    "models": [
+     {
+      "slug": "default",
+      "name": "Default",
+      "isCustom": false,
+      "isDefault": true,
+      "capabilities": {
+       "optionDescriptors": [
+        {
+         "id": "effort",
+         "label": "Effort",
+         "type": "select",
+         "options": [
+          {
+           "id": "auto",
+           "label": "Auto"
+          },
+          {
+           "id": "low",
+           "label": "Low"
+          },
+          {
+           "id": "medium",
+           "label": "Medium",
+           "isDefault": true
+          },
+          {
+           "id": "high",
+           "label": "High"
+          },
+          {
+           "id": "xhigh",
+           "label": "Extra High"
+          },
+          {
+           "id": "max",
+           "label": "Max"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "instanceId": "kiro",
+    "driver": "kiro",
+    "displayName": "Kiro",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "full-access"
+    ],
+    "models": [
+     {
+      "slug": "default",
+      "name": "Kiro default",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": []
+      }
+     }
+    ]
+   },
+   {
+    "instanceId": "muse",
+    "driver": "muse",
+    "displayName": "Muse Code",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "full-access"
+    ],
+    "reportsContextWindow": true,
+    "models": []
+   },
+   {
+    "instanceId": "pi",
+    "driver": "pi",
+    "displayName": "Pi",
+    "status": "disabled",
+    "enabled": false,
+    "installed": false,
+    "version": null,
+    "showInteractionModeToggle": false,
+    "supportedRuntimeModes": [
+     "approval-required",
+     "auto-accept-edits",
+     "full-access"
+    ],
+    "reportsContextWindow": true,
+    "models": [
+     {
+      "slug": "default",
+      "name": "Pi default",
+      "isCustom": false,
+      "capabilities": {
+       "optionDescriptors": []
+      }
+     }
+    ]
+   }
+  ],
+  "settings": {
+   "defaultRuntimeMode": "full-access",
+   "defaultModelSelection": null,
+   "fallbackModelSelection": null,
+   "textGenerationModelSelection": {
+    "instanceId": "codex",
+    "model": "gpt-6-luna",
+    "options": [
+     {
+      "id": "reasoningEffort",
+      "value": "low"
+     }
+    ]
+   }
+  }
+ }
+}
