@@ -1,0 +1,25 @@
+@import './tokens.css';
+
+/* The cue of a page swipe (renderer/swipe-cue.ts). The page is transparent and takes no input; only the chevron
+paints. The view is 48 x 64 px at the page's edge, the chevron (20 x 28) 14 px from the edge.
+The grey is the same in every look: it stands over a web page, not over the chrome, and a middle grey at low
+opacity shows over both a white and a black page. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; pointer-events: none; }
+
+:root {
+  --cue-ink: #8a8a8a;
+}
+
+.cue { position: absolute; inset: 0; }
+.mark { position: absolute; top: 18px; width: 20px; height: 28px; opacity: 0; will-change: transform, opacity; }
+.cue[data-side='back'] .mark { left: 14px; }
+.cue[data-side='forward'] .mark { right: 14px; }
+/* The drawing points back; forward is its mirror. */
+.cue[data-side='forward'] .chevron { transform: scaleX(-1); }
+
+.chevron { display: block; overflow: visible; }
+.chevron path { fill: none; stroke: var(--cue-ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+/* Armed: a thicker stroke (the script also raises the opacity). */
+.cue:is([data-state='armed'], [data-state='went']) .chevron path { stroke-width: 2.6; }

@@ -1,0 +1,129 @@
+// Azure DevOps: the JSON the user's own `az` CLI (with its DevOps extension) prints, read into the shapes GitHub's
+// data uses (shared/tasks.ts, shared/issues.ts). Written from the shapes `az repos pr show`,
+// `az repos pr policy list` and `az boards query` print (the REST API's GitPullRequest, PolicyEvaluationRecord and
+// WorkItem); not yet checked against a real organisation. Pure.
+
+import type { Issue } from './issues.ts';
+import { branchName, type PullRequest, type PullRequestLine } from './tasks.ts';
+import { type Json, obj, str, text } from './json.ts';
+
+const branch = (value: unknown): string => branchName(str(value).replace(/^refs\/heads\//, ''));
+
+/** Where an Azure DevOps repository is: its organisation's address, its project and its name, from its remote. */
+export interface AzureRepository {
+  /** https://dev.azure.com/<org>, or https://<org>.visualstudio.com for an older organisation. */
+  org: string;
+  project: string;
+  repo: string;
+}
+
+/** The repository of a remote on Azure DevOps (https://dev.azure.com/o/p/_git/r, git@ssh.dev.azure.com:v3/o/p/r, …); null elsewhere. */
+export function azureRepository(url: string): AzureRepository | null {
+  const ssh = /^[\w.+-]+@(?:ssh\.dev\.azure\.com|vs-ssh\.visualstudio\.com):v3\/([^/]+)\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/.exec(url);
+  if (ssh) return { org: `https://dev.azure.com/${ssh[1]}`, project: decodeURIComponent(ssh[2]!), repo: decodeURIComponent(ssh[3]!) };
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const parts = parsed.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
+  const git = parts.indexOf('_git');
+  const named = parts[3];
+  if (parsed.hostname === 'dev.azure.com' && git === 2 && named) return { org: `https://dev.azure.com/${parts[0]}`, project: parts[1]!, repo: named.replace(/\.git$/, '') };
+  const old = /^([\w-]+)\.visualstudio\.com$/.exec(parsed.hostname);
+  const after = parts[git + 1];
+  if (old && git >= 1 && after) return { org: `https://${old[1]}.visualstudio.com`, project: parts[git - 1]!, repo: after.replace(/\.git$/, '') };
+  return null;
+}
+
+/** Whether a remote is on Azure DevOps (dev.azure.com, an older organisation's visualstudio.com). */
+export function isAzureRemote(url: string): boolean {
+  return azureRepository(url) !== null;
+}
+
+/** A pull request's web address (its API object has none). */
+const pageOf = (where: AzureRepository, number: number): string => `${where.org}/${encodeURIComponent(where.project)}/_git/${encodeURIComponent(where.repo)}/pullrequest/${number}`;
+
+function stateOf(r: Json): PullRequest['state'] {
+  return r['status'] === 'completed' ? 'merged' : r['status'] === 'abandoned' ? 'closed' : 'open';
+}
+
+/** `az repos pr list` as the lines `#` offers. */
+export function azureLines(raw: unknown, where: AzureRepository): PullRequestLine[] {
+  if (!Array.isArray(raw)) return [];
+  const lines: PullRequestLine[] = [];
+  for (const item of raw) {
+    const r = obj(item);
+    const number = Number(r['pullRequestId']);
+    if (!Number.isInteger(number) || number <= 0) continue;
+    lines.push({ number, title: text(r['title'], 200), state: stateOf(r), draft: r['isDraft'] === true, head: branch(r['sourceRefName']), base: branch(r['targetRefName']), url: pageOf(where, number) });
+  }
+  return lines;
+}
+
+/**
+ * A pull request from `az repos pr show` and its policies (`az repos pr policy list`, Azure's checks). The reviewers'
+ * votes are its review: 10 approved, 5 approved with suggestions, -5 waiting for the author, -10 rejected.
+ */
+export function azurePullRequestFrom(raw: unknown, where: AzureRepository, policiesRaw: unknown = []): PullRequest | null {
+  const r = obj(raw);
+  const number = Number(r['pullRequestId']);
+  if (!Number.isInteger(number) || number <= 0) return null;
+  const reviews = (Array.isArray(r['reviewers']) ? (r['reviewers'] as unknown[]) : [])
+    .map(obj)
+    .filter((reviewer) => typeof reviewer['vote'] === 'number' && reviewer['vote'] !== 0)
+    .map((reviewer) => ({ author: text(reviewer['displayName'], 100), state: (reviewer['vote'] as number) > 0 ? ('approved' as const) : ('changes' as const), body: '' }));
+  const review = reviews.some((one) => one.state === 'changes') ? 'changes' : reviews.some((one) => one.state === 'approved') ? 'approved' : null;
+  const checks = { passed: 0, failed: 0, running: 0 };
+  const failing: PullRequest['failing'] = [];
+  for (const policy of (Array.isArray(policiesRaw) ? policiesRaw : []).map(obj)) {
+    const status = text(policy['status'], 40);
+    const name = text(obj(obj(obj(policy['configuration'])['type']))['displayName'], 200) || 'A policy';
+    if (status === 'approved' || status === 'notApplicable') checks.passed += 1;
+    else if (status === 'rejected' || status === 'broken') {
+      checks.failed += 1;
+      failing.push({ name, url: null });
+    } else if (status === 'running' || status === 'queued') checks.running += 1;
+  }
+  const merge = text(r['mergeStatus'], 40);
+  return {
+    number,
+    url: pageOf(where, number),
+    title: text(r['title'], 256),
+    state: stateOf(r),
+    draft: r['isDraft'] === true,
+    review,
+    checks,
+    mergeable: merge === '' || merge === 'queued' || merge === 'notSet' ? null : merge === 'succeeded',
+    reviews,
+    failing,
+  };
+}
+
+/** Work items as `az boards query` prints them, as issues. Their description is HTML; tags are stripped. */
+export function azureIssuesFrom(raw: unknown, where: AzureRepository): Issue[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map(obj)
+    .map((item) => {
+      const fields = obj(item['fields']);
+      const number = Number(item['id'] ?? fields['System.Id']);
+      const body = text(fields['System.Description'], 20_000)
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(?:p|div|li)>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .trim();
+      return { number, title: text(fields['System.Title'], 256), body, url: `${where.org}/${encodeURIComponent(where.project)}/_workitems/edit/${number}` };
+    })
+    .filter((issue) => Number.isInteger(issue.number) && issue.number > 0);
+}
+
+/** The query of open work items, newest change first. */
+export const OPEN_WORK_ITEMS =
+  "SELECT [System.Id], [System.Title], [System.Description] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.State] NOT IN ('Closed', 'Done', 'Removed', 'Resolved') ORDER BY [System.ChangedDate] DESC";
+

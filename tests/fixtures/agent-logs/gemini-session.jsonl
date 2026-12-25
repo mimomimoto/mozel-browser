@@ -1,0 +1,8 @@
+{"sessionId":"f402c8e1-ca92-4964-80ac-8d2863799f66","projectHash":"fddf8a5a75dfd515b30931ad513e5e87c042bcfe8fd2d602a1ad70cc65049e3b","startTime":"T-3H","lastUpdated":"T-3H","kind":"main"}
+{"id":"g-user-1","timestamp":"T-3H","type":"user","content":[{"text":"synthetic question"}]}
+{"$set":{"lastUpdated":"T-3H"}}
+{"id":"g-msg-1","timestamp":"T-3H","type":"gemini","content":"synthetic answer","thoughts":[],"tokens":null,"model":"gemini-3-pro"}
+{"id":"g-msg-1","timestamp":"T-3H","type":"gemini","content":"synthetic answer","thoughts":[],"tokens":{"input":1200,"output":300,"cached":800,"thoughts":40,"tool":0,"total":1540},"model":"gemini-3-pro"}
+{"id":"g-msg-1","timestamp":"T-3H","type":"gemini","content":"synthetic answer","thoughts":[],"tokens":{"input":1200,"output":300,"cached":800,"thoughts":40,"tool":0,"total":1540},"model":"gemini-3-pro","toolCalls":[{"id":"t-1","name":"read_file","args":{"path":"synthetic"},"result":"synthetic"}]}
+{"id":"g-msg-2","timestamp":"T-2H","type":"gemini","content":"synthetic second answer","thoughts":[],"tokens":{"input":400,"output":60,"cached":0,"thoughts":0,"tool":0},"model":"gemini-3-flash"}
+{"$set":{"lastUpdated":"T-2H"}}

@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Mozel’s own rules",
+  "description": "Holds what Mozel itself does with requests (trackers, the door, how the browser names itself) while an extension needs Chromium’s own request path. It runs no code of its own.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxa71Egibl+maNzXtRTf3QTqSPB8gQ/UcY0b5knIHgkPbbjUxDSgrxUHmCE2keQBbV1sBQEFKphyH3T7PhhRmWF1noqOMX5PTxDVmi94BX+nGuLg4gePfp+oChDG25aqZBzp2WL1mmTrtqrvCqToa5zn+UlwCMxUlEvNSZvp4D7KxjF/TEYWTDdluSDVvSSN+18VOU6SgO/ebxyocT6SYbz4cLwAPi22Zf9EWIfBVRdDPnVfcQLRuzgTEmcLfh2zstb8TQ8hJG5vUWQRvig0I9MvmXMYeiTfjXiYpaemwi8WA+Zajs9jAEq2sPEfDSFAp4qO45Z/vzB7Jru+ZLk8c+QIDAQAB",
+  "permissions": ["declarativeNetRequest", "declarativeNetRequestFeedback"],
+  "host_permissions": ["<all_urls>"]
+}

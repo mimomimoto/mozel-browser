@@ -1,0 +1,41 @@
+/* The chrome's dot language (cells from lib/dots.ts): square cells of 2 or 3 px with 1 px gaps. What moves is in
+the accent, a quantity in the ink, near its limit in the attention colour. Moving parts step from cell to cell
+(stepped timing, opacity or transform only); Reduce Motion stills them. */
+
+.pxl { --pxl-off: color-mix(in srgb, var(--fg-strong) 22%, transparent); display: inline-grid; gap: 1px; flex: none; line-height: 0; vertical-align: middle; }
+.pxl > i { display: block; width: 2px; height: 2px; background: var(--pxl-off); }
+.pxl > i.x { background: transparent; }
+
+/* Something at work: the planet in pixels whose grains twinkle in turn, in one colour (`--grain-c`, the accent unless
+given). One element and one picture (styles/ambient.css). */
+.grains { flex: none; display: inline-block; width: 14px; height: 14px; vertical-align: middle; background: var(--grain-c, var(--accent)); mask: var(--ambient-twinkle) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.grains.small { width: 8px; height: 8px; mask-image: var(--ambient-twinkle-small); }
+
+/* Context use: the disc fills from below. */
+.pxl-disc { grid-template-columns: repeat(5, 2px); }
+.pxl-disc > i.on { background: var(--fg-muted); }
+.full > .pxl-disc > i.on { background: var(--attention); }
+
+/* The weekly limit: 28 cells round a square of eight, clockwise from the top middle; the number inside. */
+.pxl-ring { position: absolute; inset: 0; margin: auto; grid-template-columns: repeat(8, 2px); width: 23px; height: 23px; }
+.pxl-ring > i:not(.x) { background: color-mix(in srgb, var(--fg-strong, var(--fg)) 20%, transparent); }
+.pxl-ring > i.on { background: var(--fg-strong, var(--fg)); }
+.full > .pxl-ring > i:not(.x) { background: color-mix(in srgb, var(--attention) 26%, transparent); }
+.full > .pxl-ring > i.on { background: var(--attention); }
+
+/* A terminal's state by its shape. Working: a small twinkle in the ink (a dev server runs for hours, so it stays
+quieter than the conversations' accent). Waiting: a cross whose rim blinks. Ended: a hollow ring. Idle: a square of
+four. */
+span.dot.pxd { width: auto; height: auto; border: 0; border-radius: 0; background: none; mask: none; display: inline-grid; place-items: center; }
+span.dot.pxd::after { content: none; }
+:root[data-material='glass'] .dot.pxd.attention { box-shadow: none; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--attention) 55%, transparent)); }
+.dot.pxd.running .grains { --grain-c: var(--fg-strong); }
+.grains.ripple { --grain-c: var(--attention); mask-image: var(--ambient-ripple); }
+.pxl-hollow { grid-template-columns: repeat(3, 2px); }
+.pxl-hollow > i:not(.x) { background: var(--fg-faint); }
+.pxl-idle { grid-template-columns: repeat(2, 2px); }
+.pxl-idle > i { background: var(--fg-faint); }
+
+/* An empty list's small planet: the symbol's eight cells across, as 3 px cells with 1 px gaps. */
+.empty-planet { align-self: center; margin: 0 auto 4px; opacity: 0.9; }
+.empty-planet rect { width: 8.333px; height: 8.333px; }

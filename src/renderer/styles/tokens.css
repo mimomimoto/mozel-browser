@@ -1,0 +1,237 @@
+/* Design tokens shared by the chrome page, the palette overlay and the little window. The app's own colour, Shore: by
+night (the default) a deep teal with cream type; by day a sand chrome with teal ink, champagne for what stands on it, and
+warm paper for content. Text tiers clear 4.5:1 on their surfaces in both.
+A colour picked in Settings replaces them: shared/scheme.ts builds the same tokens from its theme and lib/scheme.ts writes
+them on the root element, where they win over the rules below. Content surfaces read its paper tokens. */
+
+:root {
+  color-scheme: dark;
+  /* By night: a teal ramp from the horizon (--g0) up to the lines (--g6); --g7 to --g9 are cream, like the type. Steps
+  widen at the low end, where surfaces and rings need the most separation, and stand higher than a navy's would, since
+  so near black a teal shows no colour. */
+  --g0: #001b25;
+  --g1: #002431;
+  --g2: #002e3c;
+  --g3: #073948;
+  --g4: #144758;
+  --g5: #24596b;
+  --g6: #3d6f82;
+  --g7: #9d8c77;
+  --g8: #c7b7a1;
+  --g9: #f5e9d5;
+  --g10: #ffffff;
+  /* The glass the window is made of (styles/material.css), at its densest. */
+  --glass: #072a35;
+
+  --bg: var(--g0);
+  --bg-sidebar: var(--g1);
+  --bg-elevated: var(--g2);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+  --border: rgba(141, 192, 213, 0.14);
+  --border-strong: rgba(141, 192, 213, 0.3);
+  --fg: var(--g9);
+  --fg-strong: var(--g10);
+  /* Faint keeps 4.5:1 on the sidebar, on cards and on a hovered card row; tests/contrast.test.ts holds the table. */
+  --fg-muted: #cbbba5;
+  --fg-faint: #ae9d87;
+  --invert-bg: #faeeda;
+  --invert-fg: var(--g0);
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--g4);
+  --shadow-soft: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(0, 7, 12, 0.5);
+  /* What cannot be undone: a brick of its own (a warm tint mixed into teal turns grey), with a pale warm ink that
+  keeps 4.5:1 on it and on its hover. */
+  --destroy-bg: #723221;
+  --destroy-hover: #853d29;
+  --destroy-ink: #f5c5b4;
+
+  /* A session that needs you has a hue of its own (marks and hairlines, never text): yellow, or a hue apart from the
+  theme's accent (shared/scheme.ts). What is written on it uses the attention ink. */
+  --attention: #f4d35e;
+  --attention-ink: var(--g0);
+  /* The eight team hues of agents at work (lib/team-hue.ts), in the order they are given out: the first N are the
+  farthest apart for every N, checked with a colour-blindness palette checker on the right sidebar's glass. Marks only,
+  never text. */
+  --team-0: #5aac47;
+  --team-1: #3d73b6;
+  --team-2: #ac78e3;
+  --team-3: #bf4a7f;
+  --team-4: #985a2e;
+  --team-5: #d98091;
+  --team-6: #7f841d;
+  --team-7: #7864d7;
+  --pb-glint: rgba(255, 255, 255, 0.55);
+  --pb-bad: #ff8a7a;
+
+  /* One hue for active states, the theme's own: seafoam on the teal night. */
+  --accent: #7fc8c8;
+  --accent-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --active-pill: color-mix(in srgb, var(--accent) 12%, var(--bg-active));
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Ubuntu, Cantarell, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  --fs: 13px;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --sidebar-w: 280px;
+  --sidebar-r-w: 280px;
+  --drawer-w: 320px;
+  --titlebar-h: 40px;
+
+  /* Motion: strong ease-out for anything entering, leaving or settling; ease-in-out only for things that move while
+  staying on screen. No ease-in, no overshoot. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: var(--ease-out);
+  /* A surface that travels far (the reply strip's sheet): softer at the start, where the strong ease-out would cover a
+  third of the way in its first frame. */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    /* By day: sand with teal ink. The ground is the sand and the sidebar a step lighter; what stands on them is
+    paper (champagne to linen), so the sand is the darkest surface a word meets and all three tiers keep 4.5:1 on cards,
+    fields, hover and pressed states. The two highest ramp steps are the sand's own shades, for lines and rings.
+    Selection is the one cool surface: a seafoam pill. */
+    color-scheme: light;
+    --g0: #f2c79b;
+    --g1: #f5d2ab;
+    --g2: #f6e7cf;
+    --g3: #f6edd9;
+    --g4: #f7f1e1;
+    --g5: #e0a175;
+    --g6: #b67d5d;
+    --g7: #6f838b;
+    --g8: #475e67;
+    --g9: #123541;
+    --g10: #091f27;
+    --glass: #ffe6c3;
+    --bg-hover: rgba(18, 53, 65, 0.06);
+    --bg-active: rgba(18, 53, 65, 0.1);
+    --active-pill: #8fd0cf;
+    --border: rgba(18, 53, 65, 0.1);
+    --border-strong: rgba(18, 53, 65, 0.22);
+    --fg: #123541;
+    --fg-strong: #091f27;
+    --fg-muted: #2f4d59;
+    --fg-faint: #375561;
+    --invert-bg: #123541;
+    --invert-fg: #ffffff;
+    --shadow: 0 24px 80px rgba(18, 53, 65, 0.18), 0 0 0 1px var(--g5);
+    --shadow-soft: 0 6px 24px rgba(18, 53, 65, 0.12);
+    --scrim: rgba(18, 53, 65, 0.3);
+    /* A muted red with white on it (at least 4.5:1, also on hover), whatever colour the chrome is. */
+    --destroy-bg: #a8473a;
+    --destroy-hover: #b5574a;
+    --destroy-ink: #ffffff;
+    --attention: #b45735;
+    --attention-ink: #ffffff;
+    --team-0: #297d0f;
+    --team-1: #3280dd;
+    --team-2: #733ea4;
+    --team-3: #c65085;
+    --team-4: #7a4306;
+    --team-5: #9c1854;
+    --team-6: #8c8b3d;
+    --team-7: #7d6aac;
+    --pb-glint: rgba(255, 255, 255, 0.62);
+    --pb-bad: #b3261e;
+    --accent: #0a576b;
+    /* The accent of the paper surfaces (content panes, panels): the chrome's teal by default. */
+    --paper-accent: #0a576b;
+  }
+
+  /* Paper: content surfaces are white, then steps of the sand too faint to be a colour, with the chrome's teal ink. Faint
+  stays above 4.5:1 on raised paper and its hover, muted down to the pressed step. */
+  .pane-body,
+  .panel-layer,
+  .drawer,
+  .tab-preview,
+  [data-material='glass'] > body.glass-page {
+    color-scheme: light;
+    /* A theme gives its own paper tokens, in the hue of its ground. */
+    --g0: #ffffff;
+    --g1: var(--paper-g1, #fef5e9);
+    --g2: var(--paper-g2, #faecd9);
+    --g3: var(--paper-g3, #f3e1c9);
+    --g4: var(--paper-g4, #e7d3b5);
+    --g5: var(--paper-g5, #d5bd9b);
+    --g6: var(--paper-g6, #b29a7a);
+    --g7: var(--paper-g7, #6f838b);
+    --g8: var(--paper-g8, #475e67);
+    --g9: var(--paper-g9, #123541);
+    --g10: var(--paper-g10, #091f27);
+    --bg: var(--g1);
+    --bg-sidebar: var(--g1);
+    --bg-elevated: var(--g2);
+    --bg-hover: var(--paper-bg-hover, rgba(18, 53, 65, 0.06));
+    --bg-active: var(--paper-bg-active, rgba(18, 53, 65, 0.1));
+    --border: var(--paper-border, rgba(18, 53, 65, 0.1));
+    --border-strong: var(--paper-border-strong, rgba(18, 53, 65, 0.22));
+    --fg: var(--paper-fg, #123541);
+    --fg-strong: var(--paper-fg-strong, #091f27);
+    --fg-muted: var(--paper-fg-muted, #3e5c68);
+    --fg-faint: var(--paper-fg-faint, #496874);
+    --invert-bg: var(--paper-invert-bg, #123541);
+    --invert-fg: var(--paper-invert-fg, #ffffff);
+    --shadow: 0 24px 80px rgba(18, 53, 65, 0.18), 0 0 0 1px var(--g4);
+    --shadow-soft: 0 6px 24px rgba(18, 53, 65, 0.12);
+    --attention: var(--paper-attention, #b85b39);
+    --attention-ink: var(--paper-attention-ink, #ffffff);
+    --accent: var(--paper-accent);
+    --accent-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+    --active-pill: var(--paper-active-pill, color-mix(in srgb, var(--accent) 12%, var(--bg-active)));
+    color: var(--fg);
+  }
+}
+
+/* While a scheme is swapped (lib/scheme.ts) nothing eases: the window changes in one step. */
+.retint,
+.retint *,
+.retint *::before,
+.retint *::after {
+  transition: none !important;
+}
+
+/* A narrow window gives the drawer less. */
+@media (max-width: 1100px) {
+  :root { --drawer-w: 280px; }
+}
+@media (max-width: 900px) {
+  :root { --drawer-w: 240px; }
+}
+
+/* Reduced motion keeps short colour and opacity feedback (hover, press, fade) and drops everything that moves
+(slides, FLIP, indicator glides). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 80ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+  }
+}
+
+/* What is typed is set in the face of the words around it, on every page: the engine gives a field one of its own (Arial). */
+input, textarea, select { font-family: inherit; }
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(141, 192, 213, 0.3);
+    --border-strong: rgba(141, 192, 213, 0.5);
+    --fg-faint: var(--fg-muted);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --border: rgba(18, 53, 65, 0.24);
+      --border-strong: rgba(18, 53, 65, 0.4);
+    }
+  }
+}

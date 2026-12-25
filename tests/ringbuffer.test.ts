@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ChunkRing } from '../src/shared/ringbuffer.ts';
+
+test('keeps whole chunks and drops the oldest when over the limit', () => {
+  const ring = new ChunkRing(10);
+  ring.push('aaaa');
+  ring.push('bbbb');
+  assert.equal(ring.snapshot(), 'aaaabbbb');
+  ring.push('cccc'); // 12 > 10: drop 'aaaa'
+  assert.equal(ring.snapshot(), 'bbbbcccc');
+});
+
+test('a single chunk larger than the limit is truncated from the front', () => {
+  const ring = new ChunkRing(5);
+  ring.push('0123456789');
+  assert.equal(ring.snapshot(), '56789');
+});
+
+test('ignores empty chunks, validates the limit', () => {
+  const ring = new ChunkRing(3);
+  ring.push('');
+  assert.equal(ring.snapshot(), '');
+  assert.throws(() => new ChunkRing(0), RangeError);
+});

@@ -1,0 +1,65 @@
+# Builds Mozel for macOS (Apple Silicon), Windows (x64) and Linux (x64) on GitHub's runners, only when
+# started by hand (Actions › Release builds › Run workflow); run on a version tag, it attaches the
+# results to a draft release. Nothing is published until the maintainer publishes the draft. The
+# releases users get are built, signed and notarized locally (docs/RELEASE.md). Secrets are optional: without a signing identity the macOS build is
+# ad hoc signed (runs where Gatekeeper allows it); Windows and Linux builds are unsigned.
+name: Release builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin
+            arch: arm64
+          - os: windows-latest
+            platform: win32
+            arch: x64
+          - os: ubuntu-latest
+            platform: linux
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/package.mjs --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --no-dmg
+        env:
+          MOZEL_FEED_BASE: ${{ vars.MOZEL_FEED_BASE }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mozel-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            release/Mozel-*
+            release/feed.json
+          if-no-files-found: error
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create a draft release with every build attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --repo "$GITHUB_REPOSITORY" --draft --title "Mozel $GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,1 @@
+{"sessionId":"a4e18490-b344-4bf9-8593-3cfb897afffc","projectHash":"hash","startTime":"T-5H","lastUpdated":"T-5H","messages":[{"id":"g-old-u","timestamp":"T-5H","type":"user","content":"synthetic"},{"id":"g-old-1","timestamp":"T-5H","type":"gemini","content":"synthetic","tokens":{"input":100,"output":20,"cached":0,"thoughts":0,"tool":0,"total":120},"model":"gemini-2.5-pro"}]}

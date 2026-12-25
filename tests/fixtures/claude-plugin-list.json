@@ -1,0 +1,88 @@
+[
+  {
+    "id": "greek-lsp@example-marketplace",
+    "version": "1.0.0",
+    "scope": "user",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/greek-lsp/1.0.0",
+    "installedAt": "2026-01-01T09:00:00.000Z",
+    "lastUpdated": "2026-01-01T09:00:00.000Z",
+    "projectEnabled": false
+  },
+  {
+    "id": "checks@example-marketplace",
+    "version": "0.12.0",
+    "scope": "local",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/checks/0.12.0",
+    "installedAt": "2026-01-02T09:00:00.000Z",
+    "lastUpdated": "2026-01-02T09:00:00.000Z",
+    "projectPath": "/Users/me/work/apps/alpha",
+    "projectEnabled": false
+  },
+  {
+    "id": "polish@polish",
+    "version": "4.8.0",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/polish/polish/4.8.0",
+    "installedAt": "2026-01-03T09:00:00.000Z",
+    "lastUpdated": "2026-01-03T09:00:00.000Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  },
+  {
+    "id": "recipes@example-marketplace",
+    "version": "7.0.0",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/recipes/7.0.0",
+    "installedAt": "2026-01-04T09:00:00.000Z",
+    "lastUpdated": "2026-01-04T09:00:00.000Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@example-marketplace",
+    "version": "1.0.0",
+    "scope": "user",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/swift-lsp/1.0.0",
+    "installedAt": "2026-01-05T09:00:00.000Z",
+    "lastUpdated": "2026-01-05T09:00:00.000Z",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@example-marketplace",
+    "version": "1.0.0",
+    "scope": "project",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/swift-lsp/1.0.0",
+    "installedAt": "2026-01-06T09:00:00.000Z",
+    "lastUpdated": "2026-01-06T09:00:00.000Z",
+    "projectPath": "/Users/me/work/apps/beta",
+    "projectEnabled": false
+  },
+  {
+    "id": "swift-lsp@example-marketplace",
+    "version": "1.0.0",
+    "scope": "project",
+    "enabled": true,
+    "installPath": "/Users/me/.claude/plugins/cache/example-marketplace/swift-lsp/1.0.0",
+    "installedAt": "2026-01-07T09:00:00.000Z",
+    "lastUpdated": "2026-01-07T09:00:00.000Z",
+    "projectPath": "/Users/me/work/apps/gamma",
+    "projectEnabled": false
+  },
+  {
+    "id": "taste@taste",
+    "version": "2.1.5",
+    "scope": "project",
+    "enabled": false,
+    "installPath": "/Users/me/.claude/plugins/cache/taste/taste/2.1.5",
+    "installedAt": "2026-01-08T09:00:00.000Z",
+    "lastUpdated": "2026-01-08T09:00:00.000Z",
+    "projectPath": "/Users/me/work",
+    "projectEnabled": false
+  }
+]
